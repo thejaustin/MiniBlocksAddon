@@ -166,6 +166,13 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.7.2 (Bedrock 26.70 — Shovel/Hoe Tool Parity, Flush Corner Caps & Cross-Block Alignment — 2026) ===
+* [Fix] Authentic Tool Parity on Nature Mini Blocks:
+  - Added `minecraft:is_shovel_item_destructible` to Mini Dirt, Mini Grass Block, and Mini Sand, and `minecraft:is_hoe_item_destructible` to Mini Moss Block so shovels and hoes mine them at authentic vanilla speeds.
+* [Polish] Flush Corner Caps & Multi-Material Post/Wall Alignment:
+  - Placing any Mini Block onto the top or bottom of a Wall Slab Outer Corner (`outer_left`/`outer_right`), Corner Octant (`octant`), or Corner Pillar (`corner_pillar`) now snaps 100% flush onto that exact corner post with zero center-deadzone overhang—ideal for multi-material corner posts, railings, and mini lanterns.
+  - Placing a Mini Block or Wall Slab onto the top or bottom of a flush `beam_edge`, `step_edge`, or wall-mounted `pillar` Mini Block automatically inherits its exact wall plane alignment.
+
 === v2.7.1 (Bedrock 26.70 — Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps — 2026) ===
 * [Feature] Zero-Jump Corner & Wall-Flush Mini Block Stacking:
   - Added 3 new flush directional shapes (`corner_pillar` 2/8, `beam_edge` 2/8, `step_edge` 3/8) with 5 seam-culled geometries so stacking from any 8-corner `octant` or wall-mounted `single` stays flush in that exact corner/edge from `1/8 -> 2/8 -> 3/8 -> 4/8 Wall Slab -> 5/8 -> 6/8 Stairs -> 7/8 -> 8/8 Full Block` without jumping 4px toward the block center.

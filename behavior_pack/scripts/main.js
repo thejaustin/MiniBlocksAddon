@@ -22,7 +22,7 @@ import {
   SLAB_BREAK_SOUNDS,
 } from "./slab_map.js";
 
-// Mini Blocks Add-on v2.7.1 — Bedrock 26.70 (@minecraft/server 2.12.0)
+// Mini Blocks Add-on v2.7.2 — Bedrock 26.70 (@minecraft/server 2.12.0)
 // Successor to the classic 2015 MCPE Mini Blocks Mod by thejaustin.
 //
 // Mechanics:
@@ -49,7 +49,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   system.runTimeout(() => {
     if (!player?.isValid) return;
     player.sendMessage(
-      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.7.1§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
+      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.7.2§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
     );
   }, 20);
 });
@@ -57,6 +57,14 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 // Synchronous handoff from playerInteractWithBlock (has faceLocation) -> mini_block beforeOnPlayerPlace
 // so 8-corner octant placement runs on Frame 0 with ZERO cancel/re-place flash!
 const pendingMiniPlace = new Map();
+
+// Maps Wall Slab outer corner (direction + outer_left/outer_right) -> exact Mini Block octant cardinal_direction
+const WALL_SLAB_OUTER_TO_OCTANT = {
+  north: { outer_left: "north", outer_right: "east" },
+  west:  { outer_left: "west",  outer_right: "north" },
+  south: { outer_left: "south", outer_right: "west" },
+  east:  { outer_left: "east",  outer_right: "south" },
+};
 
 function computeMiniCornerPlacement(blockFace, faceLocation, clickedBlock) {
   if (!faceLocation) return { useOctant: false };
@@ -69,9 +77,16 @@ function computeMiniCornerPlacement(blockFace, faceLocation, clickedBlock) {
   if (blockFace === Direction.Up || blockFace === Direction.Down) {
     const verticalHalf = blockFace === Direction.Up ? "bottom" : "top";
 
-    // If placing onto top/bottom of a Wall Slab, stay flush on the Wall Slab's half while allowing left/right corners!
+    // Placing onto top/bottom of a Wall Slab:
+    // - Outer corners (1/4 post) ALWAYS snap cleanly into that exact corner (zero overhang!)
+    // - Straight/inner slabs stay flush on the Wall Slab's half while allowing left/right corner caps!
     if (clickedBlock && WALL_SLAB_IDS.has(clickedBlock.typeId)) {
       const slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+      const slabShape = clickedBlock.permutation.getState("addon:shape") || "straight";
+      const outerOctant = WALL_SLAB_OUTER_TO_OCTANT[slabDir]?.[slabShape];
+      if (outerOctant) {
+        return { useOctant: true, octantDir: outerOctant, verticalHalf };
+      }
       if (slabDir === "north") {
         if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
         return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
@@ -87,6 +102,35 @@ function computeMiniCornerPlacement(blockFace, faceLocation, clickedBlock) {
       if (slabDir === "east") {
         if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
         return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
+      }
+    }
+
+    // Placing onto top/bottom of a corner or flush-edge Mini Block (multi-material posts, lanterns, moldings!):
+    // - `octant` / `corner_pillar`: inherit exact corner (zero center-deadzone overhang!)
+    // - `beam_edge` / `step_edge`: stay flush on that edge with left/right corner snap!
+    if (clickedBlock && MINI_BLOCK_IDS.has(clickedBlock.typeId)) {
+      const cShape = clickedBlock.permutation.getState("addon:shape") || "single";
+      const cDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+      if (cDir && (cShape === "octant" || cShape === "corner_pillar")) {
+        return { useOctant: true, octantDir: cDir, verticalHalf };
+      }
+      if (cDir && (cShape === "beam_edge" || cShape === "step_edge")) {
+        if (cDir === "north") {
+          if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+          return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
+        }
+        if (cDir === "south") {
+          if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+          return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
+        }
+        if (cDir === "west") {
+          if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+          return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
+        }
+        if (cDir === "east") {
+          if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+          return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
+        }
       }
     }
 
@@ -168,6 +212,16 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
             dir = FACE_TO_WALL_SLAB_DIR[face] || cDir;
           }
         }
+      } else if (clickedBlock && MINI_BLOCK_IDS.has(clickedBlock.typeId) && (face === Direction.Up || face === Direction.Down)) {
+        // Align Wall Slab cleanly onto top/bottom of flush wall/edge Mini Blocks!
+        const mShape = clickedBlock.permutation.getState("addon:shape") || "single";
+        const mDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+        const mFace = clickedBlock.permutation.getState("minecraft:block_face");
+        if (mDir && (mShape === "step_edge" || mShape === "beam_edge")) {
+          dir = mDir;
+        } else if (mShape === "pillar" && mFace && MINI_FACE_TO_SLAB_DIR[mFace]) {
+          dir = MINI_FACE_TO_SLAB_DIR[mFace];
+        }
       } else if (FACE_TO_WALL_SLAB_DIR[face]) {
         dir = FACE_TO_WALL_SLAB_DIR[face];
       }
@@ -221,7 +275,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
         }
       }
 
-      // 2. Centered flush alignment onto Wall Slab planes when aimed at dead-center of a Wall Slab face
+      // 2. Centered flush alignment onto Wall Slab or flush-edge Mini Block planes when aimed dead-center
       if (player?.isValid && player.isSneaking) return;
 
       const offset = FACE_OFFSET[face];
@@ -231,9 +285,18 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
         y: block.location.y - offset.y,
         z: block.location.z - offset.z,
       });
-      if (!clickedBlock || !WALL_SLAB_IDS.has(clickedBlock.typeId)) return;
+      if (!clickedBlock) return;
 
-      const slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+      let slabDir = null;
+      if (WALL_SLAB_IDS.has(clickedBlock.typeId)) {
+        slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+      } else if (MINI_BLOCK_IDS.has(clickedBlock.typeId) && (face === Direction.Up || face === Direction.Down)) {
+        const cShape = clickedBlock.permutation.getState("addon:shape") || "single";
+        if (cShape === "beam_edge" || cShape === "step_edge") {
+          slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+        }
+      }
+      if (!slabDir) return;
       const basis = SLAB_BASIS[slabDir];
       const alignedMiniFace = SLAB_DIR_TO_MINI_FACE[slabDir];
       if (!basis || !alignedMiniFace) return;

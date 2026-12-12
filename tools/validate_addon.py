@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP = os.path.join(REPO, "behavior_pack")
@@ -154,6 +155,16 @@ def main():
                 errors.append(f"{fname}: missing placement_direction trait")
             if "addon:mini_block_place" not in comps:
                 errors.append(f"{fname}: missing addon:mini_block_place")
+            if fname not in ("mini_glass.json", "mini_glowstone.json", "mini_sea_lantern.json"):
+                tags = comps.get("minecraft:tags", [])
+                valid_tools = {
+                    "minecraft:is_axe_item_destructible",
+                    "minecraft:is_pickaxe_item_destructible",
+                    "minecraft:is_shovel_item_destructible",
+                    "minecraft:is_hoe_item_destructible",
+                }
+                if not any(t in valid_tools for t in tags):
+                    errors.append(f"{fname}: missing valid tool destructibility tag")
         for idx, perm in enumerate(blk.get("permutations", [])):
             pc = perm["components"]
             if "minecraft:collision_box" in pc:
@@ -267,6 +278,22 @@ def main():
     for dep in bp_m.get("dependencies", []):
         if dep.get("uuid") == rp_uuid and dep.get("version") != rp_m["header"]["version"]:
             errors.append(f"BP dependency RP version {dep.get('version')} != RP header {rp_m['header']['version']}")
+
+    # 9. Packaged archive integrity (if dist/ exists)
+    dist_dir = os.path.join(REPO, "dist")
+    if os.path.isdir(dist_dir):
+        for pkg in ("MiniBlocks_Behavior.mcpack", "MiniBlocks_Resource.mcpack", "MiniBlocksAddon.mcaddon"):
+            p_path = os.path.join(dist_dir, pkg)
+            if os.path.isfile(p_path):
+                try:
+                    with zipfile.ZipFile(p_path, "r") as zf:
+                        names = set(zf.namelist())
+                        if pkg.endswith(".mcpack") and "manifest.json" not in names:
+                            errors.append(f"dist/{pkg}: missing manifest.json")
+                        if pkg.endswith(".mcaddon") and not {"MiniBlocks_Behavior.mcpack", "MiniBlocks_Resource.mcpack"}.issubset(names):
+                            errors.append(f"dist/{pkg}: missing nested .mcpack archives")
+                except zipfile.BadZipFile:
+                    errors.append(f"dist/{pkg}: corrupted zip archive")
 
     print(
         f"Validated {json_count} JSON files | {len(block_files)} blocks | {len(geos)} geometries | "

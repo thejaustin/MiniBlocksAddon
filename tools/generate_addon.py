@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator for MiniBlocks Addon v2.7.0 — targets Minecraft Bedrock 26.70 (1.26.70).
+"""Generator for MiniBlocks Addon v2.7.2 — targets Minecraft Bedrock 26.70 (1.26.70).
 
 Run from anywhere: `python3 tools/generate_addon.py` (or `--package` to build .mcaddon).
 Regenerates block JSONs, geometries, recipes, crafting item catalog (expandable creative
@@ -162,13 +162,13 @@ MINI_BLOCKS = [
     ("emerald_block",             "minecraft:emerald_block",            5.0,  "metal",            True,  "pickaxe", False, 0),
     ("copper_block",              "minecraft:copper_block",             3.0,  "copper",           True,  "pickaxe", False, 0),
     ("amethyst_block",            "minecraft:amethyst_block",           1.5,  "amethyst_block",   True,  "pickaxe", False, 0),
-    ("dirt",                      "minecraft:dirt",                     0.5,  "gravel",           False, None,      False, 0),
-    ("grass_block",               "minecraft:grass_block",              0.6,  "grass",            False, None,      False, 0),
-    ("moss_block",                "minecraft:moss_block",               0.1,  "moss_block",       False, None,      False, 0),
-    ("sand",                      "minecraft:sand",                     0.5,  "sand",             False, None,      False, 0),
+    ("dirt",                      "minecraft:dirt",                     0.5,  "gravel",           False, "shovel",  False, 0),
+    ("grass_block",               "minecraft:grass_block",              0.6,  "grass",            False, "shovel",  False, 0),
+    ("moss_block",                "minecraft:moss_block",               0.1,  "moss_block",       False, "hoe",     False, 0),
+    ("sand",                      "minecraft:sand",                     0.5,  "sand",             False, "shovel",  False, 0),
 ]
 
-# Verified vanilla Bedrock RP texture paths from Mojang/bedrock-samples v1.26.60.5.
+# Verified vanilla Bedrock RP texture paths from Mojang/bedrock-samples v1.26.70.3.
 # Every path resolves cleanly from the built-in vanilla pack (and respects user texture packs!).
 TEXTURE_ENTRIES = {
     # Woods
@@ -971,6 +971,10 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         components["minecraft:tags"] = ["minecraft:is_axe_item_destructible"]
     elif tool_type == "pickaxe":
         components["minecraft:tags"] = ["minecraft:is_pickaxe_item_destructible"]
+    elif tool_type == "shovel":
+        components["minecraft:tags"] = ["minecraft:is_shovel_item_destructible"]
+    elif tool_type == "hoe":
+        components["minecraft:tags"] = ["minecraft:is_hoe_item_destructible"]
 
     desc = {
         "identifier": identifier,
@@ -1495,6 +1499,10 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         components["minecraft:tags"] = ["minecraft:is_axe_item_destructible"]
     elif tool_type == "pickaxe":
         components["minecraft:tags"] = ["minecraft:is_pickaxe_item_destructible"]
+    elif tool_type == "shovel":
+        components["minecraft:tags"] = ["minecraft:is_shovel_item_destructible"]
+    elif tool_type == "hoe":
+        components["minecraft:tags"] = ["minecraft:is_hoe_item_destructible"]
 
     desc = {
         "identifier": identifier,
@@ -1684,7 +1692,7 @@ SQUARE_2X2 = ["##", "##"]        # 2x2 safe; 4 mini blocks -> 1 wall slab (exact
 STAIR_6 = ["#  ", "## ", "###"]  # 6 mini blocks -> 1 vanilla stair (exact 6:6 volume!)
 RING_8 = ["###", "# #", "###"]   # 8 mini blocks -> 1 full block (exact 8:8 volume!)
 
-# Verified vanilla Bedrock single horizontal slab identifiers from Mojang/bedrock-samples v1.26.60.5.
+# Verified vanilla Bedrock single horizontal slab identifiers from Mojang/bedrock-samples v1.26.70.3.
 # All 56 non-glass Wall Slabs map 1:1 to a vanilla single slab (state: minecraft:vertical_half = bottom|top).
 WALL_SLAB_VANILLA_SLAB_OVERRIDES = {
     "stone": "minecraft:normal_stone_slab",
@@ -1700,7 +1708,7 @@ WALL_SLAB_SLUG_TO_VANILLA_SLAB = {
     for slug, *_ in WALL_SLABS
 }
 
-# Verified vanilla Bedrock stair identifiers from Mojang/bedrock-samples v1.26.60.5.
+# Verified vanilla Bedrock stair identifiers from Mojang/bedrock-samples v1.26.70.3.
 # (All 53 slab-matching mini blocks that have a vanilla stair; smooth_stone/cut_sandstone/glass use custom 6/8 mini stair.)
 MINI_SLUG_TO_STAIR = {
     "oak_planks":                 "minecraft:oak_stairs",

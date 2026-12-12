@@ -160,7 +160,10 @@
         "texture": "miniblocks_dirt",
         "particle_count": 32
       },
-      "addon:mini_block_place": {}
+      "addon:mini_block_place": {},
+      "minecraft:tags": [
+        "minecraft:is_shovel_item_destructible"
+      ]
     },
     "permutations": [
       {
