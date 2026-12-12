@@ -146,6 +146,7 @@
         "texture": "miniblocks_red_nether_brick",
         "particle_count": 32
       },
+      "addon:mini_block_place": {},
       "minecraft:tags": [
         "minecraft:is_pickaxe_item_destructible"
       ]

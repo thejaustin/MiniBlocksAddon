@@ -142,6 +142,7 @@
         "texture": "miniblocks_mangrove",
         "particle_count": 32
       },
+      "addon:mini_block_place": {},
       "minecraft:flammable": {
         "catch_chance_modifier": 5,
         "destroy_chance_modifier": 20

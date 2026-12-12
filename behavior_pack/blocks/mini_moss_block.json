@@ -145,7 +145,8 @@
       "minecraft:destruction_particles": {
         "texture": "miniblocks_moss_block",
         "particle_count": 32
-      }
+      },
+      "addon:mini_block_place": {}
     },
     "permutations": [
       {

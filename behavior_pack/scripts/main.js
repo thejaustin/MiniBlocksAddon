@@ -53,14 +53,112 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   }, 20);
 });
 
-// Bedrock 1.26.70 native neighbor-change custom component for all 57 Wall Slabs:
-// keeps auto-connecting corners updated on pistons, commands, redstone trapdoors, and explosions!
+// Bedrock 1.26.70 native custom components:
+// 1. `addon:wall_slab_connect`:
+//    - `beforeOnPlayerPlace`: computes exact wall-snap direction, extension/stacking, crouch-to-lock,
+//      and auto-corner shape SYNCHRONOUSLY before placement (zero cancel/re-place see-through flash,
+//      plus native waterlogging & sound!).
+//    - `onNeighborChanged`: keeps auto-connecting corners updated on pistons, commands, redstone trapdoors, and explosions!
+// 2. `addon:mini_block_place`:
+//    - `beforeOnPlayerPlace`: aligns Mini Blocks flush onto Wall Slab planes synchronously with zero flicker!
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("addon:wall_slab_connect", {
+    beforeOnPlayerPlace(event) {
+      const { block, dimension, face, player } = event;
+      let perm = event.permutationToPlace;
+      if (!block || !perm) return;
+
+      const offset = FACE_OFFSET[face];
+      const clickedBlock = offset
+        ? dimension.getBlock({
+            x: block.location.x - offset.x,
+            y: block.location.y - offset.y,
+            z: block.location.z - offset.z,
+          })
+        : null;
+
+      let dir = perm.getState("minecraft:cardinal_direction") || "north";
+      let inheritCorner = null;
+
+      if (clickedBlock && WALL_SLAB_IDS.has(clickedBlock.typeId)) {
+        const cDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+        const cShape = clickedBlock.permutation.getState("addon:shape") || "straight";
+        const basis = SLAB_BASIS[cDir];
+        if (basis) {
+          if (face === Direction.Up || face === Direction.Down) {
+            dir = cDir;
+            inheritCorner = CORNER_SHAPES.has(cShape) ? cShape : null;
+          } else if (face === basis.left.face || face === basis.right.face) {
+            dir = cDir;
+          } else {
+            dir = FACE_TO_WALL_SLAB_DIR[face] || cDir;
+          }
+        }
+      } else if (FACE_TO_WALL_SLAB_DIR[face]) {
+        dir = FACE_TO_WALL_SLAB_DIR[face];
+      }
+
+      if (isWallSlabHalfObstructed(dimension, block.location, dir)) {
+        event.cancel = true;
+        return;
+      }
+
+      const isLocked = Boolean(player?.isValid && player.isSneaking);
+      const shape = isLocked
+        ? "locked"
+        : computeWallSlabShape(dimension, block.location, dir, inheritCorner);
+
+      event.permutationToPlace = perm
+        .withState("minecraft:cardinal_direction", dir)
+        .withState("addon:shape", shape);
+    },
+
     onNeighborChanged(event) {
       const block = event.block;
       if (!block?.isValid) return;
       refreshWallSlabShape(event.dimension, block.location);
+    },
+  });
+
+  blockComponentRegistry.registerCustomComponent("addon:mini_block_place", {
+    beforeOnPlayerPlace(event) {
+      const { block, dimension, face, player } = event;
+      const perm = event.permutationToPlace;
+      if (!block || !perm) return;
+      if (player?.isValid && player.isSneaking) return;
+
+      const offset = FACE_OFFSET[face];
+      if (!offset) return;
+      const clickedBlock = dimension.getBlock({
+        x: block.location.x - offset.x,
+        y: block.location.y - offset.y,
+        z: block.location.z - offset.z,
+      });
+      if (!clickedBlock || !WALL_SLAB_IDS.has(clickedBlock.typeId)) return;
+
+      const slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+      const basis = SLAB_BASIS[slabDir];
+      const alignedMiniFace = SLAB_DIR_TO_MINI_FACE[slabDir];
+      if (!basis || !alignedMiniFace) return;
+
+      if (
+        face === Direction.Up ||
+        face === Direction.Down ||
+        face === basis.left.face ||
+        face === basis.right.face
+      ) {
+        const vHalf =
+          face === Direction.Up
+            ? "bottom"
+            : face === Direction.Down
+              ? "top"
+              : perm.getState("minecraft:vertical_half") || "bottom";
+        event.permutationToPlace = perm
+          .withState("minecraft:block_face", alignedMiniFace)
+          .withState("minecraft:vertical_half", vHalf)
+          .withState("minecraft:cardinal_direction", slabDir)
+          .withState("addon:shape", "single");
+      }
     },
   });
 });
@@ -1253,26 +1351,13 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
 
         // Matching Mini Block tapped onto the Wall Slab's open inner face -> adds 1 Mini Block (4/8 -> 5/8)!
         // (Tapping 1 more builds into 6/8 Stairs -> 7/8 -> 8/8 Full Block!)
+        // (Top/Bottom/Left/Right flush placement is handled synchronously in `addon:mini_block_place.beforeOnPlayerPlace`!)
         if (
           MINI_BLOCK_TO_WALL_SLAB[itemTypeId] === block.typeId &&
           isWallSlabCombineFace(slabDir, slabShape, blockFace)
         ) {
           const upsideDown = (faceLocation?.y ?? 0.4) >= 0.5;
           if (tryAddMiniToSlab(player, block, itemTypeId, upsideDown, "Wall Slab", slabDir)) {
-            event.cancel = true;
-            return;
-          }
-        }
-
-        // Tapping Top, Bottom, Left, or Right of ANY Wall Slab -> align Mini Block flush to slab plane!
-        if (
-          basis &&
-          (blockFace === Direction.Up ||
-            blockFace === Direction.Down ||
-            blockFace === basis.left.face ||
-            blockFace === basis.right.face)
-        ) {
-          if (tryPlaceMiniBlockAlignedToWallSlab(player, block, blockFace, faceLocation, itemTypeId)) {
             event.cancel = true;
             return;
           }
@@ -1323,57 +1408,21 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   }
 
   // ── 2. Holding a WALL SLAB ────────────────────────────────────────────────
+  // Note: All non-combine Wall Slab placements (wall-face snap, side/top/bottom extend, back-to-back,
+  // floor/ceiling, crouch-to-lock, and corner shapes) run synchronously in `addon:wall_slab_connect.beforeOnPlayerPlace`
+  // with zero cancel/re-place flicker! Only combining intercepts here.
   if (WALL_SLAB_IDS.has(itemTypeId)) {
     const dim = block.dimension;
     const offset = FACE_OFFSET[blockFace];
 
-    // 2A. Tapping a placed Wall Slab (Face-Aware: Combine on open face, Extend/Stack on edges & top/bottom!)
-    if (WALL_SLAB_IDS.has(block.typeId)) {
+    // 2A. Tapping the open inner face of a matching Wall Slab -> combine 2:1 into full vanilla block!
+    if (!player.isSneaking && WALL_SLAB_IDS.has(block.typeId) && block.typeId === itemTypeId) {
       const slabDir = block.permutation.getState("minecraft:cardinal_direction");
       const slabShape = block.permutation.getState("addon:shape") || "straight";
-      const basis = SLAB_BASIS[slabDir];
-
-      if (basis) {
-        // Combine 2:1 when tapping the open inner face of a matching wall slab (not sneaking)
-        if (!player.isSneaking && block.typeId === itemTypeId && isWallSlabCombineFace(slabDir, slabShape, blockFace)) {
-          if (tryMergeToFullBlock(player, block, itemTypeId)) {
-            event.cancel = true;
-            return;
-          }
-        }
-
-        if (offset) {
-          const targetLoc = {
-            x: block.location.x + offset.x,
-            y: block.location.y + offset.y,
-            z: block.location.z + offset.z,
-          };
-
-          // Top / Bottom -> stack vertically in same facing direction (+ vertical corner continuity!)
-          if (blockFace === Direction.Up || blockFace === Direction.Down) {
-            const inheritCorner = CORNER_SHAPES.has(slabShape) ? slabShape : null;
-            if (tryPlaceWallSlabAt(player, targetLoc, dim, itemTypeId, slabDir, inheritCorner)) {
-              event.cancel = true;
-              return;
-            }
-          }
-
-          // Left / Right narrow edge -> extend thin wall sideways in the same facing direction!
-          if (blockFace === basis.left.face || blockFace === basis.right.face) {
-            if (tryPlaceWallSlabAt(player, targetLoc, dim, itemTypeId, slabDir)) {
-              event.cancel = true;
-              return;
-            }
-          }
-
-          // Back face -> place flush back-to-back behind the wall slab!
-          if (blockFace === basis.back.face) {
-            const backSnapDir = FACE_TO_WALL_SLAB_DIR[blockFace];
-            if (backSnapDir && tryPlaceWallSlabAt(player, targetLoc, dim, itemTypeId, backSnapDir)) {
-              event.cancel = true;
-              return;
-            }
-          }
+      if (isWallSlabCombineFace(slabDir, slabShape, blockFace)) {
+        if (tryMergeToFullBlock(player, block, itemTypeId)) {
+          event.cancel = true;
+          return;
         }
       }
     }
@@ -1404,21 +1453,6 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
           event.cancel = true;
           return;
         }
-      }
-    }
-
-    // 2D. Tapping any solid block's vertical side face (N/S/E/W) -> snap flush against that wall!
-    // (Respects interactive blocks like chests/doors unless sneaking; floor/ceiling falls through
-    // to native minecraft:placement_direction + playerPlaceBlock auto-connect!)
-    if (FACE_TO_WALL_SLAB_DIR[blockFace] && offset && (player.isSneaking || !isInteractiveBlock(block))) {
-      const targetLoc = {
-        x: block.location.x + offset.x,
-        y: block.location.y + offset.y,
-        z: block.location.z + offset.z,
-      };
-      if (tryPlaceWallSlabAt(player, targetLoc, dim, itemTypeId, FACE_TO_WALL_SLAB_DIR[blockFace])) {
-        event.cancel = true;
-        return;
       }
     }
     return;
@@ -1463,7 +1497,8 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   }
 });
 
-// Auto-connect Wall Slabs placed via native floor/ceiling placement (and when placing Stairs/Trapdoors!)
+// Refresh adjacent Wall Slabs after placement (the newly placed Wall Slab's own direction & shape
+// were already computed synchronously in `beforeOnPlayerPlace`, so no self-mutation flash occurs!)
 world.afterEvents.playerPlaceBlock.subscribe((event) => {
   const { block, player } = event;
   if (!block?.isValid) return;
@@ -1474,10 +1509,8 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
 
   if (WALL_SLAB_IDS.has(block.typeId)) {
     if (isCrouched) {
-      block.setPermutation(block.permutation.withState("addon:shape", "locked"));
       showHint(player, "§7Wall Slab Locked Straight §8(Crouch prevents auto-connect)");
     } else {
-      refreshWallSlabShape(dim, loc);
       refreshAdjacentWallSlabs(dim, loc);
     }
     return;

@@ -184,6 +184,8 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
   - Moved multi-cube Mini Block Survival extra drops (`count - 1`) to `world.afterEvents.playerBreakBlock` so cancelled breaks can never duplicate items.
   - Preserved cardinal orientation during Sneak + Break ("Pop 1 Off") undo on Wall Slabs and Mini Blocks.
   - Added a migration loot table for legacy `addon:cobblestone_slab` so breaking older-world slabs cleanly returns vanilla `minecraft:cobblestone_slab`.
+* [Fix] Zero-Flicker Native Placement & Waterlogging:
+  - Moved Wall Slab wall-snapping, side/vertical extending, crouch-to-lock, auto-corner calculation, and Mini Block wall-slab alignment into synchronous `beforeOnPlayerPlace` custom block components (`addon:wall_slab_connect` & `addon:mini_block_place`), eliminating the 1-tick cancel/re-place see-through flash and enabling native waterlogging on underwater placement.
 * [Feature] Furnace Fuel Parity (Overworld Woods):
   - All 10 Overworld Wooden Wall Slabs (`oak`, `spruce`, `birch`, `jungle`, `acacia`, `dark_oak`, `mangrove`, `cherry`, `bamboo`, `pale_oak`) now burn in furnaces for `7.5s` (0.75 items, matching vanilla wooden slabs!).
   - All 11 flammable Overworld Wood Mini Blocks (10 wood planks + Mini Bookshelf) burn for `1.875s` (exact 1/8 volume fuel conservation, zero fuel exploits), while Nether woods (`crimson`, `warped`) remain non-flammable like vanilla.

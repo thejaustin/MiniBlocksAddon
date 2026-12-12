@@ -57,6 +57,7 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
   - Added `minecraft:placement_direction` (`minecraft:cardinal_direction`) to all 71 Mini Blocks so asymmetric shapes (`corner`, `five`, `six`, `seven`) preserve orientation across Wall Slab, Vanilla Slab, and Stair conversions.
   - Restricted adjacent-block Wall Slab combining (`2C`) to taps entering the open half/cavity, preventing accidental merges from behind solid backs.
   - Added entity obstruction checks across all upgrading shapes to prevent suffocation, moved Survival multi-cube extra drops to `world.afterEvents.playerBreakBlock` to eliminate cancelled-break dupes, and added legacy `addon:cobblestone_slab` loot migration.
+  - Moved Wall Slab placement (wall-snap, extending, crouch-to-lock, corner shape) and Mini Block wall-slab alignment into synchronous `beforeOnPlayerPlace` custom components, eliminating the 1-tick cancel/re-place see-through flash and enabling native waterlogging.
 * [Feature] Furnace Fuel Parity: All 10 Overworld Wooden Wall Slabs burn in furnaces for `7.5s` (matching vanilla wood slabs) and all 11 Overworld Wood Mini Blocks (+ Mini Bookshelf) burn for `1.875s` (exact 1/8 volume conservation); Crimson & Warped Nether woods remain non-flammable.
 
 === v2.6.0 (Bedrock 26.60 — Survival Volume Economy, 4-Mini Wall Slab Drops, Silk Touch, Sneak-Pop Undo & Vanilla Slab Synergy — 2026) ===

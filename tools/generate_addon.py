@@ -1272,6 +1272,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "texture": f"{TEX_PREFIX}{particle_tex}",
             "particle_count": 32,
         },
+        "addon:mini_block_place": {},
     }
 
     if light_emission > 0:
