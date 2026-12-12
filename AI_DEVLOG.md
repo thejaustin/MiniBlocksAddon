@@ -15,3 +15,14 @@ Newest entry last. One entry per session: what changed, what's unverified, what'
 - Synced README.md and RELEASE_NOTES.md with full Bedrock history across v1.2.0–v2.6.0.
 - Published GitHub releases for all 13 Bedrock editions (v1.2.0 through v2.6.0 latest) complete with tagged git commits, formatted release notes, and compiled .mcaddon and .mcpack packages.
 - PR #3 currently tracks merging `feat/bedrock-26.50` into `main`.
+
+## 2026-12-11 — v2.7.0 Bedrock 1.26.70 Upgrade & Classic Bug Fixes (Antigravity, PC test)
+- Cloned `MiniBlocksAddon.gitbundle` on Windows PC (running Minecraft Bedrock `1.26.7003.0`).
+- Verified all schemas, vanilla block IDs, stair states (`minecraft:corner`), and `@minecraft/server` `2.12.0` APIs directly against `Mojang/bedrock-samples` tag `v1.26.70.3`.
+- Upgraded manifests to `v2.7.0` (`min_engine_version: [1, 26, 70]`, `@minecraft/server: "2.12.0"`) and all 129 block JSONs to `format_version: "1.26.70"` (`min`/`max` collision boxes on `[0..16, 0..24, 0..16]`, `base_time_to_destroy`, native `minecraft:neighbor_change` + `addon:wall_slab_connect` custom component).
+- Fixed Bedrock `.geo.json` / `selection_box` X-axis mirroring (`+X = West, -X = East`) and inverted face culling on `wall_slab_outer_left/right` and `wall_slab_inner_left/right`, plus auto-culled touching interior faces on all multi-cube mini-block models (zero glass seams).
+- Fixed classic 2015 bugs: added `minecraft:cardinal_direction` to all 71 mini blocks (preserving facing on slab/stair/mini conversions), guarded adjacent Wall Slab combining (`2C`) to open-cavity taps only, added obstruction checks across all upgrading shapes, moved Survival `count - 1` drops to `afterEvents.playerBreakBlock`, added `loot_tables/blocks/cobblestone_slab.json`, and fixed Windows stdout encoding in `tools/generate_addon.py`.
+- Validated all 1,070 JSON files, 28 geometries, 129 blocks, and 2 JS modules with zero errors; rebuilt `dist/MiniBlocksAddon.mcaddon`.
+- Saved session chat history to `docs/chat-history/2026-12-11-bedrock-1.26.70-upgrade.md`.
+- Unverified: in-game playtesting of v2.7.0 in Bedrock 1.26.70 on PC (`com.mojang` initializes on first launch).
+- Next: launch Minecraft Bedrock 1.26.70, import `dist/MiniBlocksAddon.mcaddon` (or run `install-dev.ps1`), verify Content Log is clean, and confirm wall slab corners, directional mini blocks, and Survival drops in-game.

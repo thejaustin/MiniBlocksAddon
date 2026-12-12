@@ -25,7 +25,7 @@
           "cubes": [
             {
               "origin": [
-                -8,
+                0,
                 0,
                 -4
               ],
@@ -47,17 +47,6 @@
                   "material_instance": "side"
                 },
                 "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    16,
-                    16
-                  ],
-                  "material_instance": "side"
-                },
-                "east": {
                   "uv": [
                     0,
                     0
@@ -105,7 +94,7 @@
             },
             {
               "origin": [
-                0,
+                -8,
                 0,
                 -4
               ],
@@ -138,17 +127,6 @@
                   "material_instance": "side"
                 },
                 "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    16,
-                    16
-                  ],
-                  "material_instance": "side"
-                },
-                "west": {
                   "uv": [
                     0,
                     0

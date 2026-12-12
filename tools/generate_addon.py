@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator for MiniBlocks Addon v2.0.0 — targets Minecraft Bedrock 26.60 (1.26.60).
+"""Generator for MiniBlocks Addon v2.7.0 — targets Minecraft Bedrock 26.70 (1.26.70).
 
 Run from anywhere: `python3 tools/generate_addon.py` (or `--package` to build .mcaddon).
 Regenerates block JSONs, geometries, recipes, crafting item catalog (expandable creative
@@ -13,10 +13,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP = os.path.join(REPO, "behavior_pack")
 RP = os.path.join(REPO, "resource_pack")
 
-BLOCK_FORMAT = "1.26.60"    # Mojang bedrock-samples v1.26.60.5
-CATALOG_FORMAT = "1.26.50"  # Mojang bedrock-samples v1.26.60.5 crafting_catalog
-RECIPE_FORMAT = "1.20.10"   # Matches vanilla recipes in v1.26.60.5
-GEO_FORMAT = "1.21.0"       # Matches vanilla block models in v1.26.60.5
+BLOCK_FORMAT = "1.26.70"    # Mojang bedrock-samples v1.26.70.3
+CATALOG_FORMAT = "1.26.50"  # Mojang bedrock-samples v1.26.70.3 crafting_catalog
+RECIPE_FORMAT = "1.20.10"   # Matches vanilla recipes in v1.26.70.3
+GEO_FORMAT = "1.21.0"       # Matches vanilla block models in v1.26.70.3
 TEX_PREFIX = "miniblocks_"  # Prefix prevents collisions with vanilla terrain_texture keys
 
 # ── Catalog Definitions ──────────────────────────────────────────────────────
@@ -346,6 +346,43 @@ def quarter_uv(north=True, south=True, east=True, west=True, up=True, down=True,
     return faces
 
 
+def geo_box_to_collision_box(origin, size):
+    """Convert a Bedrock .geo.json / selection_box (origin, size) where +X=West, -X=East, -Z=North, +Z=South
+    into a Bedrock 1.26.70 minecraft:collision_box {min, max} on [0..16, 0..24, 0..16] where 0=West, 16=East.
+    """
+    ox, oy, oz = origin
+    sx, sy, sz = size
+    return {
+        "min": [8 - (ox + sx), oy, oz + 8],
+        "max": [8 - ox, oy + sy, oz + sz + 8],
+    }
+
+
+def make_multi_cube_geo(identifier, origins, cube_size=8, bounds=(2, 2, 0.5)):
+    """Build a multi-cube mini-block geometry with shared interior touching faces culled
+    (eliminates internal glass seams & Z-fighting in Bedrock).
+    Bedrock .geo.json axes: +X = West, -X = East, +Y = Up, -Y = Down, +Z = South, -Z = North.
+    """
+    occ = {tuple(o) for o in origins}
+    cubes = []
+    for ox, oy, oz in origins:
+        faces = {}
+        if (ox, oy, oz - cube_size) not in occ:
+            faces["north"] = uv_face(0, 0, 16, 16, "side")
+        if (ox, oy, oz + cube_size) not in occ:
+            faces["south"] = uv_face(0, 0, 16, 16, "side")
+        if (ox - cube_size, oy, oz) not in occ:
+            faces["east"] = uv_face(0, 0, 16, 16, "side")
+        if (ox + cube_size, oy, oz) not in occ:
+            faces["west"] = uv_face(0, 0, 16, 16, "side")
+        if (ox, oy + cube_size, oz) not in occ:
+            faces["up"] = uv_face(0, 0, 16, 16, "up")
+        if (ox, oy - cube_size, oz) not in occ:
+            faces["down"] = uv_face(0, 0, 16, 16, "down")
+        cubes.append({"origin": [ox, oy, oz], "size": [cube_size, cube_size, cube_size], "uv": faces})
+    return make_geo_doc(identifier, cubes, bounds=bounds)
+
+
 GEOMETRIES = {
     # Wall slab: North half (z = -8..0); rotated by minecraft:transformation for W/S/E!
     "wall_slab.geo.json": make_geo_doc(
@@ -354,32 +391,35 @@ GEOMETRIES = {
         bounds=(2, 2, 0.5),
     ),
     # Auto-connecting Wall Slab Outer Corners (1/4 vertical corner posts)
+    # Note: In Bedrock .geo.json, +X is West (left of North) and -X is East (right of North)!
     "wall_slab_outer_left.geo.json": make_geo_doc(
         "geometry.wall_slab_outer_left",
-        [{"origin": [-8, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(u_x=0, v_z=0)}],
+        [{"origin": [0, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(u_x=0, v_z=0)}],
         bounds=(2, 2, 0.5),
     ),
     "wall_slab_outer_right.geo.json": make_geo_doc(
         "geometry.wall_slab_outer_right",
-        [{"origin": [0, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(u_x=8, v_z=0)}],
+        [{"origin": [-8, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(u_x=8, v_z=0)}],
         bounds=(2, 2, 0.5),
     ),
     # Auto-connecting Wall Slab Inner Corners (3/4 L-shaped wall with ZERO internal faces for clean glass!)
+    # inner_left = North back + West-South leg (+X = West, -X = East):
     "wall_slab_inner_left.geo.json": make_geo_doc(
         "geometry.wall_slab_inner_left",
         [
-            {"origin": [-8, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(east=False, south=False, u_x=0, v_z=0)},
-            {"origin": [ 0, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(west=False, u_x=8, v_z=0)},
-            {"origin": [-8, 0,  0], "size": [8, 16, 8], "uv": quarter_uv(north=False, u_x=0, v_z=8)},
+            {"origin": [ 0, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(east=False, south=False, u_x=0, v_z=0)},
+            {"origin": [-8, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(west=False, u_x=8, v_z=0)},
+            {"origin": [ 0, 0,  0], "size": [8, 16, 8], "uv": quarter_uv(north=False, u_x=0, v_z=8)},
         ],
         bounds=(2, 2, 0.5),
     ),
+    # inner_right = North back + East-South leg (-X = East):
     "wall_slab_inner_right.geo.json": make_geo_doc(
         "geometry.wall_slab_inner_right",
         [
-            {"origin": [ 0, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(west=False, south=False, u_x=8, v_z=0)},
-            {"origin": [-8, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(east=False, u_x=0, v_z=0)},
-            {"origin": [ 0, 0,  0], "size": [8, 16, 8], "uv": quarter_uv(north=False, u_x=8, v_z=8)},
+            {"origin": [-8, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(west=False, south=False, u_x=8, v_z=0)},
+            {"origin": [ 0, 0, -8], "size": [8, 16, 8], "uv": quarter_uv(east=False, u_x=0, v_z=0)},
+            {"origin": [-8, 0,  0], "size": [8, 16, 8], "uv": quarter_uv(north=False, u_x=8, v_z=8)},
         ],
         bounds=(2, 2, 0.5),
     ),
@@ -421,172 +461,92 @@ GEOMETRIES = {
         [{"origin": [-4, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()}],
         bounds=(1, 1, 0.75),
     ),
-    # Mini blocks: Vertical Pillar (2 stacked 8x8x8 cubes — centered or flush against wall!)
-    "mini_block_pillar.geo.json": make_geo_doc(
+    # Mini blocks: Vertical Pillar (2 stacked 8x8x8 cubes — centered or flush against wall, zero internal seams!)
+    "mini_block_pillar.geo.json": make_multi_cube_geo(
         "geometry.mini_block_pillar",
-        [
-            {"origin": [-4, 0, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-4, 8, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(-4, 0, -4), (-4, 8, -4)],
         bounds=(1, 2, 0.5),
     ),
-    "mini_block_pillar_wall.geo.json": make_geo_doc(
+    "mini_block_pillar_wall.geo.json": make_multi_cube_geo(
         "geometry.mini_block_pillar_wall",
-        [
-            {"origin": [-4, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-4, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(-4, 0, -8), (-4, 8, -8)],
         bounds=(1, 2, 0.5),
     ),
-    # Mini blocks: Horizontal Beam (2 distinct 8x8x8 cubes side-by-side; rotated 90 deg for beam_z)
-    "mini_block_double_bottom.geo.json": make_geo_doc(
+    # Mini blocks: Horizontal Beam (2 cubes side-by-side; rotated 90 deg for beam_z)
+    "mini_block_double_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_double_bottom",
-        [
-            {"origin": [-8, 0, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -4), (-8, 0, -4)],
         bounds=(2, 1, 0.25),
     ),
-    "mini_block_double_top.geo.json": make_geo_doc(
+    "mini_block_double_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_double_top",
-        [
-            {"origin": [-8, 8, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -4), (-8, 8, -4)],
         bounds=(2, 1, 0.75),
     ),
-    # Mini blocks: Flat L-Corner (3 distinct 8x8x8 cubes on floor/ceiling)
-    "mini_block_triple_bottom.geo.json": make_geo_doc(
+    # Mini blocks: Flat L-Corner (3 cubes on floor/ceiling: North bar + West-South leg)
+    "mini_block_triple_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_triple_bottom",
-        [
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -8), (-8, 0, -8), (0, 0, 0)],
         bounds=(2, 1, 0.25),
     ),
-    "mini_block_triple_top.geo.json": make_geo_doc(
+    "mini_block_triple_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_triple_top",
-        [
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -8), (-8, 8, -8), (0, 8, 0)],
         bounds=(2, 1, 0.75),
     ),
-    # Mini blocks: Vertical Step / Bracket (3 distinct 8x8x8 cubes — 2 bottom + 1 top, or inverted for ceiling!)
-    "mini_block_step_bottom.geo.json": make_geo_doc(
+    # Mini blocks: Vertical Step / Bracket (3 cubes — 2 bottom + 1 top West, or inverted for ceiling!)
+    "mini_block_step_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_step_bottom",
-        [
-            {"origin": [-8, 0, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -4), (-8, 0, -4), (0, 8, -4)],
         bounds=(2, 2, 0.5),
     ),
-    "mini_block_step_top.geo.json": make_geo_doc(
+    "mini_block_step_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_step_top",
-        [
-            {"origin": [-8, 8, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0, -4], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -4), (-8, 8, -4), (0, 0, -4)],
         bounds=(2, 2, 0.5),
     ),
-    # Mini blocks: 4/8 Horizontal Half-Block (4 distinct 8x8x8 cubes filling bottom or top layer)
-    "mini_block_slab_bottom.geo.json": make_geo_doc(
+    # Mini blocks: 4/8 Horizontal Half-Block (4 cubes filling bottom or top layer, zero internal seams)
+    "mini_block_slab_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_slab_bottom",
-        [
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -8), (-8, 0, -8), (0, 0, 0), (-8, 0, 0)],
         bounds=(2, 1, 0.25),
     ),
-    "mini_block_slab_top.geo.json": make_geo_doc(
+    "mini_block_slab_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_slab_top",
-        [
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -8), (-8, 8, -8), (0, 8, 0), (-8, 8, 0)],
         bounds=(2, 1, 0.75),
     ),
-    # Mini blocks: 5/8 Block (full half-layer + 1 cube on upper/lower layer)
-    "mini_block_five_bottom.geo.json": make_geo_doc(
+    # Mini blocks: 5/8 Block (full half-layer + 1 West-North cube on upper/lower layer)
+    "mini_block_five_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_five_bottom",
-        [
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -8), (-8, 0, -8), (0, 0, 0), (-8, 0, 0), (0, 8, -8)],
         bounds=(2, 2, 0.5),
     ),
-    "mini_block_five_top.geo.json": make_geo_doc(
+    "mini_block_five_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_five_top",
-        [
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -8), (-8, 8, -8), (0, 8, 0), (-8, 8, 0), (0, 0, -8)],
         bounds=(2, 2, 0.5),
     ),
-    # Mini blocks: 6/8 Mini Stair (full half-layer + 2 cubes along back edge)
-    "mini_block_six_bottom.geo.json": make_geo_doc(
+    # Mini blocks: 6/8 Mini Stair (full half-layer + 2 cubes along North back edge)
+    "mini_block_six_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_six_bottom",
-        [
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -8), (-8, 0, -8), (0, 0, 0), (-8, 0, 0), (0, 8, -8), (-8, 8, -8)],
         bounds=(2, 2, 0.5),
     ),
-    "mini_block_six_top.geo.json": make_geo_doc(
+    "mini_block_six_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_six_top",
-        [
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -8), (-8, 8, -8), (0, 8, 0), (-8, 8, 0), (0, 0, -8), (-8, 0, -8)],
         bounds=(2, 2, 0.5),
     ),
-    # Mini blocks: 7/8 Block (7 of 8 octants filled — 1 corner notch open!)
-    "mini_block_seven_bottom.geo.json": make_geo_doc(
+    # Mini blocks: 7/8 Block (7 of 8 octants filled — East-South corner notch open!)
+    "mini_block_seven_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_seven_bottom",
-        [
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 0, -8), (-8, 0, -8), (0, 0, 0), (-8, 0, 0), (0, 8, -8), (-8, 8, -8), (0, 8, 0)],
         bounds=(2, 2, 0.5),
     ),
-    "mini_block_seven_top.geo.json": make_geo_doc(
+    "mini_block_seven_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_seven_top",
-        [
-            {"origin": [-8, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 8,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [ 0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()},
-            {"origin": [-8, 0,  0], "size": [8, 8, 8], "uv": full_cube_uv()},
-        ],
+        [(0, 8, -8), (-8, 8, -8), (0, 8, 0), (-8, 8, 0), (0, 0, -8), (-8, 0, -8), (0, 0, 0)],
         bounds=(2, 2, 0.5),
     ),
 }
@@ -780,7 +740,7 @@ WATERLOGGABLE = {
 }
 
 
-# ── 3. Block Definitions (format_version 1.26.60) ────────────────────────────
+# ── 3. Block Definitions (format_version 1.26.70) ────────────────────────────
 
 expected_blocks = set()
 
@@ -802,30 +762,31 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         ("east",  [0, 270, 0]),
     ]
 
+    # Note: selection_box & .geo.json have +X=West, -X=East; geo_box_to_collision_box mirrors X to 1.26.70 min/max [0..16]!
     shape_specs = {
         "outer_left": {
             "minecraft:geometry": "geometry.wall_slab_outer_left",
-            "minecraft:collision_box": [{"origin": [-8, 0, -8], "size": [8, 16, 8]}],
-            "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [8, 16, 8]},
+            "minecraft:collision_box": [geo_box_to_collision_box([0, 0, -8], [8, 16, 8])],
+            "minecraft:selection_box": {"origin": [0, 0, -8], "size": [8, 16, 8]},
         },
         "outer_right": {
             "minecraft:geometry": "geometry.wall_slab_outer_right",
-            "minecraft:collision_box": [{"origin": [0, 0, -8], "size": [8, 16, 8]}],
-            "minecraft:selection_box": {"origin": [0, 0, -8], "size": [8, 16, 8]},
+            "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -8], [8, 16, 8])],
+            "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [8, 16, 8]},
         },
         "inner_left": {
             "minecraft:geometry": "geometry.wall_slab_inner_left",
             "minecraft:collision_box": [
-                {"origin": [-8, 0, -8], "size": [16, 16, 8]},
-                {"origin": [-8, 0,  0], "size": [ 8, 16, 8]},
+                geo_box_to_collision_box([-8, 0, -8], [16, 16, 8]),
+                geo_box_to_collision_box([ 0, 0,  0], [ 8, 16, 8]),
             ],
             "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
         },
         "inner_right": {
             "minecraft:geometry": "geometry.wall_slab_inner_right",
             "minecraft:collision_box": [
-                {"origin": [-8, 0, -8], "size": [16, 16, 8]},
-                {"origin": [ 0, 0,  0], "size": [ 8, 16, 8]},
+                geo_box_to_collision_box([-8, 0, -8], [16, 16, 8]),
+                geo_box_to_collision_box([-8, 0,  0], [ 8, 16, 8]),
             ],
             "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
         },
@@ -853,9 +814,9 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
             "geometry": "geometry.wall_slab_icon",
             "material_instances": mats,
         },
-        "minecraft:collision_box": [{"origin": [-8, 0, -8], "size": [16, 16, 8]}],
+        "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -8], [16, 16, 8])],
         "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 8]},
-        "minecraft:destructible_by_mining": {"seconds_to_destroy": hardness},
+        "minecraft:destructible_by_mining": {"base_time_to_destroy": hardness},
         "minecraft:destructible_by_explosion": {"explosion_resistance": round(hardness * 3, 2)},
         "minecraft:loot": f"loot_tables/blocks/{slug}_wall_slab.json",
         "minecraft:light_dampening": 0,
@@ -863,6 +824,8 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         "minecraft:chest_obstruction": {"obstruction_rule": "never"},
         "minecraft:redstone_conductivity": {"redstone_conductor": False},
         "minecraft:destruction_particles": {"particle_count": 48},
+        "minecraft:neighbor_change": {"neighbor_directions": ["all"]},
+        "addon:wall_slab_connect": {},
     }
 
     if flammable:
@@ -925,12 +888,26 @@ for slug, source, hardness, stone_cut, sound, tool_type, flammable in WALL_SLABS
             }
         ]
     })
-clean_generated_dir(os.path.join(BP, "loot_tables/blocks"), expected_loot)
-print(f"  wrote {len(expected_loot)} wall slab loot tables (4 mini blocks per break)")
-
-
 # Legacy cobblestone floor slab (hidden from Creative & Survival crafting in favor of vanilla cobblestone_slab;
-# kept registered solely for backward compatibility with older worlds!)
+# kept registered solely for backward compatibility with older worlds — drops vanilla cobblestone_slab on break!)
+expected_loot.add("cobblestone_slab.json")
+write_json(os.path.join(BP, "loot_tables/blocks/cobblestone_slab.json"), {
+    "pools": [
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "item",
+                    "name": "minecraft:cobblestone_slab",
+                    "weight": 1,
+                }
+            ],
+        }
+    ]
+})
+clean_generated_dir(os.path.join(BP, "loot_tables/blocks"), expected_loot)
+print(f"  wrote {len(expected_loot)} block loot tables (57 wall slabs + legacy cobblestone slab)")
+
 cobble_mat = mat_inst("cobblestone")
 cobble_mats = {"*": cobble_mat, "side": cobble_mat, "up": cobble_mat, "down": cobble_mat}
 floor_slab = {
@@ -954,10 +931,11 @@ floor_slab = {
                 "geometry": "geometry.slab",
                 "material_instances": cobble_mats,
             },
-            "minecraft:collision_box": [{"origin": [-8, 0, -8], "size": [16, 8, 16]}],
+            "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -8], [16, 8, 16])],
             "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 8, 16]},
-            "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
+            "minecraft:destructible_by_mining": {"base_time_to_destroy": 2.0},
             "minecraft:destructible_by_explosion": {"explosion_resistance": 6.0},
+            "minecraft:loot": "loot_tables/blocks/cobblestone_slab.json",
             "minecraft:light_dampening": 0,
             "minecraft:liquid_detection": WATERLOGGABLE,
             "minecraft:chest_obstruction": {"obstruction_rule": "never"},
@@ -970,7 +948,7 @@ floor_slab = {
                 "condition": "q.block_state('minecraft:vertical_half') == 'top'",
                 "components": {
                     "minecraft:geometry": "geometry.slab_top",
-                    "minecraft:collision_box": [{"origin": [-8, 8, -8], "size": [16, 8, 16]}],
+                    "minecraft:collision_box": [geo_box_to_collision_box([-8, 8, -8], [16, 8, 16])],
                     "minecraft:selection_box": {"origin": [-8, 8, -8], "size": [16, 8, 16]},
                 },
             }
@@ -986,7 +964,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     world_mats, item_mats, particle_tex = mini_block_materials(slug)
 
     # Multi-surface placement (floor, ceiling, 4 walls × bottom/top) + tap-aware directional shapes!
-    # Shapes: single (1) -> pillar / beam_x / beam_z (2) -> corner / step_x / step_z (3) -> full (4)
+    # Shapes: single (1) -> pillar / beam_x / beam_z (2) -> corner / step_x / step_z (3) -> slab_half (4) -> five (5) -> six (6) -> seven (7) -> full (8)
     wall_rotations = [
         ("south", [0,   0, 0]),  # Tapped South face -> cell at z+1 -> mounts on North side (z = -8..0)
         ("east",  [0,  90, 0]),  # Tapped East face  -> cell at x+1 -> mounts on West side  (x = -8..0)
@@ -1003,7 +981,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'up'",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_single",
-                "minecraft:collision_box": [{"origin": [-4, 0, -4], "size": [8, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -4], [8, 8, 8])],
                 "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 8, 8]},
             },
         },
@@ -1011,7 +989,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'down'",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_ceiling",
-                "minecraft:collision_box": [{"origin": [-4, 8, -4], "size": [8, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-4, 8, -4], [8, 8, 8])],
                 "minecraft:selection_box": {"origin": [-4, 8, -4], "size": [8, 8, 8]},
             },
         },
@@ -1020,7 +998,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": "q.block_state('addon:shape') == 'pillar' && (q.block_state('minecraft:block_face') == 'up' || q.block_state('minecraft:block_face') == 'down')",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_pillar",
-                "minecraft:collision_box": [{"origin": [-4, 0, -4], "size": [8, 16, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -4], [8, 16, 8])],
                 "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 16, 8]},
             },
         },
@@ -1031,7 +1009,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == '{face}' && q.block_state('minecraft:vertical_half') == 'bottom'",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_wall_bottom",
-                "minecraft:collision_box": [{"origin": [-4, 0, -8], "size": [8, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -8], [8, 8, 8])],
                 "minecraft:selection_box": {"origin": [-4, 0, -8], "size": [8, 8, 8]},
                 "minecraft:transformation": {"rotation": rot},
             },
@@ -1040,7 +1018,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == '{face}' && q.block_state('minecraft:vertical_half') == 'top'",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_wall_top",
-                "minecraft:collision_box": [{"origin": [-4, 8, -8], "size": [8, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-4, 8, -8], [8, 8, 8])],
                 "minecraft:selection_box": {"origin": [-4, 8, -8], "size": [8, 8, 8]},
                 "minecraft:transformation": {"rotation": rot},
             },
@@ -1049,7 +1027,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'pillar' && q.block_state('minecraft:block_face') == '{face}'",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_pillar_wall",
-                "minecraft:collision_box": [{"origin": [-4, 0, -8], "size": [8, 16, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -8], [8, 16, 8])],
                 "minecraft:selection_box": {"origin": [-4, 0, -8], "size": [8, 16, 8]},
                 "minecraft:transformation": {"rotation": rot},
             },
@@ -1061,7 +1039,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'beam_x' && {is_bottom}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_double_bottom",
-                "minecraft:collision_box": [{"origin": [-8, 0, -4], "size": [16, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -4], [16, 8, 8])],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 8, 8]},
             },
         },
@@ -1069,7 +1047,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'beam_x' && {is_top}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_double_top",
-                "minecraft:collision_box": [{"origin": [-8, 8, -4], "size": [16, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 8, -4], [16, 8, 8])],
                 "minecraft:selection_box": {"origin": [-8, 8, -4], "size": [16, 8, 8]},
             },
         },
@@ -1077,7 +1055,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'beam_z' && {is_bottom}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_double_bottom",
-                "minecraft:collision_box": [{"origin": [-8, 0, -4], "size": [16, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -4], [16, 8, 8])],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 8, 8]},
                 "minecraft:transformation": {"rotation": [0, 90, 0]},
             },
@@ -1086,22 +1064,22 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'beam_z' && {is_top}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_double_top",
-                "minecraft:collision_box": [{"origin": [-8, 8, -4], "size": [16, 8, 8]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 8, -4], [16, 8, 8])],
                 "minecraft:selection_box": {"origin": [-8, 8, -4], "size": [16, 8, 8]},
                 "minecraft:transformation": {"rotation": [0, 90, 0]},
             },
         },
     ])
 
-    # ── 4. Flat L-Corner (3 mini blocks horizontal, multi-box 1.26.60 collision) ──
+    # ── 4. Flat L-Corner (3 mini blocks horizontal, multi-box 1.26.70 collision) ──
     permutations.extend([
         {
             "condition": f"q.block_state('addon:shape') == 'corner' && {is_bottom}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_triple_bottom",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 0, -8], "size": [16, 8, 8]},
-                    {"origin": [-8, 0,  0], "size": [ 8, 8, 8]},
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 0,  0], [ 8, 8, 8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 8, 16]},
             },
@@ -1111,23 +1089,23 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_triple_top",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 8, -8], "size": [16, 8, 8]},
-                    {"origin": [-8, 8,  0], "size": [ 8, 8, 8]},
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 8,  0], [ 8, 8, 8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 8, -8], "size": [16, 8, 16]},
             },
         },
     ])
 
-    # ── 5. Vertical Steps / Brackets (step_x along X, step_z along Z; multi-box 1.26.60 collision) ──
+    # ── 5. Vertical Steps / Brackets (step_x along X, step_z along Z; multi-box 1.26.70 collision) ──
     permutations.extend([
         {
             "condition": f"q.block_state('addon:shape') == 'step_x' && {is_bottom}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_step_bottom",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 0, -4], "size": [16, 8, 8]},
-                    {"origin": [-8, 8, -4], "size": [ 8, 8, 8]},
+                    geo_box_to_collision_box([-8, 0, -4], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 8, -4], [ 8, 8, 8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 16, 8]},
             },
@@ -1137,8 +1115,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_step_top",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 8, -4], "size": [16, 8, 8]},
-                    {"origin": [-8, 0, -4], "size": [ 8, 8, 8]},
+                    geo_box_to_collision_box([-8, 8, -4], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 0, -4], [ 8, 8, 8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 16, 8]},
             },
@@ -1148,8 +1126,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_step_bottom",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 0, -4], "size": [16, 8, 8]},
-                    {"origin": [-8, 8, -4], "size": [ 8, 8, 8]},
+                    geo_box_to_collision_box([-8, 0, -4], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 8, -4], [ 8, 8, 8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 16, 8]},
                 "minecraft:transformation": {"rotation": [0, 90, 0]},
@@ -1160,8 +1138,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_step_top",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 8, -4], "size": [16, 8, 8]},
-                    {"origin": [-8, 0, -4], "size": [ 8, 8, 8]},
+                    geo_box_to_collision_box([-8, 8, -4], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 0, -4], [ 8, 8, 8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 16, 8]},
                 "minecraft:transformation": {"rotation": [0, 90, 0]},
@@ -1175,7 +1153,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'slab_half' && {is_bottom}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_slab_bottom",
-                "minecraft:collision_box": [{"origin": [-8, 0, -8], "size": [16, 8, 16]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -8], [16, 8, 16])],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 8, 16]},
             },
         },
@@ -1183,7 +1161,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "condition": f"q.block_state('addon:shape') == 'slab_half' && {is_top}",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_slab_top",
-                "minecraft:collision_box": [{"origin": [-8, 8, -8], "size": [16, 8, 16]}],
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 8, -8], [16, 8, 16])],
                 "minecraft:selection_box": {"origin": [-8, 8, -8], "size": [16, 8, 16]},
             },
         },
@@ -1192,8 +1170,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_five_bottom",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 0, -8], "size": [16, 8, 16]},
-                    {"origin": [-8, 8, -8], "size": [ 8, 8,  8]},
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8, 16]),
+                    geo_box_to_collision_box([ 0, 8, -8], [ 8, 8,  8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
             },
@@ -1203,8 +1181,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_five_top",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 8, -8], "size": [16, 8, 16]},
-                    {"origin": [-8, 0, -8], "size": [ 8, 8,  8]},
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8, 16]),
+                    geo_box_to_collision_box([ 0, 0, -8], [ 8, 8,  8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
             },
@@ -1214,8 +1192,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_six_bottom",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 0, -8], "size": [16, 8, 16]},
-                    {"origin": [-8, 8, -8], "size": [16, 8,  8]},
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8, 16]),
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8,  8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
             },
@@ -1225,8 +1203,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_six_top",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 8, -8], "size": [16, 8, 16]},
-                    {"origin": [-8, 0, -8], "size": [16, 8,  8]},
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8, 16]),
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8,  8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
             },
@@ -1236,9 +1214,9 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_seven_bottom",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 0, -8], "size": [16, 8, 16]},
-                    {"origin": [-8, 8, -8], "size": [16, 8,  8]},
-                    {"origin": [-8, 8,  0], "size": [ 8, 8,  8]},
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8, 16]),
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8,  8]),
+                    geo_box_to_collision_box([ 0, 8,  0], [ 8, 8,  8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
             },
@@ -1248,14 +1226,25 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "components": {
                 "minecraft:geometry": "geometry.mini_block_seven_top",
                 "minecraft:collision_box": [
-                    {"origin": [-8, 8, -8], "size": [16, 8, 16]},
-                    {"origin": [-8, 0, -8], "size": [16, 8,  8]},
-                    {"origin": [-8, 0,  0], "size": [ 8, 8,  8]},
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8, 16]),
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8,  8]),
+                    geo_box_to_collision_box([ 0, 0,  0], [ 8, 8,  8]),
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]},
             },
         },
     ])
+
+    # ── 7. Cardinal Orientation for Asymmetric Shapes (fixes classic 2015 directional bug!) ──
+    # Rotates corner / five / six / seven to face player direction or preserve stair/wall-slab facing.
+    asym_shapes = "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven')"
+    for direction, rot in [("west", [0, 90, 0]), ("south", [0, 180, 0]), ("east", [0, 270, 0])]:
+        permutations.append({
+            "condition": f"{asym_shapes} && q.block_state('minecraft:cardinal_direction') == '{direction}'",
+            "components": {
+                "minecraft:transformation": {"rotation": rot},
+            },
+        })
 
     components = {
         "minecraft:material_instances": world_mats,
@@ -1264,9 +1253,9 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "geometry": "geometry.mini_block_single",
             "material_instances": item_mats,
         },
-        "minecraft:collision_box": [{"origin": [-4, 0, -4], "size": [8, 8, 8]}],
+        "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -4], [8, 8, 8])],
         "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 8, 8]},
-        "minecraft:destructible_by_mining": {"seconds_to_destroy": hardness},
+        "minecraft:destructible_by_mining": {"base_time_to_destroy": hardness},
         "minecraft:destructible_by_explosion": {"explosion_resistance": round(hardness * 3, 2)},
         "minecraft:light_dampening": 0,
         "minecraft:liquid_detection": WATERLOGGABLE,
@@ -1306,6 +1295,10 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
                 "traits": {
                     "minecraft:placement_position": {
                         "enabled_states": ["minecraft:block_face", "minecraft:vertical_half"],
+                    },
+                    "minecraft:placement_direction": {
+                        "enabled_states": ["minecraft:cardinal_direction"],
+                        "y_rotation_offset": 0,
                     },
                 },
             },
@@ -1847,7 +1840,7 @@ lang_entries = [
     "## Mini Blocks Add-on — en_US Localization",
     "",
     "pack.name=Mini Blocks Add-on",
-    "pack.description=Wall slabs, progressive mini blocks, directional placement, and combining! Bedrock 26.60 successor to the classic MCPE Mini Blocks Mod.",
+    "pack.description=Wall slabs, progressive mini blocks, directional placement, and combining! Bedrock 26.70 successor to the classic MCPE Mini Blocks Mod.",
     "",
     "## Creative Menu Expandable Groups",
     "addon:itemGroup.name.wall_slab=Wall Slabs",
@@ -1908,21 +1901,21 @@ def package_addon(dist_dir=None, download_dir="/storage/emulated/0/Download"):
         z.write(bp_pack, os.path.basename(bp_pack))
         z.write(rp_pack, os.path.basename(rp_pack))
 
-    print(f"  ✓ Built {os.path.relpath(addon_file, REPO)}")
+    print(f"  [OK] Built {os.path.relpath(addon_file, REPO)}")
 
     if os.path.exists(download_dir) and os.access(download_dir, os.W_OK):
         print(f"Syncing to Android shared storage ({download_dir})...")
         for src in [bp_pack, rp_pack, addon_file]:
             dst = os.path.join(download_dir, os.path.basename(src))
             shutil.copy2(src, dst)
-            print(f"  ✓ Copied {os.path.basename(src)} -> {download_dir}/")
+            print(f"  [OK] Copied {os.path.basename(src)} -> {download_dir}/")
 
         try:
             subprocess.run([
                 "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
                 "-d", f"file://{os.path.join(download_dir, 'MiniBlocksAddon.mcaddon')}",
             ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            print("  ✓ Triggered Android media scanner broadcast")
+            print("  [OK] Triggered Android media scanner broadcast")
         except Exception:
             pass
 

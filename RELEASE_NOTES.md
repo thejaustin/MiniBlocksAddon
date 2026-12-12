@@ -1,11 +1,11 @@
-# Mini Blocks Add-on v2.6.0 (Bedrock Edition)
+# Mini Blocks Add-on v2.7.0 (Bedrock Edition)
 *A modern Bedrock Edition port of the classic Pocket Edition Mini Blocks Mod by thejaustin.*
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v2.6.0 by thejaustin
+// Mini Blocks Mod v2.7.0 by thejaustin
 // Don't steal this code! Do not take it as your own!
-// Originally made for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.x.
+// Originally made for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
 // =========================================================================
 ```
@@ -42,9 +42,22 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 
 ---
 
-## What's New in v2.6.0
+## What's New in v2.7.0
 
 ```text
+=== v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, Corner Geometry X-Mirror Fix, Glass Seam Culling, Directional Mini Blocks & Classic 2015 Bug Fixes — 2026) ===
+* [Update] Bedrock 26.70 (1.26.70) Native Upgrade:
+  - Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to stable `2.12.0`, and all 129 blocks to `format_version: "1.26.70"`.
+  - Migrated all `minecraft:collision_box` definitions to the official 1.26.70 `{ "min", "max" }` voxel range (`[0..16, 0..24, 0..16]`) and renamed `seconds_to_destroy` to `base_time_to_destroy`.
+  - Added native 1.26.70 `minecraft:neighbor_change` (`addon:wall_slab_connect` / `onNeighborChanged`) to all 57 Wall Slabs so corners refresh on pistons, commands, redstone trapdoors, and explosions.
+* [Fix] Geometry, Hitbox & Glass Seam Fixes:
+  - Fixed East/West X-axis mirroring and inverted face culling on all 4 Wall Slab corner models (`outer_left`, `outer_right`, `inner_left`, `inner_right`) and selection boxes.
+  - Added automatic interior-face culling to all multi-cube Mini Block geometries, eliminating internal glass seams and Z-fighting.
+* [Fix] Classic 2015 Placement, Combining & Survival Fixes:
+  - Added `minecraft:placement_direction` (`minecraft:cardinal_direction`) to all 71 Mini Blocks so asymmetric shapes (`corner`, `five`, `six`, `seven`) preserve orientation across Wall Slab, Vanilla Slab, and Stair conversions.
+  - Restricted adjacent-block Wall Slab combining (`2C`) to taps entering the open half/cavity, preventing accidental merges from behind solid backs.
+  - Added entity obstruction checks across all upgrading shapes to prevent suffocation, moved Survival multi-cube extra drops to `world.afterEvents.playerBreakBlock` to eliminate cancelled-break dupes, and added legacy `addon:cobblestone_slab` loot migration.
+
 === v2.6.0 (Bedrock 26.60 — Survival Volume Economy, 4-Mini Wall Slab Drops, Silk Touch, Sneak-Pop Undo & Vanilla Slab Synergy — 2026) ===
 * [Survival/Loot] Vanilla-Consistent Wall Slab Drops + Silk Touch:
   - Added 57 native Bedrock block loot tables (`loot_tables/blocks/*_wall_slab.json`) so breaking a Wall Slab in Survival (or via explosion!) drops 4 Mini Blocks—matching vanilla double-slab economics and keeping Mini Blocks as the universal 1/8 building currency.

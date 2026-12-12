@@ -3,9 +3,9 @@
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v1.9 -> v2.6.0 by thejaustin
+// Mini Blocks Mod v1.9 -> v2.7.0 by thejaustin
 // Don't steal this code! Do not take it as your own!
-// Originally created for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.60.
+// Originally created for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
 // =========================================================================
 ```
@@ -35,9 +35,9 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
 * **Claude (Sonnet 4.6 & Opus 5.5) on Termux (Android Mobile)**: Authored October 2026 commits directly on-device in Termux using Claude Code. Modernized block schemas from 1.19 to 1.21/1.26 format, created Python generation tooling, and drafted early server script slab merging. (Any older Warp terminal sessions occurred ~a year prior on separate project work).
 * **Antigravity on Termux (Android Mobile)**: Continued the mobile Termux workflow over loopback ADB in November 2026. Debugged mobile touch-control combining across all faces, created custom pixel iconography, eliminated terrain texture collisions, and finalized native release packaging on-device.
 
-### Core Features (v2.6.0 — Bedrock 26.60)
-* **57 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars; crouching locks straight (`locked`) and prevents combining.
-* **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`).
+### Core Features (v2.7.0 — Bedrock 26.70)
+* **57 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars (backed by native 1.26.70 `minecraft:neighbor_change`); crouching locks straight (`locked`) and prevents combining.
+* **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
 * **Geometrically Accurate 1-by-1 Octant Combining & Synthesis**:
   * Stack Mini Blocks `1→2→3→4→5→6→7→8` one cube per tap (`pillar`, `beam`, `corner`, `step`), auto-forming real **Wall Slabs** (`4/8` vertical), real **Vanilla Stairs** (`6/8`, 53 verified variants), and **Full Vanilla Blocks** (`8/8`).
   * Build Mini Blocks directly onto matching **Wall Slabs (`4/8`)**, **Vanilla Horizontal Slabs (`4/8`)**, and **Vanilla Stair (`6/8`)** open cutouts `1` cube at a time (`4→5→6 Stairs→7→8 Full Block`) — never requiring 2 or 4 blocks at once.
@@ -187,6 +187,11 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 Detailed forum archive notes and historical context can be viewed in [CHANGELOG.md](CHANGELOG.md).
 
 ```text
+=== v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, Corner Geometry X-Mirror Fix, Glass Seam Culling, Directional Mini Blocks & Classic 2015 Bug Fixes — 2026) ===
+* [Update] Bedrock 26.70 (1.26.70) Native Upgrade: Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to `2.12.0`, all 129 blocks to `format_version: "1.26.70"` (`min`/`max` collision boxes, `base_time_to_destroy`), and native `minecraft:neighbor_change` (`onNeighborChanged`) on all 57 Wall Slabs.
+* [Fix] Geometry & Glass Polish: Fixed East/West X-axis mirroring & inverted face culling on all 4 Wall Slab corner models (`outer_left/right`, `inner_left/right`) and added automatic interior-face culling to all multi-cube Mini Block models (zero glass seams or Z-fighting).
+* [Fix] Classic 2015 Placement, Combining & Survival Fixes: Added `minecraft:cardinal_direction` orientation to all 71 Mini Blocks (preserving facing across Wall Slab/Stair conversions), restricted adjacent-block Wall Slab combining to open-cavity taps only, added full shape obstruction checks to prevent suffocation, moved Survival multi-cube extra drops to `afterEvents.playerBreakBlock` to eliminate cancelled-break dupes, and added legacy `addon:cobblestone_slab` loot migration.
+
 === v2.6.0 (Bedrock 26.60 — Survival Volume Economy, 4-Mini Wall Slab Drops, Silk Touch, Sneak-Pop Undo & Vanilla Slab Synergy — 2026) ===
 * [Survival/Loot] Vanilla-Consistent Wall Slab Drops + Silk Touch:
   - Added 57 native Bedrock block loot tables (`loot_tables/blocks/*_wall_slab.json`) so breaking a Wall Slab in Survival (or via explosion!) drops 4 Mini Blocks—matching vanilla double-slab economics and keeping Mini Blocks as the universal 1/8 building currency.

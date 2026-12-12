@@ -1,7 +1,7 @@
 ## Mini Blocks Add-on — en_US Localization
 
 pack.name=Mini Blocks Add-on
-pack.description=Wall slabs, progressive mini blocks, directional placement, and combining! Bedrock 26.60 successor to the classic MCPE Mini Blocks Mod.
+pack.description=Wall slabs, progressive mini blocks, directional placement, and combining! Bedrock 26.70 successor to the classic MCPE Mini Blocks Mod.
 
 ## Creative Menu Expandable Groups
 addon:itemGroup.name.wall_slab=Wall Slabs

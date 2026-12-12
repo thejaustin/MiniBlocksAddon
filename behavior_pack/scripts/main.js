@@ -21,21 +21,22 @@ import {
   SLAB_SOUNDS,
 } from "./slab_map.js";
 
-// Mini Blocks Add-on v2.6.0 — Bedrock 26.60 (@minecraft/server 2.11.0)
+// Mini Blocks Add-on v2.7.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
 // Successor to the classic 2015 MCPE Mini Blocks Mod by thejaustin.
 //
 // Mechanics:
 // 1. Survival Volume Economy (1 Full Block = 2 Wall Slabs = 8 Mini Blocks; 1 Stair = 6 Mini Blocks):
 //    - Breaking a Wall Slab drops 4 Mini Blocks (mirroring vanilla double slabs); Silk Touch keeps 1 Wall Slab!
 //    - Sneak + Break on multi-cube Mini Blocks (2/8..7/8) or Wall Slabs (4/8) pops off 1 Mini Block at a time!
-//    - Multi-cube Mini Blocks & Wall Slabs conserve exact Mini Block drops even in explosions.
+//    - Multi-cube Mini Blocks & Wall Slabs conserve exact Mini Block drops on break and in explosions.
 //    - Full 2x2 pocket-grid & Stonecutter conversions across Full Blocks, Vanilla Slabs, Wall Slabs, Stairs & Mini Blocks.
 // 2. Face-Aware Wall Slab Building & Combining (57 variants):
-//    - Auto-Connects cross-material to Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars.
+//    - Auto-Connects cross-material to Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars
+//      (powered by Bedrock 1.26.70 native `minecraft:neighbor_change` + script hooks!).
 //    - Crouch (Sneak): universal opt-out — prevents combining AND locks straight (`addon:shape = 'locked'`).
 // 3. Mini Blocks <-> Wall Slabs <-> Vanilla Slabs <-> Vanilla Stairs Synergy (71 Mini Blocks, 57/57 parity):
 //    - Stacking 1 -> 2 -> 3 -> 4 (Wall Slab / Half Block) -> 5 -> 6 (Vanilla Stair!) -> 7 -> 8 (Full Block).
-//    - Wall Slab (4/8) or Vanilla Horizontal Slab (4/8) + 2 Mini -> Vanilla Stair (6/8) (+ 2 more -> Full Block)!
+//    - Preserves cardinal orientation across all Mini Block / Wall Slab / Stair conversions.
 
 const welcomedPlayers = new Set();
 world.afterEvents.playerSpawn.subscribe((event) => {
@@ -47,9 +48,21 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   system.runTimeout(() => {
     if (!player?.isValid) return;
     player.sendMessage(
-      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.6.0§e (Bedrock 26.60)! Originally created by §bthejaustin§e."
+      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.7.0§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
     );
   }, 20);
+});
+
+// Bedrock 1.26.70 native neighbor-change custom component for all 57 Wall Slabs:
+// keeps auto-connecting corners updated on pistons, commands, redstone trapdoors, and explosions!
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+  blockComponentRegistry.registerCustomComponent("addon:wall_slab_connect", {
+    onNeighborChanged(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      refreshWallSlabShape(event.dimension, block.location);
+    },
+  });
 });
 
 const NON_BLOCKING_ENTITIES = new Set(["minecraft:item", "minecraft:xp_orb"]);
@@ -82,6 +95,15 @@ const FACE_OFFSET = {
   [Direction.South]: { x: 0, y: 0,  z: 1 },
   [Direction.West]:  { x: -1, y: 0, z: 0 },
   [Direction.East]:  { x: 1,  y: 0, z: 0 },
+};
+
+const OPPOSITE_FACE = {
+  [Direction.Down]:  Direction.Up,
+  [Direction.Up]:    Direction.Down,
+  [Direction.North]: Direction.South,
+  [Direction.South]: Direction.North,
+  [Direction.West]:  Direction.East,
+  [Direction.East]:  Direction.West,
 };
 
 const HORIZONTAL_OFFSETS = [
@@ -422,6 +444,32 @@ function isWallSlabHalfObstructed(dimension, loc, dir) {
   }
 }
 
+function isHorizontalHalfObstructed(dimension, loc, isTop) {
+  if (isTop) {
+    return isBoxObstructed(dimension, loc.x, loc.y + 0.5, loc.z, loc.x + 1, loc.y + 1, loc.z + 1);
+  }
+  return isBoxObstructed(dimension, loc.x, loc.y, loc.z, loc.x + 1, loc.y + 0.5, loc.z + 1);
+}
+
+function isUpgradingShapeObstructed(dimension, loc, nextShape, slabDir = null, isTop = false) {
+  if (nextShape === "wall_slab") {
+    return isWallSlabHalfObstructed(dimension, loc, slabDir);
+  }
+  if (nextShape === "slab_half") {
+    return isHorizontalHalfObstructed(dimension, loc, isTop);
+  }
+  if (
+    nextShape === "five" ||
+    nextShape === "six" ||
+    nextShape === "stair" ||
+    nextShape === "seven" ||
+    nextShape === "full"
+  ) {
+    return isFullBlockObstructed(dimension, loc);
+  }
+  return false;
+}
+
 // ── Auto-Connecting Wall Slab Engine ────────────────────────────────────────
 // Connects cross-material across:
 //   1. Non-locked Wall Slabs (all 57 variants)
@@ -593,6 +641,30 @@ function isWallSlabCombineFace(dir, shape, blockFace) {
   return false;
 }
 
+// Verify that tapping an adjacent block face (e.g. floor/ceiling/neighbor wall) actually enters the
+// open half/cavity of a placed Wall Slab (prevents accidental combines from behind the solid back!).
+function isAdjacentTapEnteringOpenWallSlab(adjWallSlab, tappedFace, faceLocation) {
+  const dir = adjWallSlab.permutation.getState("minecraft:cardinal_direction");
+  const shape = adjWallSlab.permutation.getState("addon:shape") || "straight";
+  if (!dir) return false;
+
+  // Horizontal neighbor tap: the face of adjWallSlab we are entering is OPPOSITE to tappedFace.
+  if (tappedFace !== Direction.Up && tappedFace !== Direction.Down) {
+    const enteringFace = OPPOSITE_FACE[tappedFace];
+    return Boolean(enteringFace && isWallSlabCombineFace(dir, shape, enteringFace));
+  }
+
+  // Floor below (Up) or Ceiling above (Down): check whether the click fell inside the open half!
+  if (!faceLocation) return true;
+  switch (dir) {
+    case "north": return faceLocation.z >= 0.5;
+    case "south": return faceLocation.z < 0.5;
+    case "west":  return faceLocation.x >= 0.5;
+    case "east":  return faceLocation.x < 0.5;
+    default:      return true;
+  }
+}
+
 // Geometrically exact open 2/8 cutout faces of a Vanilla Stair (riser front face or inner tread face).
 // Tapping the solid back, sides, or flat base places a Mini Block adjacent instead of merging!
 function isStairOpenFace(stairBlock, blockFace) {
@@ -661,12 +733,15 @@ function tryMergeToFullBlock(player, targetBlock, blockTypeId, itemTypeId = bloc
   return true;
 }
 
-function tryAddMiniToSlab(player, slabBlock, miniTypeId, upsideDown, sourceLabel) {
+function tryAddMiniToSlab(player, slabBlock, miniTypeId, upsideDown, sourceLabel, facingDir = null) {
   if (!canBuild(player)) return false;
   const location = slabBlock.location;
   const dimension = slabBlock.dimension;
+  if (isFullBlockObstructed(dimension, location)) return false;
+
   const selectedSlot = player.selectedSlotIndex;
   const slabTypeId = slabBlock.typeId;
+  const cardinalDir = facingDir || getPlayerCardinalDir(player);
 
   system.run(() => {
     const current = dimension.getBlock(location);
@@ -678,6 +753,7 @@ function tryAddMiniToSlab(player, slabBlock, miniTypeId, upsideDown, sourceLabel
       const perm = BlockPermutation.resolve(miniTypeId, {
         "minecraft:block_face": upsideDown ? "down" : "up",
         "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+        "minecraft:cardinal_direction": cardinalDir,
         "addon:shape": "five",
       });
       current.setPermutation(perm);
@@ -696,9 +772,13 @@ function tryAddMiniToStair(player, stairBlock, miniTypeId) {
   if (!canBuild(player)) return false;
   const location = stairBlock.location;
   const dimension = stairBlock.dimension;
+  if (isFullBlockObstructed(dimension, location)) return false;
+
   const selectedSlot = player.selectedSlotIndex;
   const stairTypeId = stairBlock.typeId;
   const upsideDown = Boolean(stairBlock.permutation.getState("upside_down_bit"));
+  const weirdo = stairBlock.permutation.getState("weirdo_direction");
+  const stairDir = STAIR_WEIRDO_TO_DIR[weirdo] || getPlayerCardinalDir(player);
 
   system.run(() => {
     const current = dimension.getBlock(location);
@@ -710,6 +790,7 @@ function tryAddMiniToStair(player, stairBlock, miniTypeId) {
       const perm = BlockPermutation.resolve(miniTypeId, {
         "minecraft:block_face": upsideDown ? "down" : "up",
         "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+        "minecraft:cardinal_direction": stairDir,
         "addon:shape": "seven",
       });
       current.setPermutation(perm);
@@ -740,11 +821,15 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
 
   const location = miniBlock.location;
   const dimension = miniBlock.dimension;
+  if (isFullBlockObstructed(dimension, location)) return false;
+
   const selectedSlot = player.selectedSlotIndex;
   const mf = miniBlock.permutation.getState("minecraft:block_face");
   const vh = miniBlock.permutation.getState("minecraft:vertical_half");
   const upsideDown = mf === "down" || (mf !== "up" && vh === "top");
+  const storedDir = miniBlock.permutation.getState("minecraft:cardinal_direction");
   const pDir = getPlayerCardinalDir(player);
+  const facingDir = (mf && MINI_FACE_TO_SLAB_DIR[mf]) || storedDir || pDir;
 
   system.run(() => {
     const current = dimension.getBlock(location);
@@ -759,6 +844,7 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
           "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+          "minecraft:cardinal_direction": facingDir,
           "addon:shape": "five",
         })
       );
@@ -766,11 +852,11 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
       playSound(dimension, location, wallSlabTypeId, SHAPE_PITCH.five);
     } else if (liveShape === "beam_x" || liveShape === "beam_z") {
       const stairId = MINI_BLOCK_TO_STAIR[miniTypeId];
+      const stairDir =
+        liveShape === "beam_x"
+          ? (pDir === "north" || pDir === "south" ? pDir : "north")
+          : (pDir === "east" || pDir === "west" ? pDir : "west");
       if (stairId) {
-        const stairDir =
-          liveShape === "beam_x"
-            ? (pDir === "north" || pDir === "south" ? pDir : "north")
-            : (pDir === "east" || pDir === "west" ? pDir : "west");
         try {
           current.setPermutation(
             BlockPermutation.resolve(stairId, {
@@ -788,6 +874,7 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
           BlockPermutation.resolve(miniTypeId, {
             "minecraft:block_face": upsideDown ? "down" : "up",
             "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+            "minecraft:cardinal_direction": stairDir,
             "addon:shape": "six",
           })
         );
@@ -799,6 +886,7 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
           "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+          "minecraft:cardinal_direction": facingDir,
           "addon:shape": "six",
         })
       );
@@ -810,6 +898,7 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
           "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+          "minecraft:cardinal_direction": facingDir,
           "addon:shape": "seven",
         })
       );
@@ -874,6 +963,7 @@ function tryExtendFloorSlab(player, clickedSlab, blockFace, slabTypeId) {
   if (!isReplaceable(targetBlock)) return false;
 
   const half = clickedSlab.permutation.getState("minecraft:vertical_half") || "bottom";
+  if (isHorizontalHalfObstructed(dim, targetLoc, half === "top")) return false;
   const selectedSlot = player.selectedSlotIndex;
 
   system.run(() => {
@@ -932,6 +1022,7 @@ function tryPlaceMiniBlockAlignedToWallSlab(player, clickedWallSlab, blockFace, 
     const perm = BlockPermutation.resolve(miniTypeId, {
       "minecraft:block_face": alignedMiniFace,
       "minecraft:vertical_half": verticalHalf,
+      "minecraft:cardinal_direction": slabDir,
       "addon:shape": "single",
     });
     current.setPermutation(perm);
@@ -1028,9 +1119,19 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
 
   const location = targetBlock.location;
   const dimension = targetBlock.dimension;
-
-  if (nextShape === "full") {
-    if (isFullBlockObstructed(dimension, location)) return false;
+  const mfPre = targetBlock.permutation.getState("minecraft:block_face");
+  const vhPre = targetBlock.permutation.getState("minecraft:vertical_half");
+  const isTopPre = mfPre === "down" || (mfPre !== "up" && vhPre === "top");
+  let previewSlabDir = mfPre && MINI_FACE_TO_SLAB_DIR[mfPre] ? MINI_FACE_TO_SLAB_DIR[mfPre] : null;
+  if (!previewSlabDir && nextShape === "wall_slab") {
+    const pDirPre = getPlayerCardinalDir(player);
+    previewSlabDir =
+      currentShape === "step_x"
+        ? (pDirPre === "north" || pDirPre === "south" ? pDirPre : "north")
+        : (pDirPre === "east" || pDirPre === "west" ? pDirPre : "west");
+  }
+  if (isUpgradingShapeObstructed(dimension, location, nextShape, previewSlabDir, isTopPre)) {
+    return false;
   }
 
   const selectedSlot = player.selectedSlotIndex;
@@ -1053,13 +1154,14 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
       }
       refreshAdjacentWallSlabs(dimension, location);
     } else if (liveNext === "stair") {
-      // 6/8 Mini Blocks -> real Vanilla Stair facing player direction + matching floor/ceiling half!
+      // 6/8 Mini Blocks -> real Vanilla Stair preserving the 5/8 block's cardinal orientation + floor/ceiling half!
       const stairId = MINI_BLOCK_TO_STAIR[miniTypeId];
       const mf = current.permutation.getState("minecraft:block_face");
       const vh = current.permutation.getState("minecraft:vertical_half");
       const upsideDown = mf === "down" || (mf !== "up" && vh === "top");
-      const pDir = getPlayerCardinalDir(player);
-      const weirdo = DIR_TO_STAIR_WEIRDO[pDir] ?? 3;
+      const storedDir = current.permutation.getState("minecraft:cardinal_direction");
+      const stairDir = storedDir || getPlayerCardinalDir(player);
+      const weirdo = DIR_TO_STAIR_WEIRDO[stairDir] ?? 3;
       try {
         const perm = BlockPermutation.resolve(stairId, {
           weirdo_direction: weirdo,
@@ -1091,7 +1193,16 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
       current.setPermutation(perm);
       refreshAdjacentWallSlabs(dimension, location);
     } else {
-      current.setPermutation(current.permutation.withState("addon:shape", liveNext));
+      let nextPerm = current.permutation.withState("addon:shape", liveNext);
+      if (liveNext === "corner" || liveNext === "five") {
+        // Align asymmetric shapes to player's facing direction when first transitioning into them
+        try {
+          nextPerm = nextPerm.withState("minecraft:cardinal_direction", getPlayerCardinalDir(player));
+        } catch {
+          // Keep existing direction if state unavailable
+        }
+      }
+      current.setPermutation(nextPerm);
       if (liveNext === "pillar" || liveShape === "pillar") {
         refreshAdjacentWallSlabs(dimension, location);
       }
@@ -1147,7 +1258,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
           isWallSlabCombineFace(slabDir, slabShape, blockFace)
         ) {
           const upsideDown = (faceLocation?.y ?? 0.4) >= 0.5;
-          if (tryAddMiniToSlab(player, block, itemTypeId, upsideDown, "Wall Slab")) {
+          if (tryAddMiniToSlab(player, block, itemTypeId, upsideDown, "Wall Slab", slabDir)) {
             event.cancel = true;
             return;
           }
@@ -1280,14 +1391,15 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       }
     }
 
-    // 2C. Tapping an adjacent block face pointing into an existing matching Wall Slab -> combine!
+    // 2C. Tapping an adjacent block face pointing INTO the open half/cavity of a matching Wall Slab -> combine!
+    // (Prevents classic 2015 accidental combining when tapping from behind a Wall Slab's solid back!)
     if (!player.isSneaking && offset) {
       const adjBlock = dim.getBlock({
         x: block.location.x + offset.x,
         y: block.location.y + offset.y,
         z: block.location.z + offset.z,
       });
-      if (adjBlock?.typeId === itemTypeId) {
+      if (adjBlock?.typeId === itemTypeId && isAdjacentTapEnteringOpenWallSlab(adjBlock, blockFace, faceLocation)) {
         if (tryMergeToFullBlock(player, adjBlock, itemTypeId)) {
           event.cancel = true;
           return;
@@ -1406,6 +1518,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
             const perm = BlockPermutation.resolve(miniTypeId, {
               "minecraft:block_face": miniFace,
               "minecraft:vertical_half": "bottom",
+              "minecraft:cardinal_direction": slabDir,
               "addon:shape": stepShape,
             });
             current.setPermutation(perm);
@@ -1449,26 +1562,16 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
     }
 
     // A3. Normal break: native loot table drops 4 Mini Blocks automatically!
-    system.run(() => {
-      refreshAdjacentWallSlabs(dimension, loc);
-    });
+    // (Neighbor refresh runs in afterEvents.playerBreakBlock + minecraft:neighbor_change.)
     return;
   }
 
-  // ── B. Vanilla Stairs & Trapdoors (refresh adjacent Wall Slabs) ───────────
-  if (isStairBlock(block) || isTrapdoorBlock(block)) {
-    system.run(() => {
-      refreshAdjacentWallSlabs(dimension, loc);
-    });
-    return;
-  }
-
-  // ── C. Mini Blocks (1/8..7/8) ─────────────────────────────────────────────
+  // ── B. Mini Blocks (1/8..7/8): Sneak + Break ("Pop 1 Off") undo ───────────
   if (!MINI_BLOCK_IDS.has(typeId)) return;
 
   const shape = block.permutation.getState("addon:shape") || "single";
 
-  // C1. Sneak + Break ("Pop 1 Off"): removes just 1 Mini Block instead of shattering the whole cluster!
+  // B1. Sneak + Break ("Pop 1 Off"): removes just 1 Mini Block instead of shattering the whole cluster!
   if (isSneaking && PREV_MINI_SHAPE[shape] && canBuild(player)) {
     const prevShape = PREV_MINI_SHAPE[shape];
     event.cancel = true;
@@ -1496,23 +1599,48 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
     });
     return;
   }
+});
 
-  if (shape === "pillar") {
-    system.run(() => refreshAdjacentWallSlabs(dimension, loc));
+// Confirmed-break handler (afterEvents): prevents Survival multi-drop dupes if a break is cancelled,
+// and refreshes adjacent Wall Slabs cleanly after any Wall Slab / Stair / Trapdoor / Mini Pillar breaks!
+world.afterEvents.playerBreakBlock.subscribe((event) => {
+  const { block, brokenBlockPermutation, player, dimension } = event;
+  if (!brokenBlockPermutation) return;
+
+  const typeId = brokenBlockPermutation.type.id;
+  const loc = block.location;
+
+  if (WALL_SLAB_IDS.has(typeId)) {
+    refreshAdjacentWallSlabs(dimension, loc);
+    return;
   }
 
-  if (!isSurvival) return;
+  if (typeId.endsWith("_stairs") || typeId.endsWith("_trapdoor") || typeId === "minecraft:trapdoor") {
+    refreshAdjacentWallSlabs(dimension, loc);
+    return;
+  }
+
+  if (!MINI_BLOCK_IDS.has(typeId)) return;
+
+  const shape = brokenBlockPermutation.getState("addon:shape") || "single";
+  if (shape === "pillar") {
+    refreshAdjacentWallSlabs(dimension, loc);
+  }
+
+  if (!player?.isValid || player.getGameMode() !== GameMode.Survival) return;
 
   const count = SHAPE_COUNT[shape] || 1;
   if (count <= 1) return;
 
-  system.run(() => {
-    try {
-      dimension.spawnItem(new ItemStack(typeId, count - 1), dropLoc);
-    } catch {
-      // Fail-safe
-    }
-  });
+  try {
+    dimension.spawnItem(new ItemStack(typeId, count - 1), {
+      x: loc.x + 0.5,
+      y: loc.y + 0.5,
+      z: loc.z + 0.5,
+    });
+  } catch {
+    // Fail-safe
+  }
 });
 
 // Explosion drop conservation for multi-cube Mini Blocks (Wall Slabs drop 4 Mini natively via loot table!)

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.60",
+  "format_version": "1.26.70",
   "minecraft:block": {
     "description": {
       "identifier": "addon:mini_smooth_sandstone",
@@ -27,6 +27,12 @@
             "minecraft:block_face",
             "minecraft:vertical_half"
           ]
+        },
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 0
         }
       }
     },
@@ -89,15 +95,15 @@
       },
       "minecraft:collision_box": [
         {
-          "origin": [
-            -4,
+          "min": [
+            4,
             0,
-            -4
+            4
           ],
-          "size": [
+          "max": [
+            12,
             8,
-            8,
-            8
+            12
           ]
         }
       ],
@@ -114,7 +120,7 @@
         ]
       },
       "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 0.8
+        "base_time_to_destroy": 0.8
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 2.4
@@ -150,15 +156,15 @@
           "minecraft:geometry": "geometry.mini_block_single",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -4
+                4
               ],
-              "size": [
+              "max": [
+                12,
                 8,
-                8,
-                8
+                12
               ]
             }
           ],
@@ -182,15 +188,15 @@
           "minecraft:geometry": "geometry.mini_block_ceiling",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 8,
-                -4
+                4
               ],
-              "size": [
-                8,
-                8,
-                8
+              "max": [
+                12,
+                16,
+                12
               ]
             }
           ],
@@ -214,15 +220,15 @@
           "minecraft:geometry": "geometry.mini_block_pillar",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -4
+                4
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 16,
-                8
+                12
               ]
             }
           ],
@@ -246,13 +252,13 @@
           "minecraft:geometry": "geometry.mini_block_wall_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 8,
                 8
               ]
@@ -285,14 +291,14 @@
           "minecraft:geometry": "geometry.mini_block_wall_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 8,
-                -8
+                0
               ],
-              "size": [
-                8,
-                8,
+              "max": [
+                12,
+                16,
                 8
               ]
             }
@@ -324,13 +330,13 @@
           "minecraft:geometry": "geometry.mini_block_pillar_wall",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 16,
                 8
               ]
@@ -363,13 +369,13 @@
           "minecraft:geometry": "geometry.mini_block_wall_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 8,
                 8
               ]
@@ -402,14 +408,14 @@
           "minecraft:geometry": "geometry.mini_block_wall_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 8,
-                -8
+                0
               ],
-              "size": [
-                8,
-                8,
+              "max": [
+                12,
+                16,
                 8
               ]
             }
@@ -441,13 +447,13 @@
           "minecraft:geometry": "geometry.mini_block_pillar_wall",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 16,
                 8
               ]
@@ -480,13 +486,13 @@
           "minecraft:geometry": "geometry.mini_block_wall_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 8,
                 8
               ]
@@ -519,14 +525,14 @@
           "minecraft:geometry": "geometry.mini_block_wall_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 8,
-                -8
+                0
               ],
-              "size": [
-                8,
-                8,
+              "max": [
+                12,
+                16,
                 8
               ]
             }
@@ -558,13 +564,13 @@
           "minecraft:geometry": "geometry.mini_block_pillar_wall",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 16,
                 8
               ]
@@ -597,13 +603,13 @@
           "minecraft:geometry": "geometry.mini_block_wall_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 8,
                 8
               ]
@@ -636,14 +642,14 @@
           "minecraft:geometry": "geometry.mini_block_wall_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 8,
-                -8
+                0
               ],
-              "size": [
-                8,
-                8,
+              "max": [
+                12,
+                16,
                 8
               ]
             }
@@ -675,13 +681,13 @@
           "minecraft:geometry": "geometry.mini_block_pillar_wall",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -4,
+              "min": [
+                4,
                 0,
-                -8
+                0
               ],
-              "size": [
-                8,
+              "max": [
+                12,
                 16,
                 8
               ]
@@ -714,15 +720,15 @@
           "minecraft:geometry": "geometry.mini_block_double_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -4
+                0,
+                4
               ],
-              "size": [
+              "max": [
                 16,
                 8,
-                8
+                12
               ]
             }
           ],
@@ -746,15 +752,15 @@
           "minecraft:geometry": "geometry.mini_block_double_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -4
+                4
               ],
-              "size": [
+              "max": [
                 16,
-                8,
-                8
+                16,
+                12
               ]
             }
           ],
@@ -778,15 +784,15 @@
           "minecraft:geometry": "geometry.mini_block_double_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -4
+                0,
+                4
               ],
-              "size": [
+              "max": [
                 16,
                 8,
-                8
+                12
               ]
             }
           ],
@@ -817,15 +823,15 @@
           "minecraft:geometry": "geometry.mini_block_double_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -4
+                4
               ],
-              "size": [
+              "max": [
                 16,
-                8,
-                8
+                16,
+                12
               ]
             }
           ],
@@ -856,27 +862,27 @@
           "minecraft:geometry": "geometry.mini_block_triple_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 8
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                0
-              ],
-              "size": [
-                8,
-                8,
+                0,
                 8
+              ],
+              "max": [
+                8,
+                8,
+                16
               ]
             }
           ],
@@ -900,27 +906,27 @@
           "minecraft:geometry": "geometry.mini_block_triple_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 8
               ]
             },
             {
-              "origin": [
-                -8,
-                8,
-                0
-              ],
-              "size": [
-                8,
+              "min": [
+                0,
                 8,
                 8
+              ],
+              "max": [
+                8,
+                16,
+                16
               ]
             }
           ],
@@ -944,27 +950,27 @@
           "minecraft:geometry": "geometry.mini_block_step_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -4
+                0,
+                4
               ],
-              "size": [
+              "max": [
                 16,
                 8,
-                8
+                12
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -4
+                4
               ],
-              "size": [
+              "max": [
                 8,
-                8,
-                8
+                16,
+                12
               ]
             }
           ],
@@ -988,27 +994,27 @@
           "minecraft:geometry": "geometry.mini_block_step_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -4
+                4
               ],
-              "size": [
+              "max": [
                 16,
-                8,
-                8
+                16,
+                12
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -4
+                0,
+                4
               ],
-              "size": [
+              "max": [
                 8,
                 8,
-                8
+                12
               ]
             }
           ],
@@ -1032,27 +1038,27 @@
           "minecraft:geometry": "geometry.mini_block_step_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -4
+                0,
+                4
               ],
-              "size": [
+              "max": [
                 16,
                 8,
-                8
+                12
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -4
+                4
               ],
-              "size": [
+              "max": [
                 8,
-                8,
-                8
+                16,
+                12
               ]
             }
           ],
@@ -1083,27 +1089,27 @@
           "minecraft:geometry": "geometry.mini_block_step_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -4
+                4
               ],
-              "size": [
+              "max": [
                 16,
-                8,
-                8
+                16,
+                12
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -4
+                0,
+                4
               ],
-              "size": [
+              "max": [
                 8,
                 8,
-                8
+                12
               ]
             }
           ],
@@ -1134,12 +1140,12 @@
           "minecraft:geometry": "geometry.mini_block_slab_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 16
@@ -1166,14 +1172,14 @@
           "minecraft:geometry": "geometry.mini_block_slab_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 16
               ]
             }
@@ -1198,26 +1204,26 @@
           "minecraft:geometry": "geometry.mini_block_five_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 16
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 8,
-                8,
+                16,
                 8
               ]
             }
@@ -1242,24 +1248,24 @@
           "minecraft:geometry": "geometry.mini_block_five_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 16
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 8,
                 8,
                 8
@@ -1286,26 +1292,26 @@
           "minecraft:geometry": "geometry.mini_block_six_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 16
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 8
               ]
             }
@@ -1330,24 +1336,24 @@
           "minecraft:geometry": "geometry.mini_block_six_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 16
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 8
@@ -1374,39 +1380,39 @@
           "minecraft:geometry": "geometry.mini_block_seven_bottom",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 16
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 8
               ]
             },
             {
-              "origin": [
-                -8,
-                8,
-                0
-              ],
-              "size": [
-                8,
+              "min": [
+                0,
                 8,
                 8
+              ],
+              "max": [
+                8,
+                16,
+                16
               ]
             }
           ],
@@ -1430,39 +1436,39 @@
           "minecraft:geometry": "geometry.mini_block_seven_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 16
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 8,
                 8
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                0
-              ],
-              "size": [
-                8,
-                8,
+                0,
                 8
+              ],
+              "max": [
+                8,
+                8,
+                16
               ]
             }
           ],
@@ -1476,6 +1482,42 @@
               16,
               16,
               16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
             ]
           }
         }

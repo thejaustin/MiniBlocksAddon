@@ -166,6 +166,25 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, Corner Geometry X-Mirror Fix, Glass Seam Culling, Directional Mini Blocks & Classic 2015 Bug Fixes — 2026) ===
+* [Update] Bedrock 26.70 (1.26.70) Native Upgrade:
+  - Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to stable `2.12.0`, and all 129 custom block definitions to `format_version: "1.26.70"`.
+  - Migrated all custom `minecraft:collision_box` arrays across all 129 blocks and permutations to the official 1.26.70 `{ "min", "max" }` voxel coordinate format (`[0..16, 0..24, 0..16]`) with exact X-axis alignment to visual geometry.
+  - Migrated `minecraft:destructible_by_mining` across all 129 blocks from `seconds_to_destroy` to `base_time_to_destroy`.
+  - Wired Bedrock 1.26.70's native `minecraft:neighbor_change` component (`addon:wall_slab_connect` / `onNeighborChanged`) into all 57 Wall Slabs so corners update automatically on pistons, commands, redstone trapdoors, and explosions.
+* [Fix] Wall Slab Corner Geometry, Selection Box & Glass Seam Fixes:
+  - Fixed East/West X-axis mirroring on all 4 auto-connecting Wall Slab corner models (`outer_left`, `outer_right`, `inner_left`, `inner_right`) and selection boxes so visuals, hitboxes, and open-cavity combining line up 1:1.
+  - Fixed inverted face culling on `inner_left` and `inner_right` corners so exterior faces render cleanly while internal faces stay seam-free on Glass Wall Slabs.
+  - Added automatic interior-face culling to all multi-cube Mini Block geometries (`pillar`, `double`, `triple`, `step`, `slab`, `five`, `six`, `seven`), eliminating internal glass seams and Z-fighting (fixing the classic 2015 glass render glitch!).
+* [Fix] Classic 2015 Directional Placement & Combining Fixes (FINALLY FIXED — for real!):
+  - Added native `minecraft:placement_direction` (`minecraft:cardinal_direction`) to all 71 Mini Blocks and cardinal rotation permutations for asymmetric shapes (`corner`, `five`, `six`, `seven`), preserving facing direction across Wall Slab, Vanilla Slab, and Vanilla Stair conversions instead of snapping North.
+  - Fixed accidental adjacent-block Wall Slab combining: tapping a neighboring block now only merges into a matching Wall Slab when entering its open half/cavity, never from behind its solid back.
+  - Added entity obstruction checks across all upgrading shapes (`slab_half`, `wall_slab`, `five`, `six`, `stair`, `seven`, `full`) and floor-slab extensions to prevent player/mob suffocation.
+* [Fix] Survival Drop Safety & Legacy Compatibility:
+  - Moved multi-cube Mini Block Survival extra drops (`count - 1`) to `world.afterEvents.playerBreakBlock` so cancelled breaks can never duplicate items.
+  - Preserved cardinal orientation during Sneak + Break ("Pop 1 Off") undo on Wall Slabs and Mini Blocks.
+  - Added a migration loot table for legacy `addon:cobblestone_slab` so breaking older-world slabs cleanly returns vanilla `minecraft:cobblestone_slab`.
+
 === v2.6.0 (Bedrock 26.60 — Survival Volume Economy, 4-Mini Wall Slab Drops, Silk Touch, Sneak-Pop Undo & Vanilla Slab Synergy — 2026) ===
 * [Survival/Loot] Vanilla-Consistent Wall Slab Drops + Silk Touch:
   - Added 57 native Bedrock block loot tables (`loot_tables/blocks/*_wall_slab.json`) so breaking a Wall Slab in Survival (or via explosion!) drops 4 Mini Blocks—matching vanilla double-slab economics and keeping Mini Blocks as the universal 1/8 building currency.

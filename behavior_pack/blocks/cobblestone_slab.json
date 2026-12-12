@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.60",
+  "format_version": "1.26.70",
   "minecraft:block": {
     "description": {
       "identifier": "addon:cobblestone_slab",
@@ -73,12 +73,12 @@
       },
       "minecraft:collision_box": [
         {
-          "origin": [
-            -8,
+          "min": [
             0,
-            -8
+            0,
+            0
           ],
-          "size": [
+          "max": [
             16,
             8,
             16
@@ -98,11 +98,12 @@
         ]
       },
       "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 2.0
+        "base_time_to_destroy": 2.0
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 6.0
       },
+      "minecraft:loot": "loot_tables/blocks/cobblestone_slab.json",
       "minecraft:light_dampening": 0,
       "minecraft:liquid_detection": {
         "detection_rules": [
@@ -133,14 +134,14 @@
           "minecraft:geometry": "geometry.slab_top",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
+                0,
                 8,
-                -8
+                0
               ],
-              "size": [
+              "max": [
                 16,
-                8,
+                16,
                 16
               ]
             }

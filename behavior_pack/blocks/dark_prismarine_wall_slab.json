@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.60",
+  "format_version": "1.26.70",
   "minecraft:block": {
     "description": {
       "identifier": "addon:dark_prismarine_wall_slab",
@@ -84,12 +84,12 @@
       },
       "minecraft:collision_box": [
         {
-          "origin": [
-            -8,
+          "min": [
             0,
-            -8
+            0,
+            0
           ],
-          "size": [
+          "max": [
             16,
             16,
             8
@@ -109,7 +109,7 @@
         ]
       },
       "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 1.5
+        "base_time_to_destroy": 1.5
       },
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 4.5
@@ -134,6 +134,12 @@
       "minecraft:destruction_particles": {
         "particle_count": 48
       },
+      "minecraft:neighbor_change": {
+        "neighbor_directions": [
+          "all"
+        ]
+      },
+      "addon:wall_slab_connect": {},
       "minecraft:tags": [
         "minecraft:is_pickaxe_item_destructible"
       ]
@@ -193,13 +199,45 @@
           "minecraft:geometry": "geometry.wall_slab_outer_left",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 8,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              0,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'outer_right'",
+        "components": {
+          "minecraft:geometry": "geometry.wall_slab_outer_right",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                8,
+                0,
+                0
+              ],
+              "max": [
+                16,
                 16,
                 8
               ]
@@ -220,64 +258,32 @@
         }
       },
       {
-        "condition": "q.block_state('addon:shape') == 'outer_right'",
-        "components": {
-          "minecraft:geometry": "geometry.wall_slab_outer_right",
-          "minecraft:collision_box": [
-            {
-              "origin": [
-                0,
-                0,
-                -8
-              ],
-              "size": [
-                8,
-                16,
-                8
-              ]
-            }
-          ],
-          "minecraft:selection_box": {
-            "origin": [
-              0,
-              0,
-              -8
-            ],
-            "size": [
-              8,
-              16,
-              8
-            ]
-          }
-        }
-      },
-      {
         "condition": "q.block_state('addon:shape') == 'inner_left'",
         "components": {
           "minecraft:geometry": "geometry.wall_slab_inner_left",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 16,
                 8
               ]
             },
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                0
+                0,
+                8
               ],
-              "size": [
+              "max": [
                 8,
                 16,
-                8
+                16
               ]
             }
           ],
@@ -301,27 +307,27 @@
           "minecraft:geometry": "geometry.wall_slab_inner_right",
           "minecraft:collision_box": [
             {
-              "origin": [
-                -8,
+              "min": [
                 0,
-                -8
+                0,
+                0
               ],
-              "size": [
+              "max": [
                 16,
                 16,
                 8
               ]
             },
             {
-              "origin": [
-                0,
-                0,
-                0
-              ],
-              "size": [
+              "min": [
                 8,
-                16,
+                0,
                 8
+              ],
+              "max": [
+                16,
+                16,
+                16
               ]
             }
           ],
