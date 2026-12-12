@@ -219,11 +219,19 @@ def main():
                 errors.append(f"Fuel mismatch {fname}: {dur}s != expected {expected}s")
             fuel_count += 1
 
-    # 7. JS import/export & bracket balance
+    # 7. JS import/export, SHAPE_COUNT parity & bracket balance
     with open(os.path.join(BP, "scripts", "slab_map.js"), encoding="utf-8") as fh:
         slab_map_src = fh.read()
     with open(os.path.join(BP, "scripts", "main.js"), encoding="utf-8") as fh:
         main_src = fh.read()
+
+    m_sc = re.search(r"const SHAPE_COUNT\s*=\s*\{([^}]+)\}", main_src)
+    shape_count_keys = set(re.findall(r"(\w+)\s*:\s*\d+", m_sc.group(1))) if m_sc else set()
+    with open(os.path.join(BP, "blocks", "mini_oak_planks.json"), encoding="utf-8") as fh:
+        mini_shapes = set(json.load(fh)["minecraft:block"]["description"]["states"]["addon:shape"])
+    missing_shapes = mini_shapes - shape_count_keys
+    if missing_shapes:
+        errors.append(f"main.js SHAPE_COUNT missing mini block shapes: {sorted(missing_shapes)}")
 
     exports = set(re.findall(r"export const (\w+)", slab_map_src))
     m_imp = re.search(r'import\s*\{([^}]+)\}\s*from\s*"\.\/slab_map\.js"', main_src)
@@ -255,6 +263,10 @@ def main():
         errors.append("BP/RP manifest header versions differ")
     if bp_m["header"]["min_engine_version"] != rp_m["header"]["min_engine_version"]:
         errors.append("BP/RP min_engine_version differ")
+    rp_uuid = rp_m["header"]["uuid"]
+    for dep in bp_m.get("dependencies", []):
+        if dep.get("uuid") == rp_uuid and dep.get("version") != rp_m["header"]["version"]:
+            errors.append(f"BP dependency RP version {dep.get('version')} != RP header {rp_m['header']['version']}")
 
     print(
         f"Validated {json_count} JSON files | {len(block_files)} blocks | {len(geos)} geometries | "

@@ -3,7 +3,7 @@
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v1.9 -> v2.7.0 by thejaustin
+// Mini Blocks Mod v1.9 -> v2.7.1 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally created for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -35,9 +35,9 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
 * **Claude (Sonnet 4.6 & Opus 5.5) on Termux (Android Mobile)**: Authored October 2026 commits directly on-device in Termux using Claude Code. Modernized block schemas from 1.19 to 1.21/1.26 format, created Python generation tooling, and drafted early server script slab merging. (Any older Warp terminal sessions occurred ~a year prior on separate project work).
 * **Antigravity on Termux (Android Mobile)**: Continued the mobile Termux workflow over loopback ADB in November 2026. Debugged mobile touch-control combining across all faces, created custom pixel iconography, eliminated terrain texture collisions, and finalized native release packaging on-device.
 
-### Core Features (v2.7.0 — Bedrock 26.70)
+### Core Features (v2.7.1 — Bedrock 26.70)
 * **57 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars (backed by native 1.26.70 `minecraft:neighbor_change`); crouching locks straight (`locked`) and prevents combining.
-* **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** (aim near any corner of a floor, ceiling, wall, or Wall Slab to snap into all 8 corners, or aim center for centered placement), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
+* **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** + **Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps** (build flush from any corner or wall `1/8 → 8/8` without jumping off the wall), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
 * **Zero-Flicker Native Placement, Waterlogging & Furnace Fuel Parity**:
   * Synchronous `beforeOnPlayerPlace` custom components eliminate placement flashes and enable native underwater waterlogging.
   * Overworld wood Wall Slabs (`7.5s`) and Wood Mini Blocks + Mini Bookshelf (`1.875s`) burn in furnaces with exact volume parity (Nether woods remain non-flammable).
@@ -191,6 +191,9 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 Detailed forum archive notes and historical context can be viewed in [CHANGELOG.md](CHANGELOG.md).
 
 ```text
+=== v2.7.1 (Bedrock 26.70 — Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps — 2026) ===
+* [Feature] Zero-Jump Corner & Wall-Flush Mini Block Stacking: Added `corner_pillar` (2/8), `beam_edge` (2/8), and `step_edge` (3/8) with 5 seam-culled geometries so stacking from any 8-corner `octant` or wall-mounted `single` stays flush in that exact corner/edge from `1/8 → 4/8 Wall Slab → 6/8 Stairs → 8/8 Full Block` (plus flush Wall Slab Sneak-Pop undo `Wall Slab → step_edge → beam_edge → octant` and auto-connection with adjacent Wall Slabs).
+
 === v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, 8-Corner Mini Placement, Zero-Flicker Native Placement, Furnace Fuel & Classic 2015 Bug Fixes — 2026) ===
 * [Update] Bedrock 26.70 (1.26.70) Native Upgrade: Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to stable `2.12.0` (zero Experimental toggles needed), all 129 blocks to `format_version: "1.26.70"` (`min`/`max` collision boxes, `base_time_to_destroy`), and native `minecraft:neighbor_change` (`onNeighborChanged`) on all 57 Wall Slabs.
 * [Feature] 8-Corner Octant Mini Block Placement & Zero-Flicker Native Placement: Aim near any corner of a floor, ceiling, wall, or Wall Slab to snap Mini Blocks cleanly into all 8 block octants (`NW`/`NE`/`SW`/`SE` × top/bottom) with zero flicker, standing or crouching; synchronous `beforeOnPlayerPlace` eliminates the 1-tick placement flash and unlocks native waterlogging.

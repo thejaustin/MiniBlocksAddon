@@ -472,7 +472,7 @@ GEOMETRIES = {
         [{"origin": [0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()}],
         bounds=(1, 1, 0.75),
     ),
-    # Mini blocks: Vertical Pillar (2 stacked 8x8x8 cubes — centered or flush against wall, zero internal seams!)
+    # Mini blocks: Vertical Pillar (2 stacked 8x8x8 cubes — centered, flush against wall, or flush in corner!)
     "mini_block_pillar.geo.json": make_multi_cube_geo(
         "geometry.mini_block_pillar",
         [(-4, 0, -4), (-4, 8, -4)],
@@ -483,7 +483,12 @@ GEOMETRIES = {
         [(-4, 0, -8), (-4, 8, -8)],
         bounds=(1, 2, 0.5),
     ),
-    # Mini blocks: Horizontal Beam (2 cubes side-by-side; rotated 90 deg for beam_z)
+    "mini_block_corner_pillar.geo.json": make_multi_cube_geo(
+        "geometry.mini_block_corner_pillar",
+        [(0, 0, -8), (0, 8, -8)],
+        bounds=(1, 2, 0.5),
+    ),
+    # Mini blocks: Horizontal Beam (2 cubes side-by-side — centered or flush along outer edge!)
     "mini_block_double_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_double_bottom",
         [(0, 0, -4), (-8, 0, -4)],
@@ -492,6 +497,16 @@ GEOMETRIES = {
     "mini_block_double_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_double_top",
         [(0, 8, -4), (-8, 8, -4)],
+        bounds=(2, 1, 0.75),
+    ),
+    "mini_block_edge_bottom.geo.json": make_multi_cube_geo(
+        "geometry.mini_block_edge_bottom",
+        [(0, 0, -8), (-8, 0, -8)],
+        bounds=(2, 1, 0.25),
+    ),
+    "mini_block_edge_top.geo.json": make_multi_cube_geo(
+        "geometry.mini_block_edge_top",
+        [(0, 8, -8), (-8, 8, -8)],
         bounds=(2, 1, 0.75),
     ),
     # Mini blocks: Flat L-Corner (3 cubes on floor/ceiling: North bar + West-South leg)
@@ -505,7 +520,7 @@ GEOMETRIES = {
         [(0, 8, -8), (-8, 8, -8), (0, 8, 0)],
         bounds=(2, 1, 0.75),
     ),
-    # Mini blocks: Vertical Step / Bracket (3 cubes — 2 bottom + 1 top West, or inverted for ceiling!)
+    # Mini blocks: Vertical Step / Bracket (3 cubes — centered or flush along outer wall edge!)
     "mini_block_step_bottom.geo.json": make_multi_cube_geo(
         "geometry.mini_block_step_bottom",
         [(0, 0, -4), (-8, 0, -4), (0, 8, -4)],
@@ -514,6 +529,16 @@ GEOMETRIES = {
     "mini_block_step_top.geo.json": make_multi_cube_geo(
         "geometry.mini_block_step_top",
         [(0, 8, -4), (-8, 8, -4), (0, 0, -4)],
+        bounds=(2, 2, 0.5),
+    ),
+    "mini_block_edge_step_bottom.geo.json": make_multi_cube_geo(
+        "geometry.mini_block_edge_step_bottom",
+        [(0, 0, -8), (-8, 0, -8), (0, 8, -8)],
+        bounds=(2, 2, 0.5),
+    ),
+    "mini_block_edge_step_top.geo.json": make_multi_cube_geo(
+        "geometry.mini_block_edge_step_top",
+        [(0, 8, -8), (-8, 8, -8), (0, 0, -8)],
         bounds=(2, 2, 0.5),
     ),
     # Mini blocks: 4/8 Horizontal Half-Block (4 cubes filling bottom or top layer, zero internal seams)
@@ -1126,13 +1151,21 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
                 "minecraft:selection_box": {"origin": [0, 8, -8], "size": [8, 8, 8]},
             },
         },
-        # ── 2. Pillar (2 stacked vertically, 8x16x8 — centered on floor/ceiling, flush on walls!) ──
+        # ── 2. Pillar (2 stacked vertically, 8x16x8 — centered, wall-mounted, or flush corner pillar!) ──
         {
             "condition": "q.block_state('addon:shape') == 'pillar' && (q.block_state('minecraft:block_face') == 'up' || q.block_state('minecraft:block_face') == 'down')",
             "components": {
                 "minecraft:geometry": "geometry.mini_block_pillar",
                 "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -4], [8, 16, 8])],
                 "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 16, 8]},
+            },
+        },
+        {
+            "condition": "q.block_state('addon:shape') == 'corner_pillar'",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_corner_pillar",
+                "minecraft:collision_box": [geo_box_to_collision_box([0, 0, -8], [8, 16, 8])],
+                "minecraft:selection_box": {"origin": [0, 0, -8], "size": [8, 16, 8]},
             },
         },
     ]
@@ -1200,6 +1233,22 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
                 "minecraft:collision_box": [geo_box_to_collision_box([-8, 8, -4], [16, 8, 8])],
                 "minecraft:selection_box": {"origin": [-8, 8, -4], "size": [16, 8, 8]},
                 "minecraft:transformation": {"rotation": [0, 90, 0]},
+            },
+        },
+        {
+            "condition": f"q.block_state('addon:shape') == 'beam_edge' && {is_bottom}",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_edge_bottom",
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -8], [16, 8, 8])],
+                "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 8, 8]},
+            },
+        },
+        {
+            "condition": f"q.block_state('addon:shape') == 'beam_edge' && {is_top}",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_edge_top",
+                "minecraft:collision_box": [geo_box_to_collision_box([-8, 8, -8], [16, 8, 8])],
+                "minecraft:selection_box": {"origin": [-8, 8, -8], "size": [16, 8, 8]},
             },
         },
     ])
@@ -1276,6 +1325,28 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
                 ],
                 "minecraft:selection_box": {"origin": [-8, 0, -4], "size": [16, 16, 8]},
                 "minecraft:transformation": {"rotation": [0, 90, 0]},
+            },
+        },
+        {
+            "condition": f"q.block_state('addon:shape') == 'step_edge' && {is_bottom}",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_edge_step_bottom",
+                "minecraft:collision_box": [
+                    geo_box_to_collision_box([-8, 0, -8], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 8, -8], [ 8, 8, 8]),
+                ],
+                "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 8]},
+            },
+        },
+        {
+            "condition": f"q.block_state('addon:shape') == 'step_edge' && {is_top}",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_edge_step_top",
+                "minecraft:collision_box": [
+                    geo_box_to_collision_box([-8, 8, -8], [16, 8, 8]),
+                    geo_box_to_collision_box([ 0, 0, -8], [ 8, 8, 8]),
+                ],
+                "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 8]},
             },
         },
     ])
@@ -1368,9 +1439,14 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         },
     ])
 
-    # ── 7. Cardinal Orientation for Asymmetric & Octant Shapes (all 8 corners + directional stages!) ──
-    # Rotates octant / corner / five / six / seven via minecraft:cardinal_direction.
-    asym_shapes = "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven')"
+    # ── 7. Cardinal Orientation for Asymmetric, Octant & Flush-Edge Shapes (all 8 corners + directional stages!) ──
+    # Rotates octant / corner_pillar / beam_edge / step_edge / corner / five / six / seven via minecraft:cardinal_direction.
+    asym_shapes = (
+        "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner_pillar'"
+        " || q.block_state('addon:shape') == 'beam_edge' || q.block_state('addon:shape') == 'step_edge'"
+        " || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five'"
+        " || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven')"
+    )
     for direction, rot in [("west", [0, 90, 0]), ("south", [0, 180, 0]), ("east", [0, 270, 0])]:
         permutations.append({
             "condition": f"{asym_shapes} && q.block_state('minecraft:cardinal_direction') == '{direction}'",
@@ -1424,8 +1500,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         "identifier": identifier,
         "states": {
             "addon:shape": [
-                "single", "octant", "pillar", "beam_x", "beam_z", "corner",
-                "step_x", "step_z", "slab_half", "five", "six", "seven",
+                "single", "octant", "pillar", "corner_pillar", "beam_x", "beam_z", "beam_edge",
+                "corner", "step_x", "step_z", "step_edge", "slab_half", "five", "six", "seven",
             ],
         },
         "traits": {

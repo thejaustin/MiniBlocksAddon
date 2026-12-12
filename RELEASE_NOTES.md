@@ -1,9 +1,9 @@
-# Mini Blocks Add-on v2.7.0 (Bedrock Edition)
+# Mini Blocks Add-on v2.7.1 (Bedrock Edition)
 *A modern Bedrock Edition port of the classic Pocket Edition Mini Blocks Mod by thejaustin.*
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v2.7.0 by thejaustin
+// Mini Blocks Mod v2.7.1 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally made for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -42,9 +42,14 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 
 ---
 
-## What's New in v2.7.0
+## What's New in v2.7.1
 
 ```text
+=== v2.7.1 (Bedrock 26.70 — Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps — 2026) ===
+* [Feature] Zero-Jump Corner & Wall-Flush Mini Block Stacking:
+  - Added `corner_pillar` (2/8), `beam_edge` (2/8), and `step_edge` (3/8) with 5 seam-culled geometries so stacking from any 8-corner `octant` or wall-mounted `single` stays flush in its exact corner/edge all the way from `1/8` to `4/8 Wall Slab` -> `6/8 Stairs` -> `8/8 Full Block` with zero 4px center jump.
+  - `step_edge` (3/8) auto-connects with adjacent Wall Slabs, Wall Slab Sneak + Break ("Pop 1 Off") carves cleanly down to a flush `step_edge` (`step_edge -> beam_edge -> octant`), and all new shapes support Wall Slab combining plus full Survival drop & explosion conservation.
+
 === v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, Corner Geometry X-Mirror Fix, Glass Seam Culling, Directional Mini Blocks & Classic 2015 Bug Fixes — 2026) ===
 * [Update] Bedrock 26.70 (1.26.70) Native Upgrade:
   - Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to stable `2.12.0`, and all 129 blocks to `format_version: "1.26.70"`.

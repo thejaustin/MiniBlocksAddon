@@ -166,6 +166,12 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.7.1 (Bedrock 26.70 — Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps — 2026) ===
+* [Feature] Zero-Jump Corner & Wall-Flush Mini Block Stacking:
+  - Added 3 new flush directional shapes (`corner_pillar` 2/8, `beam_edge` 2/8, `step_edge` 3/8) with 5 seam-culled geometries so stacking from any 8-corner `octant` or wall-mounted `single` stays flush in that exact corner/edge from `1/8 -> 2/8 -> 3/8 -> 4/8 Wall Slab -> 5/8 -> 6/8 Stairs -> 7/8 -> 8/8 Full Block` without jumping 4px toward the block center.
+  - Flush `step_edge` (3/8) auto-connects seamlessly with adjacent Wall Slabs and upgrades directly into a Wall Slab facing that exact wall.
+  - Wall Slab Sneak + Break ("Pop 1 Off") now carves cleanly down to a flush `step_edge` on the same wall (`step_edge -> beam_edge -> octant`), and `corner_pillar`/`beam_edge`/`step_edge` combine cleanly with Wall Slabs (`+4/8 -> 6/8 Stairs / 6/8 / 7/8`) with full Survival drop & explosion conservation.
+
 === v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, Corner Geometry X-Mirror Fix, Glass Seam Culling, Directional Mini Blocks & Classic 2015 Bug Fixes — 2026) ===
 * [Update] Bedrock 26.70 (1.26.70) Native Upgrade:
   - Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to stable `2.12.0`, and all 129 custom block definitions to `format_version: "1.26.70"`.

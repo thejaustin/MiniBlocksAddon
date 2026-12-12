@@ -22,4 +22,48 @@ foreach ($p in @(@('behavior_pack', 'development_behavior_packs'), @('resource_p
   Copy-Item $src $dst -Recurse
   Write-Host "Synced $($p[0]) -> $dst"
 }
-Write-Host "Done! Leave and re-enter your world to reload MiniBlocks_Dev."
+
+# Keep existing world pack lists aligned with the current manifest version
+$bpMan = Get-Content (Join-Path $repo 'behavior_pack\manifest.json') -Raw | ConvertFrom-Json
+$rpMan = Get-Content (Join-Path $repo 'resource_pack\manifest.json') -Raw | ConvertFrom-Json
+$verMap = @{
+  $bpMan.header.uuid = $bpMan.header.version
+  $rpMan.header.uuid = $rpMan.header.version
+}
+$usersRoot = Join-Path $env:APPDATA 'Minecraft Bedrock\Users'
+if (Test-Path $usersRoot) {
+  Get-ChildItem $usersRoot -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+    $packFiles = @()
+    $grp = Join-Path $_.FullName 'games\com.mojang\minecraftpe\global_resource_packs.json'
+    if (Test-Path $grp) { $packFiles += $grp }
+    $worldsDir = Join-Path $_.FullName 'games\com.mojang\minecraftWorlds'
+    if (Test-Path $worldsDir) {
+      Get-ChildItem $worldsDir -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+        foreach ($fn in @('world_behavior_packs.json', 'world_resource_packs.json')) {
+          $wf = Join-Path $_.FullName $fn
+          if (Test-Path $wf) { $packFiles += $wf }
+        }
+      }
+    }
+    foreach ($wf in $packFiles) {
+      $raw = Get-Content $wf -Raw
+      $arr = $raw | ConvertFrom-Json
+      $changed = $false
+      foreach ($entry in $arr) {
+        if ($verMap.ContainsKey($entry.pack_id)) {
+          $targetVer = $verMap[$entry.pack_id]
+          if (($entry.version -join '.') -ne ($targetVer -join '.')) {
+            $entry.version = $targetVer
+            $changed = $true
+          }
+        }
+      }
+      if ($changed) {
+        $json = ConvertTo-Json -InputObject @($arr) -Depth 5
+        [System.IO.File]::WriteAllText($wf, $json, [System.Text.UTF8Encoding]::new($false))
+        Write-Host "Updated version in $wf -> v$($bpMan.header.version -join '.')"
+      }
+    }
+  }
+}
+Write-Host "Done! Leave and re-enter your world to reload MiniBlocks_Dev v$($bpMan.header.version -join '.')."

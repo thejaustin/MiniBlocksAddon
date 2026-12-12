@@ -22,7 +22,7 @@ import {
   SLAB_BREAK_SOUNDS,
 } from "./slab_map.js";
 
-// Mini Blocks Add-on v2.7.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
+// Mini Blocks Add-on v2.7.1 — Bedrock 26.70 (@minecraft/server 2.12.0)
 // Successor to the classic 2015 MCPE Mini Blocks Mod by thejaustin.
 //
 // Mechanics:
@@ -49,7 +49,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   system.runTimeout(() => {
     if (!player?.isValid) return;
     player.sendMessage(
-      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.7.0§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
+      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.7.1§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
     );
   }, 20);
 });
@@ -392,64 +392,76 @@ const TRAPDOOR_DIR_TO_SLAB_DIR = {
 const CORNER_SHAPES = new Set(["inner_left", "inner_right", "outer_left", "outer_right"]);
 
 const SHAPE_COUNT = {
-  single:    1,
-  octant:    1,
-  pillar:    2,
-  beam_x:    2,
-  beam_z:    2,
-  corner:    3,
-  step_x:    3,
-  step_z:    3,
-  slab_half: 4,
-  five:      5,
-  six:       6,
-  seven:     7,
+  single:        1,
+  octant:        1,
+  pillar:        2,
+  corner_pillar: 2,
+  beam_x:        2,
+  beam_z:        2,
+  beam_edge:     2,
+  corner:        3,
+  step_x:        3,
+  step_z:        3,
+  step_edge:     3,
+  slab_half:     4,
+  five:          5,
+  six:           6,
+  seven:         7,
 };
 
 // Sneak + Break ("Pop 1 Off") undo progression for multi-cube Mini Blocks:
 const PREV_MINI_SHAPE = {
-  pillar:    "single",
-  beam_x:    "single",
-  beam_z:    "single",
-  corner:    "beam_x",
-  step_x:    "beam_x",
-  step_z:    "beam_z",
-  slab_half: "corner",
-  five:      "slab_half",
-  six:       "five",
-  seven:     "six",
+  pillar:        "single",
+  corner_pillar: "octant",
+  beam_x:        "single",
+  beam_z:        "single",
+  beam_edge:     "octant",
+  corner:        "beam_edge",
+  step_x:        "beam_x",
+  step_z:        "beam_z",
+  step_edge:     "beam_edge",
+  slab_half:     "corner",
+  five:          "slab_half",
+  six:           "five",
+  seven:         "six",
 };
 
 const SHAPE_LABELS = {
-  pillar:    "Vertical Pillar (2/8)",
-  beam_x:    "Horizontal Beam E-W (2/8)",
-  beam_z:    "Horizontal Beam N-S (2/8)",
-  corner:    "Flat L-Corner (3/8)",
-  step_x:    "Mini Step E-W (3/8)",
-  step_z:    "Mini Step N-S (3/8)",
-  wall_slab: "Wall Slab (4/8)",
-  slab_half: "Half Block (4/8)",
-  five:      "5/8 Block",
-  stair:     "Stairs (6/8)",
-  six:       "Mini Stair (6/8)",
-  seven:     "7/8 Block",
-  full:      "Combined -> Full Block (8/8)",
+  pillar:        "Vertical Pillar (2/8)",
+  corner_pillar: "Corner Pillar (2/8)",
+  beam_x:        "Horizontal Beam E-W (2/8)",
+  beam_z:        "Horizontal Beam N-S (2/8)",
+  beam_edge:     "Edge Beam (2/8)",
+  corner:        "Flat L-Corner (3/8)",
+  step_x:        "Mini Step E-W (3/8)",
+  step_z:        "Mini Step N-S (3/8)",
+  step_edge:     "Flush Wall Step (3/8)",
+  wall_slab:     "Wall Slab (4/8)",
+  slab_half:     "Half Block (4/8)",
+  five:          "5/8 Block",
+  stair:         "Stairs (6/8)",
+  six:           "Mini Stair (6/8)",
+  seven:         "7/8 Block",
+  full:          "Combined -> Full Block (8/8)",
 };
 
 const SHAPE_PITCH = {
-  pillar:    0.92,
-  beam_x:    0.92,
-  beam_z:    0.92,
-  corner:    0.96,
-  step_x:    0.96,
-  step_z:    0.96,
-  wall_slab: 1.00,
-  slab_half: 1.00,
-  five:      1.04,
-  stair:     1.08,
-  six:       1.08,
-  seven:     1.12,
-  full:      1.18,
+  pillar:        0.92,
+  corner_pillar: 0.92,
+  beam_x:        0.92,
+  beam_z:        0.92,
+  beam_edge:     0.92,
+  corner:        0.96,
+  step_x:        0.96,
+  step_z:        0.96,
+  step_edge:     0.96,
+  wall_slab:     1.00,
+  slab_half:     1.00,
+  five:          1.04,
+  stair:         1.08,
+  six:           1.08,
+  seven:         1.12,
+  full:          1.18,
 };
 
 function canBuild(player) {
@@ -720,13 +732,17 @@ function getConnectableSlabDir(dimension, x, y, z, approachingFromDir = null) {
     return null;
   }
 
-  // 4. Any Wall-Mounted Mini Block Pillar (exact 8px flush depth match!)
+  // 4. Any Wall-Mounted Mini Block Pillar or Flush Wall Step (exact 8px flush depth match!)
   if (MINI_BLOCK_IDS.has(b.typeId)) {
-    if (b.permutation.getState("addon:shape") === "pillar") {
+    const mShape = b.permutation.getState("addon:shape");
+    if (mShape === "pillar") {
       const mf = b.permutation.getState("minecraft:block_face");
       if (mf && MINI_FACE_TO_SLAB_DIR[mf]) {
         return MINI_FACE_TO_SLAB_DIR[mf];
       }
+    }
+    if (mShape === "step_edge") {
+      return b.permutation.getState("minecraft:cardinal_direction") || null;
     }
   }
 
@@ -1009,7 +1025,9 @@ function tryAddMiniToStair(player, stairBlock, miniTypeId) {
 //   - pillar (2/8)  + Wall Slab (4/8) = 6/8 Block (six)
 //   - step_x/z (3/8)+ Wall Slab (4/8) = 7/8 Block (seven)
 // (Horizontal corner/slab_half/5-7/8 span both vertical halves so a vertical Wall Slab cannot fit without overlapping.)
-const WALL_SLAB_COMPATIBLE_MINI_SHAPES = new Set(["single", "octant", "beam_x", "beam_z", "pillar", "step_x", "step_z"]);
+const WALL_SLAB_COMPATIBLE_MINI_SHAPES = new Set([
+  "single", "octant", "beam_x", "beam_z", "beam_edge", "pillar", "corner_pillar", "step_x", "step_z", "step_edge",
+]);
 
 function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
   if (!canBuild(player)) return false;
@@ -1048,12 +1066,14 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
       );
       showHint(player, "§bMini (1/8) + Wall Slab (4/8): §f5/8 Block");
       playSound(dimension, location, wallSlabTypeId, SHAPE_PITCH.five);
-    } else if (liveShape === "beam_x" || liveShape === "beam_z") {
+    } else if (liveShape === "beam_x" || liveShape === "beam_z" || liveShape === "beam_edge") {
       const stairId = MINI_BLOCK_TO_STAIR[miniTypeId];
       const stairDir =
-        liveShape === "beam_x"
-          ? (pDir === "north" || pDir === "south" ? pDir : "north")
-          : (pDir === "east" || pDir === "west" ? pDir : "west");
+        liveShape === "beam_edge"
+          ? (storedDir || pDir)
+          : liveShape === "beam_x"
+            ? (pDir === "north" || pDir === "south" ? pDir : "north")
+            : (pDir === "east" || pDir === "west" ? pDir : "west");
       if (stairId) {
         try {
           current.setPermutation(
@@ -1079,7 +1099,7 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
         showHint(player, "§bMini Beam (2/8) + Wall Slab (4/8): §fMini Stair (6/8)");
         playSound(dimension, location, wallSlabTypeId, SHAPE_PITCH.six);
       }
-    } else if (liveShape === "pillar") {
+    } else if (liveShape === "pillar" || liveShape === "corner_pillar") {
       current.setPermutation(
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
@@ -1167,63 +1187,120 @@ function getPlayerCardinalDir(player) {
   }
 }
 
-function resolveNextMiniShape(currentShape, blockFace, faceLocation, player, miniTypeId) {
+function resolveMiniTransition(currentShape, blockFace, faceLocation, player, miniTypeId, currentPerm) {
   const isVerticalFace = blockFace === Direction.Up || blockFace === Direction.Down;
   const isXFace = blockFace === Direction.East || blockFace === Direction.West;
   const isZFace = blockFace === Direction.North || blockFace === Direction.South;
+  const storedDir = currentPerm?.getState("minecraft:cardinal_direction") || "north";
+  const mf = currentPerm?.getState("minecraft:block_face");
 
+  // Corner octant (1/8) stays flush in its exact corner or edge — zero 4px jump to center!
   if (currentShape === "octant") {
-    if (isXFace) return "beam_x";
-    if (isZFace) return "beam_z";
-    return "pillar";
+    if (isXFace) {
+      const edgeDir = storedDir === "north" || storedDir === "east" ? "north" : "south";
+      return { nextShape: "beam_edge", nextDir: edgeDir };
+    }
+    if (isZFace) {
+      const edgeDir = storedDir === "north" || storedDir === "west" ? "west" : "east";
+      return { nextShape: "beam_edge", nextDir: edgeDir };
+    }
+    return { nextShape: "corner_pillar", nextDir: storedDir };
   }
 
   if (currentShape === "single") {
-    if (isXFace) return "beam_x";
-    if (isZFace) return "beam_z";
+    // Wall-mounted single stays flush on that exact wall when extended sideways!
+    const wallDir = mf && MINI_FACE_TO_SLAB_DIR[mf];
+    if (wallDir) {
+      if ((wallDir === "north" || wallDir === "south") && isXFace) {
+        return { nextShape: "beam_edge", nextDir: wallDir };
+      }
+      if ((wallDir === "west" || wallDir === "east") && isZFace) {
+        return { nextShape: "beam_edge", nextDir: wallDir };
+      }
+    }
+    if (isXFace) return { nextShape: "beam_x" };
+    if (isZFace) return { nextShape: "beam_z" };
     if (faceLocation) {
       const dx = Math.abs(faceLocation.x - 0.5);
       const dz = Math.abs(faceLocation.z - 0.5);
-      if (dx > 0.32 && dx >= dz) return "beam_x";
-      if (dz > 0.32 && dz > dx) return "beam_z";
+      if (dx > 0.32 && dx >= dz) return { nextShape: "beam_x" };
+      if (dz > 0.32 && dz > dx) return { nextShape: "beam_z" };
     }
-    return "pillar";
+    return { nextShape: "pillar" };
+  }
+
+  if (currentShape === "corner_pillar") {
+    if (isXFace) {
+      const edgeDir = storedDir === "north" || storedDir === "east" ? "north" : "south";
+      return { nextShape: "step_edge", nextDir: edgeDir };
+    }
+    if (isZFace) {
+      const edgeDir = storedDir === "north" || storedDir === "west" ? "west" : "east";
+      return { nextShape: "step_edge", nextDir: edgeDir };
+    }
+    const useX = getPlayerHorizontalAxis(player) === "x";
+    const edgeDir = useX
+      ? (storedDir === "north" || storedDir === "east" ? "north" : "south")
+      : (storedDir === "north" || storedDir === "west" ? "west" : "east");
+    return { nextShape: "step_edge", nextDir: edgeDir };
+  }
+
+  if (currentShape === "beam_edge") {
+    if (isVerticalFace) return { nextShape: "step_edge", nextDir: storedDir };
+    const isPerp =
+      ((storedDir === "north" || storedDir === "south") && isZFace) ||
+      ((storedDir === "west" || storedDir === "east") && isXFace);
+    if (isPerp) return { nextShape: "corner", nextDir: storedDir };
+    return { nextShape: "step_edge", nextDir: storedDir };
   }
 
   if (currentShape === "pillar") {
-    if (isXFace) return "step_x";
-    if (isZFace) return "step_z";
-    return getPlayerHorizontalAxis(player) === "x" ? "step_x" : "step_z";
+    const wallDir = mf && MINI_FACE_TO_SLAB_DIR[mf];
+    if (wallDir) {
+      if ((wallDir === "north" || wallDir === "south") && isXFace) {
+        return { nextShape: "step_edge", nextDir: wallDir };
+      }
+      if ((wallDir === "west" || wallDir === "east") && isZFace) {
+        return { nextShape: "step_edge", nextDir: wallDir };
+      }
+    }
+    if (isXFace) return { nextShape: "step_x" };
+    if (isZFace) return { nextShape: "step_z" };
+    return { nextShape: getPlayerHorizontalAxis(player) === "x" ? "step_x" : "step_z" };
   }
 
   if (currentShape === "beam_x") {
-    if (isVerticalFace) return "step_x";
-    if (isZFace) return "corner";
-    return "step_x";
+    if (isVerticalFace) return { nextShape: "step_x" };
+    if (isZFace) return { nextShape: "corner" };
+    return { nextShape: "step_x" };
   }
 
   if (currentShape === "beam_z") {
-    if (isVerticalFace) return "step_z";
-    if (isXFace) return "corner";
-    return "step_z";
+    if (isVerticalFace) return { nextShape: "step_z" };
+    if (isXFace) return { nextShape: "corner" };
+    return { nextShape: "step_z" };
   }
 
   // 3/8 -> 4/8: Vertical Mini Step transforms into a real Wall Slab (4 Mini = 1 Wall Slab!)
   // when a matching Wall Slab exists; Flat L-Corner completes into a 4/8 Horizontal Half-Block!
-  if (currentShape === "step_x" || currentShape === "step_z") {
-    if (MINI_BLOCK_TO_WALL_SLAB[miniTypeId]) return "wall_slab";
-    return "slab_half";
+  if (currentShape === "step_edge") {
+    if (MINI_BLOCK_TO_WALL_SLAB[miniTypeId]) return { nextShape: "wall_slab", nextDir: storedDir };
+    return { nextShape: "slab_half", nextDir: storedDir };
   }
-  if (currentShape === "corner") return "slab_half";
+  if (currentShape === "step_x" || currentShape === "step_z") {
+    if (MINI_BLOCK_TO_WALL_SLAB[miniTypeId]) return { nextShape: "wall_slab" };
+    return { nextShape: "slab_half" };
+  }
+  if (currentShape === "corner") return { nextShape: "slab_half" };
 
   // 4/8 -> 5/8 -> 6/8 (Real Vanilla Stair if available, else Mini Stair!) -> 7/8 -> 8/8 Full Block!
-  if (currentShape === "slab_half") return "five";
+  if (currentShape === "slab_half") return { nextShape: "five" };
   if (currentShape === "five") {
-    if (MINI_BLOCK_TO_STAIR[miniTypeId]) return "stair";
-    return "six";
+    if (MINI_BLOCK_TO_STAIR[miniTypeId]) return { nextShape: "stair" };
+    return { nextShape: "six" };
   }
-  if (currentShape === "six") return "seven";
-  if (currentShape === "seven") return "full";
+  if (currentShape === "six") return { nextShape: "seven" };
+  if (currentShape === "seven") return { nextShape: "full" };
 
   return null;
 }
@@ -1232,15 +1309,16 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
   if (!canBuild(player)) return false;
 
   const currentShape = targetBlock.permutation.getState("addon:shape") || "single";
-  const nextShape = resolveNextMiniShape(currentShape, blockFace, faceLocation, player, miniTypeId);
-  if (!nextShape) return false;
+  const preTrans = resolveMiniTransition(currentShape, blockFace, faceLocation, player, miniTypeId, targetBlock.permutation);
+  if (!preTrans?.nextShape) return false;
+  const nextShape = preTrans.nextShape;
 
   const location = targetBlock.location;
   const dimension = targetBlock.dimension;
   const mfPre = targetBlock.permutation.getState("minecraft:block_face");
   const vhPre = targetBlock.permutation.getState("minecraft:vertical_half");
   const isTopPre = mfPre === "down" || (mfPre !== "up" && vhPre === "top");
-  let previewSlabDir = mfPre && MINI_FACE_TO_SLAB_DIR[mfPre] ? MINI_FACE_TO_SLAB_DIR[mfPre] : null;
+  let previewSlabDir = preTrans.nextDir || (mfPre && MINI_FACE_TO_SLAB_DIR[mfPre] ? MINI_FACE_TO_SLAB_DIR[mfPre] : null);
   if (!previewSlabDir && nextShape === "wall_slab") {
     const pDirPre = getPlayerCardinalDir(player);
     previewSlabDir =
@@ -1260,8 +1338,9 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
     if (current?.typeId !== miniTypeId) return;
 
     const liveShape = current.permutation.getState("addon:shape") || "single";
-    const liveNext = resolveNextMiniShape(liveShape, blockFace, faceLocation, player, miniTypeId);
-    if (!liveNext) return;
+    const liveTrans = resolveMiniTransition(liveShape, blockFace, faceLocation, player, miniTypeId, current.permutation);
+    if (!liveTrans?.nextShape) return;
+    const liveNext = liveTrans.nextShape;
 
     if (!consumeItem(player, miniTypeId, selectedSlot)) return;
 
@@ -1294,7 +1373,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
       // 4 Mini Blocks in a vertical step -> real auto-connecting Wall Slab!
       const wallSlabId = MINI_BLOCK_TO_WALL_SLAB[miniTypeId];
       const mf = current.permutation.getState("minecraft:block_face");
-      let slabDir = mf && MINI_FACE_TO_SLAB_DIR[mf] ? MINI_FACE_TO_SLAB_DIR[mf] : null;
+      let slabDir = liveTrans.nextDir || (mf && MINI_FACE_TO_SLAB_DIR[mf] ? MINI_FACE_TO_SLAB_DIR[mf] : null);
       if (!slabDir) {
         const pDir = getPlayerCardinalDir(player);
         if (liveShape === "step_x") {
@@ -1312,7 +1391,13 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
       refreshAdjacentWallSlabs(dimension, location);
     } else {
       let nextPerm = current.permutation.withState("addon:shape", liveNext);
-      if (liveNext === "corner" || liveNext === "five") {
+      if (liveTrans.nextDir) {
+        try {
+          nextPerm = nextPerm.withState("minecraft:cardinal_direction", liveTrans.nextDir);
+        } catch {
+          // Keep existing direction if state unavailable
+        }
+      } else if (liveNext === "corner" || liveNext === "five") {
         // Align asymmetric shapes to player's facing direction when first transitioning into them
         try {
           nextPerm = nextPerm.withState("minecraft:cardinal_direction", getPlayerCardinalDir(player));
@@ -1321,7 +1406,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
         }
       }
       current.setPermutation(nextPerm);
-      if (liveNext === "pillar" || liveShape === "pillar") {
+      if (liveNext === "pillar" || liveShape === "pillar" || liveNext === "step_edge" || liveShape === "step_edge") {
         refreshAdjacentWallSlabs(dimension, location);
       }
     }
@@ -1582,23 +1667,21 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
 
   // ── A. Wall Slabs (4/8) ───────────────────────────────────────────────────
   if (WALL_SLAB_IDS.has(typeId)) {
-    // A1. Sneak + Break ("Pop 1 Off"): carves Wall Slab (4/8) down to a 3/8 Mini Step + drops 1 Mini Block!
+    // A1. Sneak + Break ("Pop 1 Off"): carves Wall Slab (4/8) down to a flush 3/8 Wall Step + drops 1 Mini Block!
     if (isSneaking && canBuild(player)) {
       const miniTypeId = WALL_SLAB_TO_MINI_BLOCK[typeId];
       if (miniTypeId) {
         const slabDir = block.permutation.getState("minecraft:cardinal_direction") || "north";
-        const miniFace = SLAB_DIR_TO_MINI_FACE[slabDir] || "south";
-        const stepShape = slabDir === "north" || slabDir === "south" ? "step_x" : "step_z";
         event.cancel = true;
         system.run(() => {
           const current = dimension.getBlock(loc);
           if (current?.typeId !== typeId) return;
           try {
             const perm = BlockPermutation.resolve(miniTypeId, {
-              "minecraft:block_face": miniFace,
+              "minecraft:block_face": "up",
               "minecraft:vertical_half": "bottom",
               "minecraft:cardinal_direction": slabDir,
-              "addon:shape": stepShape,
+              "addon:shape": "step_edge",
             });
             current.setPermutation(perm);
           } catch {
@@ -1613,7 +1696,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
             damageHeldTool(player, selectedSlot);
           }
           refreshAdjacentWallSlabs(dimension, loc);
-          playSound(dimension, loc, miniTypeId, SHAPE_PITCH[stepShape] || 0.96, true);
+          playSound(dimension, loc, miniTypeId, SHAPE_PITCH.step_edge || 0.96, true);
           showHint(player, "§ePopped 1 Mini Block §7(3/8 remaining)");
         });
         return;
@@ -1672,7 +1755,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
         }
         damageHeldTool(player, selectedSlot);
       }
-      if (shape === "pillar") {
+      if (shape === "pillar" || shape === "step_edge") {
         refreshAdjacentWallSlabs(dimension, loc);
       }
       playSound(dimension, loc, typeId, SHAPE_PITCH[prevShape] || 0.9, true);
@@ -1704,7 +1787,7 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
   if (!MINI_BLOCK_IDS.has(typeId)) return;
 
   const shape = brokenBlockPermutation.getState("addon:shape") || "single";
-  if (shape === "pillar") {
+  if (shape === "pillar" || shape === "step_edge") {
     refreshAdjacentWallSlabs(dimension, loc);
   }
 
@@ -1757,7 +1840,7 @@ world.beforeEvents.explosion.subscribe((event) => {
           multiMiniDrops.push({ key, loc, typeId, extra: count - 1 });
         }
       }
-      if (shape === "pillar") {
+      if (shape === "pillar" || shape === "step_edge") {
         refreshLocs.push(loc);
       }
     } else if (WALL_SLAB_IDS.has(typeId) || isStairBlock(block) || isTrapdoorBlock(block)) {
