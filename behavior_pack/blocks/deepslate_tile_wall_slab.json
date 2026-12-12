@@ -113,7 +113,7 @@
         "base_time_to_destroy": 3.5
       },
       "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 10.5
+        "explosion_resistance": 6.0
       },
       "minecraft:loot": "loot_tables/blocks/deepslate_tile_wall_slab.json",
       "minecraft:light_dampening": 0,
@@ -122,9 +122,13 @@
           {
             "liquid_type": "water",
             "can_contain_liquid": true,
-            "on_liquid_touches": "blocking"
+            "on_liquid_touches": "no_reaction",
+            "use_liquid_clipping": true
           }
         ]
+      },
+      "minecraft:precipitation_interactions": {
+        "precipitation_behavior": "obstruct_rain"
       },
       "minecraft:chest_obstruction": {
         "obstruction_rule": "never"
@@ -344,6 +348,154 @@
               16,
               16,
               16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'locked') || (q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'straight')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "north"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'inner_left') || (q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'inner_right')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "north",
+                  "west"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'inner_left') || (q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'inner_right')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "north",
+                  "east"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'locked') || (q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'straight')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "south"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'inner_right') || (q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'inner_left')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "south",
+                  "east"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'inner_right') || (q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'inner_left')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "south",
+                  "west"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'locked') || (q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'straight')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "east"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'locked') || (q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'straight')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "west"
+                ]
+              }
             ]
           }
         }

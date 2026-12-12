@@ -22,9 +22,12 @@ import {
   SLAB_SOUNDS,
   SLAB_BREAK_SOUNDS,
   COPPER_SCRAPE_NEXT,
+  COPPER_OXIDIZE_NEXT,
+  FLAMMABLE_IDS,
+  LIQUID_SEALS,
 } from "./slab_map.js";
 
-// Mini Blocks Add-on v2.8.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
+// Mini Blocks Add-on v2.9.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
 // Successor to the classic 2015 MCPE Mini Blocks Mod by thejaustin.
 //
 // Mechanics:
@@ -51,7 +54,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   system.runTimeout(() => {
     if (!player?.isValid) return;
     player.sendMessage(
-      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.8.0§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
+      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.9.0§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
     );
   }, 20);
 });
@@ -73,15 +76,14 @@ function computeMiniCornerPlacement(blockFace, faceLocation, clickedBlock) {
   const fx = faceLocation.x;
   const fy = faceLocation.y;
   const fz = faceLocation.z;
-  const CENTER_DEADZONE = 0.16;
 
-  // Floor (Up) or Ceiling (Down): 4 horizontal corners (NW/SW/SE/NE), or center if aimed dead-middle
+  // Floor (Up) or Ceiling (Down): ALWAYS snaps cleanly into the nearest of the 4 horizontal corners (NW/SW/SE/NE)!
   if (blockFace === Direction.Up || blockFace === Direction.Down) {
     const verticalHalf = blockFace === Direction.Up ? "bottom" : "top";
 
     // Placing onto top/bottom of a Wall Slab:
     // - Outer corners (1/4 post) ALWAYS snap cleanly into that exact corner (zero overhang!)
-    // - Straight/inner slabs stay flush on the Wall Slab's half while allowing left/right corner caps!
+    // - Straight/inner slabs snap cleanly into the left/right corner on that Wall Slab's half!
     if (clickedBlock && WALL_SLAB_IDS.has(clickedBlock.typeId)) {
       const slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
       const slabShape = clickedBlock.permutation.getState("addon:shape") || "straight";
@@ -89,85 +91,51 @@ function computeMiniCornerPlacement(blockFace, faceLocation, clickedBlock) {
       if (outerOctant) {
         return { useOctant: true, octantDir: outerOctant, verticalHalf };
       }
-      if (slabDir === "north") {
-        if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-        return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
-      }
-      if (slabDir === "south") {
-        if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-        return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
-      }
-      if (slabDir === "west") {
-        if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-        return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
-      }
-      if (slabDir === "east") {
-        if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-        return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
-      }
+      if (slabDir === "north") return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
+      if (slabDir === "south") return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
+      if (slabDir === "west")  return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
+      if (slabDir === "east")  return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
     }
 
     // Placing onto top/bottom of a corner or flush-edge Mini Block (multi-material posts, lanterns, moldings!):
-    // - `octant` / `corner_pillar`: inherit exact corner (zero center-deadzone overhang!)
-    // - `beam_edge` / `step_edge`: stay flush on that edge with left/right corner snap!
+    // - `octant` / `corner_pillar`: inherit exact corner (zero overhang!)
+    // - `beam_edge` / `step_edge`: stay flush on that edge's left/right corner!
     if (clickedBlock && MINI_BLOCK_IDS.has(clickedBlock.typeId)) {
-      const cShape = clickedBlock.permutation.getState("addon:shape") || "single";
+      const cShape = clickedBlock.permutation.getState("addon:shape") || "octant";
       const cDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
       if (cDir && (cShape === "octant" || cShape === "corner_pillar")) {
         return { useOctant: true, octantDir: cDir, verticalHalf };
       }
       if (cDir && (cShape === "beam_edge" || cShape === "step_edge")) {
-        if (cDir === "north") {
-          if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-          return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
-        }
-        if (cDir === "south") {
-          if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-          return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
-        }
-        if (cDir === "west") {
-          if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-          return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
-        }
-        if (cDir === "east") {
-          if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
-          return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
-        }
+        if (cDir === "north") return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
+        if (cDir === "south") return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
+        if (cDir === "west")  return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
+        if (cDir === "east")  return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
       }
     }
 
-    if (Math.abs(fx - 0.5) <= CENTER_DEADZONE && Math.abs(fz - 0.5) <= CENTER_DEADZONE) {
-      return { useOctant: false };
-    }
-    let octantDir;
-    if (fx < 0.5) {
-      octantDir = fz < 0.5 ? "north" : "west"; // NW or SW
-    } else {
-      octantDir = fz < 0.5 ? "east" : "south"; // NE or SE
-    }
+    const octantDir = fx < 0.5
+      ? (fz < 0.5 ? "north" : "west")   // NW or SW
+      : (fz < 0.5 ? "east" : "south");  // NE or SE
     return { useOctant: true, octantDir, verticalHalf };
   }
 
-  // Vertical Wall Faces (N/S/E/W): snap flush to that wall + left/right corner + top/bottom half!
+  // Vertical Wall Faces (N/S/E/W): ALWAYS snap flush to that wall + nearest left/right corner + top/bottom half!
   const verticalHalf = fy >= 0.5 ? "top" : "bottom";
   if (blockFace === Direction.South) {
     // Placed at z+1 -> attaches to North side (z = 0..8)
-    if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
     return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
   }
   if (blockFace === Direction.North) {
     // Placed at z-1 -> attaches to South side (z = 8..16)
-    if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
     return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
   }
   if (blockFace === Direction.East) {
     // Placed at x+1 -> attaches to West side (x = 0..8)
-    if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
     return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
   }
   if (blockFace === Direction.West) {
     // Placed at x-1 -> attaches to East side (x = 8..16)
-    if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
     return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
   }
   return { useOctant: false };
@@ -265,10 +233,23 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
         .withState("addon:shape", shape);
     },
 
+    onPlace(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      handleFluidAndLavaPhysics(event.dimension, block);
+    },
+
     onNeighborChanged(event) {
       const block = event.block;
       if (!block?.isValid) return;
       refreshWallSlabShape(event.dimension, block.location);
+      handleFluidAndLavaPhysics(event.dimension, block);
+    },
+
+    onRandomTick(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      handleRandomTickPhysics(event.dimension, block);
     },
   });
 
@@ -299,49 +280,76 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
         }
       }
 
-      // 2. Centered flush alignment onto Wall Slab or flush-edge Mini Block planes when aimed dead-center
-      if (player?.isValid && player.isSneaking) return;
+      // 2. Fallback (if faceLocation was unavailable): still place as a clean corner octant — NEVER centered middle!
+      const fallbackHalf =
+        face === Direction.Up
+          ? "bottom"
+          : face === Direction.Down
+            ? "top"
+            : perm.getState("minecraft:vertical_half") || "bottom";
+      const fallbackDir = FACE_TO_WALL_SLAB_DIR[face] || perm.getState("minecraft:cardinal_direction") || "north";
+      event.permutationToPlace = perm
+        .withState("addon:shape", "octant")
+        .withState("minecraft:block_face", fallbackHalf === "top" ? "down" : "up")
+        .withState("minecraft:vertical_half", fallbackHalf)
+        .withState("minecraft:cardinal_direction", fallbackDir);
+    },
 
-      const offset = FACE_OFFSET[face];
-      if (!offset) return;
-      const clickedBlock = dimension.getBlock({
-        x: block.location.x - offset.x,
-        y: block.location.y - offset.y,
-        z: block.location.z - offset.z,
-      });
-      if (!clickedBlock) return;
-
-      let slabDir = null;
-      if (WALL_SLAB_IDS.has(clickedBlock.typeId)) {
-        slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
-      } else if (MINI_BLOCK_IDS.has(clickedBlock.typeId) && (face === Direction.Up || face === Direction.Down)) {
-        const cShape = clickedBlock.permutation.getState("addon:shape") || "single";
-        if (cShape === "beam_edge" || cShape === "step_edge") {
-          slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
-        }
+    onPlace(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      handleFluidAndLavaPhysics(event.dimension, block);
+      if (block.typeId === "addon:mini_sand") {
+        scheduleMiniSandFall(event.dimension, block.location);
       }
-      if (!slabDir) return;
-      const basis = SLAB_BASIS[slabDir];
-      const alignedMiniFace = SLAB_DIR_TO_MINI_FACE[slabDir];
-      if (!basis || !alignedMiniFace) return;
+    },
 
-      if (
-        face === Direction.Up ||
-        face === Direction.Down ||
-        face === basis.left.face ||
-        face === basis.right.face
-      ) {
-        const vHalf =
-          face === Direction.Up
-            ? "bottom"
-            : face === Direction.Down
-              ? "top"
-              : perm.getState("minecraft:vertical_half") || "bottom";
-        event.permutationToPlace = perm
-          .withState("minecraft:block_face", alignedMiniFace)
-          .withState("minecraft:vertical_half", vHalf)
-          .withState("minecraft:cardinal_direction", slabDir)
-          .withState("addon:shape", "single");
+    onNeighborChanged(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      handleFluidAndLavaPhysics(event.dimension, block);
+      if (block.typeId === "addon:mini_sand") {
+        scheduleMiniSandFall(event.dimension, block.location);
+      }
+    },
+
+    onRandomTick(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      handleRandomTickPhysics(event.dimension, block);
+    },
+
+    onStepOn(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      if (block.typeId === "addon:mini_amethyst_block") {
+        try {
+          event.dimension.playSound("chime.amethyst_block", {
+            x: block.location.x + 0.5,
+            y: block.location.y + 0.5,
+            z: block.location.z + 0.5,
+          }, { volume: 0.75, pitch: 0.9 + Math.random() * 0.35 });
+        } catch { /* ignore */ }
+      }
+    },
+
+    onEntityFallOn(event) {
+      const block = event.block;
+      if (!block?.isValid) return;
+      const loc = { x: block.location.x + 0.5, y: block.location.y + 0.5, z: block.location.z + 0.5 };
+      if (block.typeId === "addon:mini_amethyst_block") {
+        try {
+          event.dimension.playSound("chime.amethyst_block", loc, { volume: 0.95, pitch: 0.95 + Math.random() * 0.3 });
+        } catch { /* ignore */ }
+      } else if (block.typeId === "addon:mini_moss_block") {
+        try {
+          event.dimension.playSound("fall.moss", loc, { volume: 0.85, pitch: 0.95 + Math.random() * 0.15 });
+        } catch { /* ignore */ }
+      } else if (block.typeId === "addon:mini_sand") {
+        try {
+          event.dimension.playSound("fall.sand", loc, { volume: 0.85, pitch: 0.95 + Math.random() * 0.15 });
+          spawnSteamBurst(event.dimension, block.location);
+        } catch { /* ignore */ }
       }
     },
   });
@@ -498,14 +506,14 @@ const SHAPE_COUNT = {
 
 // Sneak + Break ("Pop 1 Off") undo progression for multi-cube Mini Blocks:
 const PREV_MINI_SHAPE = {
-  pillar:        "single",
+  pillar:        "octant",
   corner_pillar: "octant",
-  beam_x:        "single",
-  beam_z:        "single",
+  beam_x:        "octant",
+  beam_z:        "octant",
   beam_edge:     "octant",
   corner:        "beam_edge",
-  step_x:        "beam_x",
-  step_z:        "beam_z",
+  step_x:        "beam_edge",
+  step_z:        "beam_edge",
   step_edge:     "beam_edge",
   slab_half:     "corner",
   five:          "slab_half",
@@ -649,6 +657,394 @@ function tryScrapeCopperBlock(player, targetBlock, selectedSlot) {
   });
 
   return true;
+}
+
+// ── Water, Lava, Gravity & Natural Environment Physics (v2.9.0) ─────────────
+
+const ALL_SIX_OFFSETS = [
+  { x:  1, y:  0, z:  0, face: "east" },
+  { x: -1, y:  0, z:  0, face: "west" },
+  { x:  0, y:  1, z:  0, face: "up" },
+  { x:  0, y: -1, z:  0, face: "down" },
+  { x:  0, y:  0, z:  1, face: "south" },
+  { x:  0, y:  0, z: -1, face: "north" },
+];
+
+const NO_SEALS = new Set();
+
+// Faces of this cell that the piece fully covers (generated from the real collision shapes in slab_map.js).
+// Water and lava only interact with a Wall Slab / Mini Block through its OPEN faces.
+const FACE_TO_DIRECTION = {
+  up: Direction.Up,
+  down: Direction.Down,
+  north: Direction.North,
+  south: Direction.South,
+  east: Direction.East,
+  west: Direction.West,
+};
+
+function getSealedFaces(block) {
+  // Preferred: ask the engine (Block.liquidCanFlowFromDirection, LiquidType "Water"), which reads the block's real
+  // minecraft:liquid_detection rules. Fall back to the generated table if this API isn't available in this version.
+  if (typeof block?.liquidCanFlowFromDirection === "function") {
+    try {
+      const sealed = new Set();
+      for (const [face, dir] of Object.entries(FACE_TO_DIRECTION)) {
+        if (!block.liquidCanFlowFromDirection("Water", dir)) sealed.add(face);
+      }
+      return sealed;
+    } catch {
+      // Fall through to table
+    }
+  }
+  try {
+    const perm = block.permutation;
+    const shape = perm.getState("addon:shape");
+    const dir = perm.getState("minecraft:cardinal_direction");
+    if (WALL_SLAB_IDS.has(block.typeId)) {
+      const faces = LIQUID_SEALS.wall[`${shape}|${dir}`];
+      return faces ? new Set(faces) : NO_SEALS;
+    }
+    if (MINI_BLOCK_IDS.has(block.typeId)) {
+      const bf = perm.getState("minecraft:block_face");
+      const vh = perm.getState("minecraft:vertical_half");
+      const half = bf === "up" || (bf !== "down" && vh === "bottom") ? "bottom" : "top";
+      const faces = LIQUID_SEALS.mini[`${shape}|${dir}|${half}`];
+      return faces ? new Set(faces) : NO_SEALS;
+    }
+  } catch {
+    // Fall through
+  }
+  return NO_SEALS;
+}
+
+function isWaterSource(block) {
+  if (!block || !WATER_IDS.has(block.typeId)) return false;
+  try {
+    return block.permutation.getState("liquid_depth") === 0;
+  } catch {
+    return false;
+  }
+}
+
+const LAVA_IDS = new Set(["minecraft:lava", "minecraft:flowing_lava"]);
+const WATER_IDS = new Set(["minecraft:water", "minecraft:flowing_water"]);
+const SAND_FALL_THROUGH = new Set([
+  "minecraft:air",
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava",
+  "minecraft:fire",
+  "minecraft:short_grass",
+  "minecraft:tall_grass",
+  "minecraft:fern",
+  "minecraft:large_fern",
+  "minecraft:snow_layer",
+  "minecraft:deadbush",
+]);
+const fallingSandKeys = new Set();
+
+function spawnSteamBurst(dimension, loc) {
+  for (let i = 0; i < 4; i++) {
+    try {
+      dimension.spawnParticle("minecraft:basic_smoke_particle", {
+        x: loc.x + 0.25 + Math.random() * 0.5,
+        y: loc.y + 0.5 + Math.random() * 0.4,
+        z: loc.z + 0.25 + Math.random() * 0.5,
+      });
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+function handleFluidAndLavaPhysics(dimension, block) {
+  if (!block?.isValid) return;
+  const typeId = block.typeId;
+  let isWaterlogged = false;
+  try {
+    isWaterlogged = Boolean(block.isWaterlogged);
+  } catch {
+    // Ignore
+  }
+  const isFlammable = FLAMMABLE_IDS.has(typeId);
+  const isNatureScorchable = typeId === "addon:mini_grass_block" || typeId === "addon:mini_moss_block";
+  if (!isWaterlogged && !isFlammable && !isNatureScorchable) return;
+
+  const loc = block.location;
+  let touchedLava = false;
+  let airSpot = null;
+  const sealed = getSealedFaces(block);
+
+  for (const off of ALL_SIX_OFFSETS) {
+    // A fully covered side is solid stone/wood/glass: water inside can't reach lava through it, and lava
+    // on that side only touches the outside of the piece.
+    if (isWaterlogged && sealed.has(off.face)) continue;
+    let nb;
+    try {
+      nb = dimension.getBlock({ x: loc.x + off.x, y: loc.y + off.y, z: loc.z + off.z });
+    } catch {
+      continue;
+    }
+    if (!nb) continue;
+
+    if (LAVA_IDS.has(nb.typeId)) {
+      touchedLava = true;
+      if (isWaterlogged) {
+        // Waterlogged Wall Slab / Mini Block cools adjacent lava into Obsidian (source) or Cobblestone (flowing)!
+        let depth = 1;
+        try {
+          const d = nb.permutation.getState("liquid_depth");
+          if (typeof d === "number") depth = d;
+        } catch {
+          // Default flowing
+        }
+        try {
+          nb.setType(depth === 0 ? "minecraft:obsidian" : "minecraft:cobblestone");
+          dimension.playSound("random.fizz", {
+            x: nb.location.x + 0.5,
+            y: nb.location.y + 0.5,
+            z: nb.location.z + 0.5,
+          }, { volume: 0.7, pitch: 1.8 + Math.random() * 0.5 });
+          spawnSteamBurst(dimension, nb.location);
+        } catch {
+          // Ignore
+        }
+      }
+    } else if (!airSpot && nb.isAir) {
+      airSpot = nb;
+    }
+  }
+
+  // Dry flammable Overworld wood Wall Slab / Mini Block touched by Lava catches fire!
+  if (touchedLava && isFlammable && !isWaterlogged && airSpot) {
+    try {
+      airSpot.setType("minecraft:fire");
+      dimension.playSound("fire.ignite", {
+        x: loc.x + 0.5,
+        y: loc.y + 0.5,
+        z: loc.z + 0.5,
+      }, { volume: 0.6, pitch: 0.9 + Math.random() * 0.2 });
+      spawnSteamBurst(dimension, loc);
+    } catch {
+      // Ignore
+    }
+  } else if (touchedLava && !isWaterlogged && typeId === "addon:mini_grass_block") {
+    // Lava heat scorches adjacent Mini Grass Block into Mini Dirt (preserving exact corner & shape!)
+    try {
+      const states = block.permutation.getAllStates();
+      block.setPermutation(BlockPermutation.resolve("addon:mini_dirt", states));
+      dimension.playSound("random.fizz", {
+        x: loc.x + 0.5,
+        y: loc.y + 0.5,
+        z: loc.z + 0.5,
+      }, { volume: 0.5, pitch: 1.6 });
+      spawnSteamBurst(dimension, loc);
+    } catch {
+      // Ignore
+    }
+  } else if (touchedLava && !isWaterlogged && typeId === "addon:mini_moss_block" && airSpot) {
+    // Lava heat ignites dry Mini Moss Block!
+    try {
+      airSpot.setType("minecraft:fire");
+      spawnSteamBurst(dimension, loc);
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+function scheduleMiniSandFall(dimension, startLoc) {
+  const startKey = `${dimension.id}:${startLoc.x},${startLoc.y},${startLoc.z}`;
+  if (fallingSandKeys.has(startKey)) return;
+
+  let below;
+  try {
+    below = dimension.getBlock({ x: startLoc.x, y: startLoc.y - 1, z: startLoc.z });
+  } catch {
+    return;
+  }
+  if (!below || !SAND_FALL_THROUGH.has(below.typeId)) return;
+
+  fallingSandKeys.add(startKey);
+  let curLoc = { x: startLoc.x, y: startLoc.y, z: startLoc.z };
+  let steps = 0;
+  const MAX_FALL_STEPS = 48;
+
+  const runId = system.runInterval(() => {
+    steps++;
+    if (steps > MAX_FALL_STEPS) {
+      system.clearRun(runId);
+      fallingSandKeys.delete(startKey);
+      return;
+    }
+    try {
+      const cur = dimension.getBlock(curLoc);
+      if (!cur || cur.typeId !== "addon:mini_sand") {
+        system.clearRun(runId);
+        fallingSandKeys.delete(startKey);
+        return;
+      }
+
+      const nextLoc = { x: curLoc.x, y: curLoc.y - 1, z: curLoc.z };
+      const next = dimension.getBlock(nextLoc);
+      if (!next || !SAND_FALL_THROUGH.has(next.typeId)) {
+        // Landed! Play sand landing sound + dust puff on tall falls.
+        dimension.playSound("fall.sand", {
+          x: curLoc.x + 0.5,
+          y: curLoc.y + 0.5,
+          z: curLoc.z + 0.5,
+        }, { volume: 0.85, pitch: 0.95 + Math.random() * 0.15 });
+        if (steps >= 3) {
+          spawnSteamBurst(dimension, curLoc);
+        }
+        system.clearRun(runId);
+        fallingSandKeys.delete(startKey);
+        return;
+      }
+
+      const perm = cur.permutation;
+      const nextWasWater = isWaterSource(next);
+      const nextWasLava = LAVA_IDS.has(next.typeId);
+
+      // Clear previous position (restore water if submerged, else air)
+      // Leave air: neighbouring water flows back into the gap on its own. Restoring a full water block here
+      // would turn flowing water that had seeped into the cell into a new infinite source.
+      cur.setType("minecraft:air");
+
+      // Cascade any Mini Sand stacked directly above on the first drop step!
+      if (steps === 1) {
+        const above = dimension.getBlock({ x: curLoc.x, y: curLoc.y + 1, z: curLoc.z });
+        if (above?.typeId === "addon:mini_sand") {
+          scheduleMiniSandFall(dimension, above.location);
+        }
+      }
+
+      // Move Mini Sand down 1 block, preserving exact shape, corner & rotation!
+      next.setPermutation(perm);
+      if (nextWasWater) {
+        try {
+          next.setWaterlogged(true);
+        } catch {
+          // Ignore
+        }
+      } else if (nextWasLava) {
+        try {
+          dimension.playSound("random.fizz", {
+            x: nextLoc.x + 0.5,
+            y: nextLoc.y + 0.5,
+            z: nextLoc.z + 0.5,
+          }, { volume: 0.5, pitch: 1.9 });
+          spawnSteamBurst(dimension, nextLoc);
+        } catch {
+          // Ignore
+        }
+      }
+      curLoc = nextLoc;
+    } catch {
+      system.clearRun(runId);
+      fallingSandKeys.delete(startKey);
+    }
+  }, 2);
+}
+
+function handleRandomTickPhysics(dimension, block) {
+  if (!block?.isValid) return;
+  const typeId = block.typeId;
+  const loc = block.location;
+
+  // 0. Seepage drips: a waterlogged piece whose bottom is sealed occasionally drips into open air below.
+  try {
+    if (block.isWaterlogged && getSealedFaces(block).has("down")) {
+      const below = dimension.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z });
+      if (below?.isAir) {
+        dimension.spawnParticle("minecraft:water_drip_particle", {
+          x: loc.x + 0.2 + Math.random() * 0.6,
+          y: loc.y - 0.02,
+          z: loc.z + 0.2 + Math.random() * 0.6,
+        });
+      }
+    }
+  } catch {
+    // Ignore
+  }
+
+  // 1. Natural Copper Oxidation on Cut Copper Wall Slabs & Mini Cut Copper (2x faster when wet/waterlogged!)
+  const nextCopper = COPPER_OXIDIZE_NEXT[typeId];
+  if (nextCopper) {
+    let isWet = false;
+    try {
+      isWet = Boolean(block.isWaterlogged);
+      if (!isWet) {
+        for (const off of ALL_SIX_OFFSETS) {
+          const nb = dimension.getBlock({ x: loc.x + off.x, y: loc.y + off.y, z: loc.z + off.z });
+          if (nb && WATER_IDS.has(nb.typeId)) { isWet = true; break; }
+        }
+      }
+    } catch { /* ignore */ }
+    if (Math.random() > (isWet ? 0.16 : 0.08)) return;
+    try {
+      const states = block.permutation.getAllStates();
+      const nextPerm = BlockPermutation.resolve(nextCopper, states);
+      setPermPreservingWater(block, nextPerm);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+
+  // 2. Mini Dirt -> Mini Grass Block natural spreading (when adjacent to Grass with clear sky/air above)
+  if (typeId === "addon:mini_dirt") {
+    try {
+      const above = dimension.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z });
+      if (above && !above.isAir && !WATER_IDS.has(above.typeId) && !MINI_BLOCK_IDS.has(above.typeId)) {
+        return;
+      }
+      let nearGrass = false;
+      for (let dx = -1; dx <= 1 && !nearGrass; dx++) {
+        for (let dy = -1; dy <= 1 && !nearGrass; dy++) {
+          for (let dz = -1; dz <= 1 && !nearGrass; dz++) {
+            if (!dx && !dy && !dz) continue;
+            const nb = dimension.getBlock({ x: loc.x + dx, y: loc.y + dy, z: loc.z + dz });
+            if (nb && (nb.typeId === "minecraft:grass_block" || nb.typeId === "addon:mini_grass_block")) {
+              nearGrass = true;
+            }
+          }
+        }
+      }
+      if (nearGrass) {
+        const states = block.permutation.getAllStates();
+        setPermPreservingWater(block, BlockPermutation.resolve("addon:mini_grass_block", states));
+      }
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+
+  // 3. Mini Grass Block -> Mini Dirt when buried beneath a solid full block
+  if (typeId === "addon:mini_grass_block") {
+    try {
+      const above = dimension.getBlock({ x: loc.x, y: loc.y + 1, z: loc.z });
+      if (
+        above &&
+        !above.isAir &&
+        !above.isLiquid &&
+        !MINI_BLOCK_IDS.has(above.typeId) &&
+        !WALL_SLAB_IDS.has(above.typeId) &&
+        !above.typeId.includes("glass") &&
+        !above.typeId.includes("leaves") &&
+        !above.typeId.includes("slab") &&
+        !above.typeId.includes("stairs")
+      ) {
+        const states = block.permutation.getAllStates();
+        setPermPreservingWater(block, BlockPermutation.resolve("addon:mini_dirt", states));
+      }
+    } catch {
+      // Ignore
+    }
+  }
 }
 
 function canBuild(player) {
@@ -1919,13 +2315,9 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
       system.run(() => {
         const current = dimension.getBlock(loc);
         if (current?.typeId !== typeId) return;
-        let wasWaterlogged = false;
-        try {
-          wasWaterlogged = Boolean(current.isWaterlogged);
-        } catch {
-          // Ignore
-        }
-        current.setType(wasWaterlogged ? "minecraft:water" : "minecraft:air");
+        // Air, not a water source: water that had flowed into the open part of the cell flows back in by itself,
+        // and restoring a source here would duplicate water.
+        current.setType("minecraft:air");
         try {
           dimension.spawnItem(new ItemStack(typeId, 1), dropLoc);
         } catch {

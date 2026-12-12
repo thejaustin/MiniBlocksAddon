@@ -166,6 +166,30 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.9.0 (Bedrock 26.70 — Corner-Only Mini Blocks, Smaller Item Icons, Clear Glass & Liquid/Nature Physics — 2026) ===
+* [Change] Mini Blocks Always Snap to a Corner:
+  - Removed the centered "middle" Mini Block placement. Every Mini Block now snaps into the nearest of the 8 corners (floor, ceiling, walls, and on top of Wall Slabs and edge shapes). Centered Mini Blocks already in your worlds are kept.
+* [Polish] True-Size Mini Block & Wall Slab Items:
+  - Mini Blocks now look half-size in the inventory, hotbar, hand, item frames, and on the ground instead of being stretched to a full block icon. Wall Slab items are scaled to match.
+* [Fix] Clear Glass:
+  - Glass Wall Slabs and Mini Glass no longer show a dark "shadow" on their underside; they now render clear like vanilla glass.
+* [Feature] Water & Lava Physics:
+  - Waterlogged Wall Slabs and Mini Blocks cool touching lava into Obsidian (source) or Cobblestone (flowing) with a fizz.
+  - Dry wooden Wall Slabs and Mini Blocks catch fire next to lava; lava scorches Mini Grass into Mini Dirt and ignites Mini Moss.
+  - Water now flows *through* Wall Slabs and Mini Blocks: it fills the open part of the block space and is only stopped by the sides a piece fully covers. A corner Mini Block lets water pour around it, a Wall Slab holds water against its solid back, a 4/8 half-block acts as a floor or ceiling, and 6/8 and 7/8 pieces seal like stairs.
+  - Water that has flowed into a piece spills back out through its open sides, so you can build channels, gutters and spouts out of Mini Blocks and Wall Slabs.
+  - Water and lava only react through open sides: water held behind a solid side no longer turns lava on the other side into stone.
+  - Waterlogged pieces with a solid bottom occasionally drip into open air below.
+  - Breaking with Silk Touch or Mini Sand falling out of water no longer creates extra water sources.
+  - Rain no longer falls through Wall Slabs and Mini Blocks.
+* [Feature] Nature & Gravity:
+  - Mini Sand falls like real sand (keeping its corner and shape), including through water and lava.
+  - Cut Copper Wall Slabs and Mini Cut Copper oxidize over time (faster when wet).
+  - Mini Dirt turns into Mini Grass next to grass; Mini Grass under a solid block turns back into Mini Dirt.
+  - Mini Amethyst chimes when walked on or landed on; Mini Moss and Mini Sand make soft landing sounds.
+* [Balance] Vanilla Blast Resistance:
+  - Glass, Glowstone and Sea Lantern pieces break easily in explosions; End Stone Brick, Deepslate, Blackstone, Copper and metal-block pieces resist explosions like their vanilla blocks.
+
 === v2.8.0 (Bedrock 26.70 — Copper Axe Scraping, Full Underwater Waterlogging, Tap-Corner 5/8 & Stair/Trapdoor Wall Alignment — 2026) ===
 * [Feature] Vanilla-Authentic Copper Oxidation Scraping (Axes):
   - Right-clicking any Exposed, Weathered, or Oxidized Cut Copper Wall Slab or Mini Cut Copper with any Axe scrapes off one oxidation stage (`oxidized -> weathered -> exposed -> clean`), preserving all block shapes, rotations, and waterlogging, with authentic `scrape` audio, turquoise sparkle particles, and Survival Axe durability (respecting Unbreaking).

@@ -110,7 +110,8 @@
           {
             "liquid_type": "water",
             "can_contain_liquid": true,
-            "on_liquid_touches": "blocking"
+            "on_liquid_touches": "no_reaction",
+            "use_liquid_clipping": true
           }
         ]
       },
@@ -156,6 +157,42 @@
               16,
               8,
               16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:vertical_half') == 'bottom')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:vertical_half') == 'top')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up"
+                ]
+              }
             ]
           }
         }

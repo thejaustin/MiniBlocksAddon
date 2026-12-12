@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator for MiniBlocks Addon v2.8.0 — targets Minecraft Bedrock 26.70 (1.26.70).
+"""Generator for MiniBlocks Addon v2.9.0 — targets Minecraft Bedrock 26.70 (1.26.70).
 
 Run from anywhere: `python3 tools/generate_addon.py` (or `--package` to build .mcaddon).
 Regenerates block JSONs, geometries, recipes, crafting item catalog (expandable creative
@@ -8,6 +8,8 @@ inventory groups), terrain textures, block sounds, lang strings, and the JS bloc
 
 import json
 import os
+import itertools
+import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP = os.path.join(REPO, "behavior_pack")
@@ -259,7 +261,7 @@ TEXTURE_ENTRIES = {
 
 def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
 
@@ -290,25 +292,107 @@ def full_cube_uv():
     }
 
 
-def make_geo_doc(identifier, cubes, bounds=(1, 1, 0)):
-    return {
-        "format_version": GEO_FORMAT,
-        "minecraft:geometry": [{
-            "description": {
-                "identifier": identifier,
-                "texture_width": 16,
-                "texture_height": 16,
-                "visible_bounds_width": bounds[0],
-                "visible_bounds_height": bounds[1],
-                "visible_bounds_offset": [0, bounds[2], 0],
-            },
-            "bones": [{
-                "name": "bb_main",
-                "pivot": [0, 0, 0],
-                "cubes": cubes,
-            }],
+def make_geo_doc(identifier, cubes, bounds=(1, 1, 0), item_display_transforms=None):
+    geo_entry = {
+        "description": {
+            "identifier": identifier,
+            "texture_width": 16,
+            "texture_height": 16,
+            "visible_bounds_width": bounds[0],
+            "visible_bounds_height": bounds[1],
+            "visible_bounds_offset": [0, bounds[2], 0],
+        },
+        "bones": [{
+            "name": "bb_main",
+            "pivot": [0, 0, 0],
+            "cubes": cubes,
         }],
     }
+    if item_display_transforms:
+        geo_entry["item_display_transforms"] = item_display_transforms
+    return {
+        "format_version": GEO_FORMAT,
+        "minecraft:geometry": [geo_entry],
+    }
+
+
+MINI_ICON_DISPLAY = {
+    "gui": {
+        "fit_to_frame": False,
+        "rotation": [30.0, 225.0, 0.0],
+        "translation": [0.0, 0.0, 0.0],
+        "scale": [0.625, 0.625, 0.625],
+    },
+    "firstperson_righthand": {
+        "rotation": [0.0, 45.0, 0.0],
+        "translation": [0.0, 1.5, 0.0],
+        "scale": [0.38, 0.38, 0.38],
+    },
+    "firstperson_lefthand": {
+        "rotation": [0.0, 225.0, 0.0],
+        "translation": [0.0, 1.5, 0.0],
+        "scale": [0.38, 0.38, 0.38],
+    },
+    "thirdperson_righthand": {
+        "rotation": [75.0, 45.0, 0.0],
+        "translation": [0.0, 2.25, 0.0],
+        "scale": [0.35, 0.35, 0.35],
+    },
+    "thirdperson_lefthand": {
+        "rotation": [75.0, 45.0, 0.0],
+        "translation": [0.0, 2.25, 0.0],
+        "scale": [0.35, 0.35, 0.35],
+    },
+    "ground": {
+        "rotation": [0.0, 0.0, 0.0],
+        "translation": [0.0, 2.25, 0.0],
+        "scale": [0.22, 0.22, 0.22],
+    },
+    "fixed": {
+        "rotation": [0.0, 0.0, 0.0],
+        "translation": [0.0, 0.0, 0.0],
+        "scale": [0.48, 0.48, 0.48],
+    },
+}
+
+WALL_SLAB_ICON_DISPLAY = {
+    "gui": {
+        "fit_to_frame": False,
+        "rotation": [30.0, 225.0, 0.0],
+        "translation": [0.0, 0.0, 0.0],
+        "scale": [0.625, 0.625, 0.625],
+    },
+    "firstperson_righthand": {
+        "rotation": [0.0, 45.0, 0.0],
+        "translation": [0.0, 0.0, 0.0],
+        "scale": [0.4, 0.4, 0.4],
+    },
+    "firstperson_lefthand": {
+        "rotation": [0.0, 225.0, 0.0],
+        "translation": [0.0, 0.0, 0.0],
+        "scale": [0.4, 0.4, 0.4],
+    },
+    "thirdperson_righthand": {
+        "rotation": [75.0, 45.0, 0.0],
+        "translation": [0.0, 2.5, 0.0],
+        "scale": [0.375, 0.375, 0.375],
+    },
+    "thirdperson_lefthand": {
+        "rotation": [75.0, 45.0, 0.0],
+        "translation": [0.0, 2.5, 0.0],
+        "scale": [0.375, 0.375, 0.375],
+    },
+    "ground": {
+        "rotation": [0.0, 0.0, 0.0],
+        "translation": [0.0, 3.0, 0.0],
+        "scale": [0.25, 0.25, 0.25],
+    },
+    "fixed": {
+        "rotation": [0.0, 0.0, 0.0],
+        "translation": [0.0, 0.0, 0.0],
+        "scale": [0.5, 0.5, 0.5],
+    },
+}
 
 
 def wall_slab_uv():
@@ -423,11 +507,19 @@ GEOMETRIES = {
         ],
         bounds=(2, 2, 0.5),
     ),
-    # Centered wall slab icon for inventory/hotbar/creative UI via minecraft:item_visual
+    # Centered wall slab icon for inventory/hotbar/creative UI via minecraft:item_visual (true half-block proportions!)
     "wall_slab_icon.geo.json": make_geo_doc(
         "geometry.wall_slab_icon",
         [{"origin": [-8, 0, -4], "size": [16, 16, 8], "uv": wall_slab_uv()}],
         bounds=(2, 2, 0.5),
+        item_display_transforms=WALL_SLAB_ICON_DISPLAY,
+    ),
+    # True 1/2-scale Mini Block icon for inventory/hotbar/hand via item_display_transforms (fit_to_frame: false!)
+    "mini_block_icon.geo.json": make_geo_doc(
+        "geometry.mini_block_icon",
+        [{"origin": [-4, 4, -4], "size": [8, 8, 8], "uv": full_cube_uv()}],
+        bounds=(1, 1, 0.5),
+        item_display_transforms=MINI_ICON_DISPLAY,
     ),
     # Floor / ceiling slab
     "slab.geo.json": make_geo_doc(
@@ -612,7 +704,7 @@ def mat_inst(tex_key, render_method="opaque", ao=1.0, face_dimming=True, tint_me
 
 def wall_slab_materials(slug):
     is_glass = (slug == "glass")
-    rm = "alpha_test" if is_glass else "opaque"
+    rm = "alpha_test_single_sided" if is_glass else "opaque"
     ao = 0.0 if is_glass else 1.0
     fd = not is_glass
 
@@ -759,7 +851,7 @@ def mini_block_materials(slug):
     tex_key = tex_map.get(slug, slug)
     is_glass = (slug == "glass")
     is_light = slug in ("glowstone", "sea_lantern")
-    rm = "alpha_test" if is_glass else "opaque"
+    rm = "alpha_test_single_sided" if is_glass else "opaque"
     ao = 0.0 if (is_glass or is_light) else 1.0
     fd = not (is_glass or is_light)
     m = mat_inst(tex_key, render_method=rm, ao=ao, face_dimming=fd)
@@ -767,13 +859,176 @@ def mini_block_materials(slug):
     return mats, mats, tex_key
 
 
-WATERLOGGABLE = {
-    "detection_rules": [{
+def make_waterloggable(stop_dirs=None):
+    # "no_reaction" lets water flow INTO the empty part of the cell (instead of "blocking", which treats
+    # the whole cell as a wall). stops_liquid_flowing_from_direction then seals only the sides the piece
+    # fully covers, both for water flowing in and for water flowing out of a waterlogged piece.
+    rule = {
         "liquid_type": "water",
         "can_contain_liquid": True,
-        "on_liquid_touches": "blocking",
-    }]
+        "on_liquid_touches": "no_reaction",
+        "use_liquid_clipping": True,
+    }
+    if stop_dirs:
+        rule["stops_liquid_flowing_from_direction"] = list(stop_dirs)
+    return {"detection_rules": [rule]}
+
+
+WATERLOGGABLE = make_waterloggable()
+
+
+# ── Shape-aware liquid sealing ───────────────────────────────────────────────
+# For every reachable state combination, resolve the permutations exactly like the game does (all matching
+# permutations apply in order, later keys win), rotate the resulting collision boxes by minecraft:transformation,
+# and find which of the 6 cell faces are completely covered. Those faces become stops_liquid_flowing_from_direction.
+# Directions are world-space. If in-game testing shows the engine rotates them with minecraft:transformation,
+# flip this flag to emit them in the block's unrotated frame instead.
+LIQUID_DIRS_ROTATE_WITH_TRANSFORM = False
+LIQUID_SEAL_TABLE = {}  # family -> {state key -> sealed faces}, exported to slab_map.js
+MINI_HALF_EXPR = {
+    "bottom": "(q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+    "top": "(q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
 }
+
+_STATE_VALUES = {
+    "minecraft:cardinal_direction": ["north", "south", "east", "west"],
+    "minecraft:block_face": ["down", "up", "north", "south", "east", "west"],
+    "minecraft:vertical_half": ["bottom", "top"],
+}
+_FACE_ORDER = ["down", "up", "north", "south", "west", "east"]
+
+
+def _molang_to_py(cond):
+    expr = re.sub(r"q\.block_state\('([^']+)'\)", r"S['\1']", cond)
+    return expr.replace("&&", " and ").replace("||", " or ")
+
+
+def _rot_y(box, deg):
+    """Rotate a {min,max} box (x: 0=W..16=E, z: 0=N..16=S) about the cell centre by Bedrock's CCW-from-above
+    Y rotation (0=north-aligned, 90 -> west, 180 -> south, 270 -> east)."""
+    (x0, y0, z0), (x1, y1, z1) = box["min"], box["max"]
+    for _ in range((int(round(deg)) // 90) % 4):
+        # (x, z) -> (z, 16 - x)
+        x0, z0, x1, z1 = min(z0, z1), min(16 - x0, 16 - x1), max(z0, z1), max(16 - x0, 16 - x1)
+    return (x0, y0, z0, x1, y1, z1)
+
+
+def _covered(boxes, face):
+    """True if the union of boxes fully covers the given 16x16 cell face (8-px grid is enough for all shapes)."""
+    axis, at = {"down": (1, 0), "up": (1, 16), "north": (2, 0), "south": (2, 16), "west": (0, 0), "east": (0, 16)}[face]
+    a, b = [i for i in range(3) if i != axis]
+    for ua in range(0, 16, 4):
+        for ub in range(0, 16, 4):
+            pa, pb = ua + 2, ub + 2
+            hit = False
+            for bx in boxes:
+                lo, hi = bx[:3], bx[3:]
+                if (lo[axis] == at or hi[axis] == at) and lo[a] <= pa <= hi[a] and lo[b] <= pb <= hi[b]:
+                    hit = True
+                    break
+            if not hit:
+                return False
+    return True
+
+
+def _unrotate_face(face, deg):
+    if face in ("up", "down"):
+        return face
+    ring = ["north", "west", "south", "east"]  # +90 CCW steps
+    return ring[(ring.index(face) - (int(round(deg)) // 90)) % 4]
+
+
+def apply_shape_liquid_sealing(block):
+    """Rewrites minecraft:liquid_detection on a generated block so each shape seals only its covered faces."""
+    blk = block["minecraft:block"]
+    comps = blk["components"]
+    perms = blk.get("permutations", [])
+    for p in perms:
+        p["components"].pop("minecraft:liquid_detection", None)
+    comps["minecraft:liquid_detection"] = make_waterloggable()
+
+    states = dict(_STATE_VALUES)
+    for name, vals in blk["description"].get("states", {}).items():
+        states[name] = vals
+    used = [s for s in states if any(s in p["condition"] for p in perms)]
+    compiled = [(compile(_molang_to_py(p["condition"]), "<cond>", "eval"), p["components"]) for p in perms]
+
+    groups = {}  # frozenset(stops) -> list of state dicts
+    for combo in itertools.product(*(states[s] for s in used)):
+        S = dict(zip(used, combo))
+        resolved = {"minecraft:collision_box": comps.get("minecraft:collision_box"),
+                    "minecraft:transformation": comps.get("minecraft:transformation", {})}
+        for code, pc in compiled:
+            if eval(code, {}, {"S": S}):
+                for k in resolved:
+                    if k in pc:
+                        resolved[k] = pc[k]
+        cbox = resolved["minecraft:collision_box"]
+        if not cbox:
+            continue
+        cbox = cbox if isinstance(cbox, list) else [cbox]
+        deg = (resolved["minecraft:transformation"] or {}).get("rotation", [0, 0, 0])[1]
+        boxes = [_rot_y(b, deg) for b in cbox]
+        stops = [f for f in _FACE_ORDER if _covered(boxes, f)]
+        if LIQUID_DIRS_ROTATE_WITH_TRANSFORM:
+            stops = [_unrotate_face(f, deg) for f in stops]
+        family = "wall" if blk["description"]["identifier"].endswith("_wall_slab") else (
+            "mini" if blk["description"]["identifier"].startswith("addon:mini_") else None)
+        if family:
+            if family == "wall":
+                key = f"{S.get('addon:shape')}|{S.get('minecraft:cardinal_direction')}"
+            else:
+                bfv, vhv = S.get("minecraft:block_face"), S.get("minecraft:vertical_half")
+                half = "bottom" if (bfv == "up" or (bfv != "down" and vhv == "bottom")) else "top"
+                key = f"{S.get('addon:shape')}|{S.get('minecraft:cardinal_direction')}|{half}"
+            table = LIQUID_SEAL_TABLE.setdefault(family, {})
+            prev = table.setdefault(key, stops)
+            assert prev == stops, (blk["description"]["identifier"], key, prev, stops)
+        if stops:
+            groups.setdefault(tuple(stops), []).append(S)
+
+    def cond_for(state_list):
+        # Drop states that don't matter for this group to keep the Molang short.
+        keep = list(used)
+        for s in list(keep):
+            rest = [x for x in keep if x != s]
+            proj = {tuple(d[r] for r in rest) for d in state_list}
+            total = len(proj) * len(states[s])
+            full = {tuple(d[r] for r in rest) + (d[s],) for d in state_list}
+            if len(full) == total:
+                keep = rest
+        bf, vh = "minecraft:block_face", "minecraft:vertical_half"
+        if bf in keep and vh in keep:
+            # Collapse (block_face, vertical_half) into the mini block's "bottom/top half" expression when exact.
+            def half_of(d):
+                if d[bf] == "up" or (d[bf] != "down" and d[vh] == "bottom"):
+                    return "bottom"
+                return "top"
+            rest = [x for x in keep if x not in (bf, vh)]
+            by_rest = {}
+            for d in state_list:
+                by_rest.setdefault(tuple(d[r] for r in rest), set()).add((d[bf], d[vh]))
+            all_pairs = {(f, h) for f in states[bf] for h in states[vh]}
+            half_sets = {hv: {pr for pr in all_pairs if half_of({bf: pr[0], vh: pr[1]}) == hv} for hv in ("bottom", "top")}
+            if all(v in half_sets.values() for v in by_rest.values()):
+                terms = set()
+                for rt, pairs in by_rest.items():
+                    hv = "bottom" if pairs == half_sets["bottom"] else "top"
+                    parts = [f"q.block_state('{r}') == '{v}'" for r, v in zip(rest, rt)]
+                    parts.append(MINI_HALF_EXPR[hv])
+                    terms.add(" && ".join(parts))
+                return " || ".join(f"({t})" for t in sorted(terms))
+        terms = sorted({" && ".join(f"q.block_state('{s}') == '{d[s]}'" for s in keep) for d in state_list})
+        return " || ".join(f"({t})" for t in terms) if terms else "true"
+
+    for stops, state_list in groups.items():
+        perms.append({
+            "condition": cond_for(state_list),
+            "components": {"minecraft:liquid_detection": make_waterloggable(list(stops))},
+        })
+    blk["permutations"] = perms
+    return block
+PRECIPITATION_OBSTRUCT = {"precipitation_behavior": "obstruct_rain"}
 
 # Authentic vanilla Bedrock map colors (hex RGB) keyed by material slug
 MAP_COLORS = {
@@ -925,7 +1180,7 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
     }
 
     permutations = []
-    # Apply cardinal rotation first for all shapes, then override geometry/collision for corner shapes!
+    # Apply cardinal rotation first, then override corner shapes (liquid sealing is computed later per shape)!
     for direction, rot in rotations:
         permutations.append({
             "condition": f"q.block_state('minecraft:cardinal_direction') == '{direction}'",
@@ -939,6 +1194,19 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
             "components": shape_comps,
         })
 
+    if slug == "glass":
+        wall_blast = 0.3
+    elif slug == "end_stone_brick":
+        wall_blast = 9.0
+    elif slug in (
+        "deepslate", "polished_deepslate", "deepslate_brick", "deepslate_tile",
+        "blackstone", "polished_blackstone", "polished_blackstone_brick",
+        "cut_copper", "exposed_cut_copper", "weathered_cut_copper", "oxidized_cut_copper",
+    ):
+        wall_blast = 6.0
+    else:
+        wall_blast = round(hardness * 3, 2)
+
     components = {
         "minecraft:material_instances": mats,
         "minecraft:geometry": "geometry.wall_slab",
@@ -949,10 +1217,11 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         "minecraft:collision_box": [geo_box_to_collision_box([-8, 0, -8], [16, 16, 8])],
         "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 8]},
         "minecraft:destructible_by_mining": {"base_time_to_destroy": hardness},
-        "minecraft:destructible_by_explosion": {"explosion_resistance": round(hardness * 3, 2)},
+        "minecraft:destructible_by_explosion": {"explosion_resistance": wall_blast},
         "minecraft:loot": f"loot_tables/blocks/{slug}_wall_slab.json",
         "minecraft:light_dampening": 0,
         "minecraft:liquid_detection": WATERLOGGABLE,
+        "minecraft:precipitation_interactions": PRECIPITATION_OBSTRUCT,
         "minecraft:chest_obstruction": {"obstruction_rule": "never"},
         "minecraft:redstone_conductivity": {"redstone_conductor": False},
         "minecraft:enchantment_power_transmitter": True,
@@ -1013,7 +1282,7 @@ for slug, source, hardness, stone_cut, sound, tool_type, flammable in WALL_SLABS
     fname = f"{slug}_wall_slab.json"
     expected_blocks.add(fname)
     write_json(os.path.join(BP, "blocks", fname),
-               make_wall_slab_block(slug, hardness, sound, tool_type, flammable))
+               apply_shape_liquid_sealing(make_wall_slab_block(slug, hardness, sound, tool_type, flammable)))
     # Survival drop rule (mirrors vanilla double slabs): breaking a Wall Slab returns 4 Mini Blocks!
     # (Mining with Silk Touch is handled in main.js to return 1 Wall Slab intact.)
     mini_drop = source_to_mini_block_id[source]
@@ -1101,7 +1370,7 @@ floor_slab = {
     },
 }
 expected_blocks.add("cobblestone_slab.json")
-write_json(os.path.join(BP, "blocks/cobblestone_slab.json"), floor_slab)
+write_json(os.path.join(BP, "blocks/cobblestone_slab.json"), apply_shape_liquid_sealing(floor_slab))
 
 
 def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission):
@@ -1459,21 +1728,36 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             },
         })
 
+    if slug == "obsidian":
+        blast_res = 1200.0
+    elif slug in ("glass", "glowstone", "sea_lantern"):
+        blast_res = 0.3
+    elif slug == "end_stone_brick":
+        blast_res = 9.0
+    elif slug in (
+        "iron_block", "gold_block", "diamond_block", "emerald_block", "copper_block",
+        "cobbled_deepslate", "polished_deepslate", "deepslate_bricks", "deepslate_tiles",
+        "blackstone", "polished_blackstone", "polished_blackstone_bricks",
+        "cut_copper", "exposed_cut_copper", "weathered_cut_copper", "oxidized_cut_copper",
+    ):
+        blast_res = 6.0
+    else:
+        blast_res = round(hardness * 3, 2)
+
     components = {
         "minecraft:material_instances": world_mats,
-        "minecraft:geometry": "geometry.mini_block_single",
+        "minecraft:geometry": "geometry.mini_block_corner_bottom",
         "minecraft:item_visual": {
-            "geometry": "geometry.mini_block_single",
+            "geometry": "geometry.mini_block_icon",
             "material_instances": item_mats,
         },
-        "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -4], [8, 8, 8])],
-        "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 8, 8]},
+        "minecraft:collision_box": [geo_box_to_collision_box([0, 0, -8], [8, 8, 8])],
+        "minecraft:selection_box": {"origin": [0, 0, -8], "size": [8, 8, 8]},
         "minecraft:destructible_by_mining": {"base_time_to_destroy": hardness},
-        "minecraft:destructible_by_explosion": {
-            "explosion_resistance": 1200.0 if slug == "obsidian" else round(hardness * 3, 2)
-        },
+        "minecraft:destructible_by_explosion": {"explosion_resistance": blast_res},
         "minecraft:light_dampening": 0,
         "minecraft:liquid_detection": WATERLOGGABLE,
+        "minecraft:precipitation_interactions": PRECIPITATION_OBSTRUCT,
         "minecraft:chest_obstruction": {"obstruction_rule": "never"},
         "minecraft:redstone_conductivity": {"redstone_conductor": False},
         "minecraft:enchantment_power_transmitter": True,
@@ -1482,6 +1766,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "texture": f"{TEX_PREFIX}{particle_tex}",
             "particle_count": 32,
         },
+        "minecraft:neighbor_change": {"neighbor_directions": ["all"]},
         "addon:mini_block_place": {},
     }
 
@@ -1507,9 +1792,11 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     desc = {
         "identifier": identifier,
         "states": {
+            # Default state is 'octant' (8-corner placement); legacy centered shapes kept at tail for world compatibility.
             "addon:shape": [
-                "single", "octant", "pillar", "corner_pillar", "beam_x", "beam_z", "beam_edge",
-                "corner", "step_x", "step_z", "step_edge", "slab_half", "five", "six", "seven",
+                "octant", "corner_pillar", "beam_edge", "step_edge", "corner",
+                "slab_half", "five", "six", "seven",
+                "single", "pillar", "beam_x", "beam_z", "step_x", "step_z",
             ],
         },
         "traits": {
@@ -1542,7 +1829,7 @@ for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emissi
     fname = f"mini_{slug}.json"
     expected_blocks.add(fname)
     write_json(os.path.join(BP, "blocks", fname),
-               make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission))
+               apply_shape_liquid_sealing(make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)))
 
 clean_generated_dir(os.path.join(BP, "blocks"), expected_blocks)
 print(f"  wrote {len(expected_blocks)} block definitions ({len(WALL_SLABS)} wall slabs + 1 floor slab + {len(MINI_BLOCKS)} mini blocks)")
@@ -1937,7 +2224,7 @@ BREAK_SOUND_EVENTS = {
 }
 
 slab_map_path = os.path.join(BP, "scripts/slab_map.js")
-with open(slab_map_path, "w") as f:
+with open(slab_map_path, "w", encoding="utf-8") as f:
     f.write("// Generated by tools/generate_addon.py — do not edit by hand.\n")
     f.write("export const WALL_SLAB_IDS = new Set([\n")
     for slug, *_ in WALL_SLABS:
@@ -2025,7 +2312,35 @@ with open(slab_map_path, "w") as f:
     f.write('  "addon:mini_oxidized_cut_copper": "addon:mini_weathered_cut_copper",\n')
     f.write('  "addon:mini_weathered_cut_copper": "addon:mini_exposed_cut_copper",\n')
     f.write('  "addon:mini_exposed_cut_copper": "addon:mini_cut_copper",\n')
-    f.write("};\n")
+    f.write("};\n\n")
+
+    f.write("export const COPPER_OXIDIZE_NEXT = {\n")
+    f.write('  "addon:cut_copper_wall_slab": "addon:exposed_cut_copper_wall_slab",\n')
+    f.write('  "addon:exposed_cut_copper_wall_slab": "addon:weathered_cut_copper_wall_slab",\n')
+    f.write('  "addon:weathered_cut_copper_wall_slab": "addon:oxidized_cut_copper_wall_slab",\n')
+    f.write('  "addon:mini_cut_copper": "addon:mini_exposed_cut_copper",\n')
+    f.write('  "addon:mini_exposed_cut_copper": "addon:mini_weathered_cut_copper",\n')
+    f.write('  "addon:mini_weathered_cut_copper": "addon:mini_oxidized_cut_copper",\n')
+    f.write("};\n\n")
+
+    # Sealed faces per shape (only non-empty entries); main.js uses these so lava/water scripts respect solid sides.
+    f.write("export const LIQUID_SEALS = {\n")
+    for fam in ("wall", "mini"):
+        f.write(f"  {fam}: {{\n")
+        for key, faces in sorted(LIQUID_SEAL_TABLE.get(fam, {}).items()):
+            if faces:
+                f.write(f'    "{key}": {json.dumps(faces)},\n')
+        f.write("  },\n")
+    f.write("};\n\n")
+
+    f.write("export const FLAMMABLE_IDS = new Set([\n")
+    for slug, source, hardness, stone_cut, sound, tool_type, flammable in WALL_SLABS:
+        if flammable:
+            f.write(f'  "addon:{slug}_wall_slab",\n')
+    for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emission in MINI_BLOCKS:
+        if flammable:
+            f.write(f'  "addon:mini_{slug}",\n')
+    f.write("]);\n")
 print("  wrote behavior_pack/scripts/slab_map.js")
 
 
@@ -2192,7 +2507,7 @@ for slug, *_ in WALL_SLABS:
 for pack_dir in (RP, BP):
     lang_path = os.path.join(pack_dir, "texts/en_US.lang")
     os.makedirs(os.path.dirname(lang_path), exist_ok=True)
-    with open(lang_path, "w") as f:
+    with open(lang_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lang_entries) + "\n")
     write_json(os.path.join(pack_dir, "texts/languages.json"), ["en_US"])
 print("  wrote resource_pack/texts/en_US.lang & behavior_pack/texts/en_US.lang")
