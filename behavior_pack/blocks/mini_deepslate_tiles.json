@@ -142,6 +142,8 @@
       "minecraft:redstone_conductivity": {
         "redstone_conductor": false
       },
+      "minecraft:enchantment_power_transmitter": true,
+      "minecraft:map_color": "#525252",
       "minecraft:destruction_particles": {
         "texture": "miniblocks_deepslate_tile",
         "particle_count": 32

@@ -19,6 +19,7 @@ import {
   VANILLA_SLAB_TO_MINI_BLOCK,
   VANILLA_SLAB_TO_FULL_BLOCK,
   SLAB_SOUNDS,
+  SLAB_BREAK_SOUNDS,
 } from "./slab_map.js";
 
 // Mini Blocks Add-on v2.7.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
@@ -478,8 +479,10 @@ function damageHeldTool(player, selectedSlot) {
   }
 }
 
-function playSound(dimension, location, typeId, basePitch = 1.0) {
-  const sound = SLAB_SOUNDS?.[typeId] || "use.stone";
+function playSound(dimension, location, typeId, basePitch = 1.0, isBreak = false) {
+  const table = isBreak ? SLAB_BREAK_SOUNDS : SLAB_SOUNDS;
+  const fallback = isBreak ? "dig.stone" : "use.stone";
+  const sound = table?.[typeId] || fallback;
   const soundLoc = {
     x: location.x + 0.5,
     y: location.y + 0.5,
@@ -492,7 +495,7 @@ function playSound(dimension, location, typeId, basePitch = 1.0) {
     });
   } catch {
     try {
-      dimension.playSound("use.stone", soundLoc, { volume: 0.9, pitch: basePitch });
+      dimension.playSound(fallback, soundLoc, { volume: 0.9, pitch: basePitch });
     } catch {
       // Ignore
     }
@@ -1010,42 +1013,6 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
   return true;
 }
 
-function tryPlaceWallSlabAt(player, targetLoc, dimension, slabTypeId, dir, inheritVerticalShape = null) {
-  if (!canBuild(player)) return false;
-  const targetBlock = dimension.getBlock(targetLoc);
-  if (!isReplaceable(targetBlock)) return false;
-  if (isWallSlabHalfObstructed(dimension, targetLoc, dir)) return false;
-
-  const isLocked = player.isSneaking;
-  const selectedSlot = player.selectedSlotIndex;
-
-  system.run(() => {
-    if (!player?.isValid || !canBuild(player)) return;
-    const current = dimension.getBlock(targetLoc);
-    if (!isReplaceable(current)) return;
-    if (!consumeItem(player, slabTypeId, selectedSlot)) return;
-
-    const shape = isLocked
-      ? "locked"
-      : computeWallSlabShape(dimension, targetLoc, dir, inheritVerticalShape);
-
-    const perm = BlockPermutation.resolve(slabTypeId, {
-      "minecraft:cardinal_direction": dir,
-      "addon:shape": shape,
-    });
-    current.setPermutation(perm);
-
-    if (!isLocked) {
-      refreshAdjacentWallSlabs(dimension, targetLoc);
-    } else {
-      showHint(player, "§7Wall Slab Locked Straight §8(Crouch prevents auto-connect)");
-    }
-    playSound(dimension, targetLoc, slabTypeId, 1.0);
-  });
-
-  return true;
-}
-
 function tryExtendFloorSlab(player, clickedSlab, blockFace, slabTypeId) {
   if (!canBuild(player)) return false;
   const offset = FACE_OFFSET[blockFace];
@@ -1075,56 +1042,6 @@ function tryExtendFloorSlab(player, clickedSlab, blockFace, slabTypeId) {
     });
     current.setPermutation(perm);
     playSound(dim, targetLoc, slabTypeId, 1.0);
-  });
-
-  return true;
-}
-
-// ── Mini Block <-> Wall Slab Flush Placement ────────────────────────────────
-
-function tryPlaceMiniBlockAlignedToWallSlab(player, clickedWallSlab, blockFace, faceLocation, miniTypeId) {
-  if (!canBuild(player)) return false;
-  const slabDir = clickedWallSlab.permutation.getState("minecraft:cardinal_direction");
-  const alignedMiniFace = SLAB_DIR_TO_MINI_FACE[slabDir];
-  if (!alignedMiniFace) return false;
-
-  const offset = FACE_OFFSET[blockFace];
-  if (!offset) return false;
-
-  const targetLoc = {
-    x: clickedWallSlab.location.x + offset.x,
-    y: clickedWallSlab.location.y + offset.y,
-    z: clickedWallSlab.location.z + offset.z,
-  };
-  const dim = clickedWallSlab.dimension;
-  const targetBlock = dim.getBlock(targetLoc);
-  if (!isReplaceable(targetBlock)) return false;
-
-  let verticalHalf = "bottom";
-  if (blockFace === Direction.Up) {
-    verticalHalf = "bottom"; // Resting flush on top of the wall slab
-  } else if (blockFace === Direction.Down) {
-    verticalHalf = "top";    // Hanging flush underneath the wall slab
-  } else {
-    verticalHalf = (faceLocation?.y ?? 0.4) >= 0.5 ? "top" : "bottom";
-  }
-
-  const selectedSlot = player.selectedSlotIndex;
-
-  system.run(() => {
-    if (!player?.isValid || !canBuild(player)) return;
-    const current = dim.getBlock(targetLoc);
-    if (!isReplaceable(current)) return;
-    if (!consumeItem(player, miniTypeId, selectedSlot)) return;
-
-    const perm = BlockPermutation.resolve(miniTypeId, {
-      "minecraft:block_face": alignedMiniFace,
-      "minecraft:vertical_half": verticalHalf,
-      "minecraft:cardinal_direction": slabDir,
-      "addon:shape": "single",
-    });
-    current.setPermutation(perm);
-    playSound(dim, targetLoc, miniTypeId, 1.0);
   });
 
   return true;
@@ -1567,7 +1484,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
             damageHeldTool(player, selectedSlot);
           }
           refreshAdjacentWallSlabs(dimension, loc);
-          playSound(dimension, loc, miniTypeId, SHAPE_PITCH[stepShape] || 0.96);
+          playSound(dimension, loc, miniTypeId, SHAPE_PITCH[stepShape] || 0.96, true);
           showHint(player, "§ePopped 1 Mini Block §7(3/8 remaining)");
         });
         return;
@@ -1588,7 +1505,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
         }
         damageHeldTool(player, selectedSlot);
         refreshAdjacentWallSlabs(dimension, loc);
-        playSound(dimension, loc, typeId, 0.9);
+        playSound(dimension, loc, typeId, 0.95, true);
         showHint(player, "§dSilk Touch: §fKept Wall Slab intact");
       });
       return;
@@ -1611,6 +1528,8 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
     system.run(() => {
       const current = dimension.getBlock(loc);
       if (current?.typeId !== typeId) return;
+      // Re-verify exact live shape so same-tick double-events can never duplicate popped Mini Blocks!
+      if ((current.permutation.getState("addon:shape") || "single") !== shape) return;
       try {
         current.setPermutation(current.permutation.withState("addon:shape", prevShape));
       } catch {
@@ -1627,7 +1546,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
       if (shape === "pillar") {
         refreshAdjacentWallSlabs(dimension, loc);
       }
-      playSound(dimension, loc, typeId, SHAPE_PITCH[prevShape] || 0.9);
+      playSound(dimension, loc, typeId, SHAPE_PITCH[prevShape] || 0.9, true);
       showHint(player, `§ePopped 1 Mini Block §7(${SHAPE_COUNT[prevShape] || 1}/8 remaining)`);
     });
     return;
@@ -1678,6 +1597,9 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
 
 // Explosion drop conservation for multi-cube Mini Blocks (Wall Slabs drop 4 Mini natively via loot table!)
 // + refresh adjacent Wall Slabs after blasts.
+// Deduplicated across same-tick multi-TNT explosions so overlapping blasts can never duplicate drops!
+const pendingExplodedMinis = new Set();
+
 world.beforeEvents.explosion.subscribe((event) => {
   const dimension = event.dimension;
   let impacted;
@@ -1700,7 +1622,11 @@ world.beforeEvents.explosion.subscribe((event) => {
       const shape = block.permutation.getState("addon:shape") || "single";
       const count = SHAPE_COUNT[shape] || 1;
       if (count > 1) {
-        multiMiniDrops.push({ loc, typeId, extra: count - 1 });
+        const key = `${dimension.id}:${loc.x},${loc.y},${loc.z}`;
+        if (!pendingExplodedMinis.has(key)) {
+          pendingExplodedMinis.add(key);
+          multiMiniDrops.push({ key, loc, typeId, extra: count - 1 });
+        }
       }
       if (shape === "pillar") {
         refreshLocs.push(loc);
@@ -1714,6 +1640,7 @@ world.beforeEvents.explosion.subscribe((event) => {
 
   system.run(() => {
     for (const entry of multiMiniDrops) {
+      pendingExplodedMinis.delete(entry.key);
       try {
         const after = dimension.getBlock(entry.loc);
         // Only spawn extra drops if the explosion actually destroyed the block

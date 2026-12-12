@@ -182,8 +182,13 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
   - Added entity obstruction checks across all upgrading shapes (`slab_half`, `wall_slab`, `five`, `six`, `stair`, `seven`, `full`) and floor-slab extensions to prevent player/mob suffocation.
 * [Fix] Survival Drop Safety & Legacy Compatibility:
   - Moved multi-cube Mini Block Survival extra drops (`count - 1`) to `world.afterEvents.playerBreakBlock` so cancelled breaks can never duplicate items.
+  - Closed two subtle same-tick duplication glitches: re-verified live `addon:shape` before spawning Mini Block Sneak-Pop drops, and deduplicated multi-TNT same-tick explosion drops via `pendingExplodedMinis`.
   - Preserved cardinal orientation during Sneak + Break ("Pop 1 Off") undo on Wall Slabs and Mini Blocks.
   - Added a migration loot table for legacy `addon:cobblestone_slab` so breaking older-world slabs cleanly returns vanilla `minecraft:cobblestone_slab`.
+* [Polish] Sound, Map Color & Vanilla Property Parity:
+  - Split place/combine audio (`SLAB_SOUNDS`) from break/pop audio (`SLAB_BREAK_SOUNDS`) using verified Bedrock `1.26.70` sound events (`place.nether_wood`, `place.iron`, `dig.*`, `break.*`), and stopped Glass combining from playing the glass-shatter sound (`random.glass` now plays only on break/pop).
+  - Made Mini Obsidian truly blast-proof (`explosion_resistance: 1200.0`) and piston-immovable (`minecraft:movable: immovable`), matching vanilla Obsidian.
+  - Added authentic `minecraft:map_color` values across all 128 Wall Slabs and Mini Blocks (including biome-tinted Grass) and `minecraft:enchantment_power_transmitter: true` so decorating enchanting rooms with Mini Blocks or Wall Slabs never blocks bookshelf power.
 * [Fix] Zero-Flicker Native Placement & Waterlogging:
   - Moved Wall Slab wall-snapping, side/vertical extending, crouch-to-lock, auto-corner calculation, and Mini Block wall-slab alignment into synchronous `beforeOnPlayerPlace` custom block components (`addon:wall_slab_connect` & `addon:mini_block_place`), eliminating the 1-tick cancel/re-place see-through flash and enabling native waterlogging on underwater placement.
 * [Feature] Furnace Fuel Parity (Overworld Woods):

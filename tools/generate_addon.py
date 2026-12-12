@@ -739,6 +739,102 @@ WATERLOGGABLE = {
     }]
 }
 
+# Authentic vanilla Bedrock map colors (hex RGB) keyed by material slug
+MAP_COLORS = {
+    # Woods
+    "oak":                       "#8f7748",
+    "spruce":                    "#815631",
+    "birch":                     "#f7e9a3",
+    "jungle":                    "#976d4d",
+    "acacia":                    "#d87f33",
+    "dark_oak":                  "#664c33",
+    "mangrove":                  "#993333",
+    "cherry":                    "#d1b1a1",
+    "bamboo":                    "#e5e533",
+    "pale_oak":                  "#d9d9d9",
+    "crimson":                   "#943f61",
+    "warped":                    "#3a8e8c",
+    # Stones & Masonry
+    "stone":                     "#707070",
+    "smooth_stone":              "#8f8f8f",
+    "cobblestone":               "#707070",
+    "mossy_cobblestone":         "#6c7a56",
+    "stone_brick":               "#707070",
+    "mossy_stone_brick":         "#6c7a56",
+    "granite":                   "#976d4d",
+    "polished_granite":          "#976d4d",
+    "diorite":                   "#fffcf5",
+    "polished_diorite":          "#fffcf5",
+    "andesite":                  "#707070",
+    "polished_andesite":         "#707070",
+    "deepslate":                 "#646464",
+    "polished_deepslate":        "#646464",
+    "deepslate_brick":           "#646464",
+    "deepslate_tile":            "#525252",
+    "tuff":                      "#6b6b64",
+    "polished_tuff":             "#6b6b64",
+    "tuff_brick":                "#6b6b64",
+    "brick":                     "#993333",
+    "mud_brick":                 "#876b62",
+    "resin_brick":               "#d87f33",
+    # Sandstone & Quartz
+    "sandstone":                 "#f7e9a3",
+    "cut_sandstone":             "#f7e9a3",
+    "smooth_sandstone":          "#f7e9a3",
+    "red_sandstone":             "#d87f33",
+    "cut_red_sandstone":         "#d87f33",
+    "smooth_red_sandstone":      "#d87f33",
+    "quartz":                    "#fffcf5",
+    "smooth_quartz":             "#fffcf5",
+    # Prismarine, Nether, End, Copper, Glass
+    "prismarine":                "#4c7f99",
+    "prismarine_brick":          "#5cdbd5",
+    "dark_prismarine":           "#3b6355",
+    "nether_brick":              "#700200",
+    "red_nether_brick":          "#700200",
+    "blackstone":                "#191919",
+    "polished_blackstone":       "#191919",
+    "polished_blackstone_brick": "#191919",
+    "end_stone_brick":           "#f7e9a3",
+    "purpur":                    "#b24cd8",
+    "cut_copper":                "#d87f33",
+    "exposed_cut_copper":        "#876b62",
+    "weathered_cut_copper":      "#3a8e8c",
+    "oxidized_cut_copper":       "#167e86",
+    "glass":                     "#d8f0f5",
+    # Extended Mini Blocks
+    "obsidian":                  "#191919",
+    "bookshelf":                 "#8f7748",
+    "glowstone":                 "#f7e9a3",
+    "sea_lantern":               "#fffcf5",
+    "iron_block":                "#a7a7a7",
+    "gold_block":                "#faee4d",
+    "diamond_block":             "#5cdbd5",
+    "emerald_block":             "#00d93a",
+    "copper_block":              "#d87f33",
+    "amethyst_block":            "#7f3fb2",
+    "dirt":                      "#976d4d",
+    "grass_block":               {"color": "#7fb238", "tint_method": "grass"},
+    "moss_block":                "#667f33",
+    "sand":                      "#f7e9a3",
+}
+
+
+def get_map_color(slug):
+    alias = {
+        "oak_planks": "oak", "spruce_planks": "spruce", "birch_planks": "birch",
+        "jungle_planks": "jungle", "acacia_planks": "acacia", "dark_oak_planks": "dark_oak",
+        "mangrove_planks": "mangrove", "cherry_planks": "cherry", "bamboo_planks": "bamboo",
+        "pale_oak_planks": "pale_oak", "crimson_planks": "crimson", "warped_planks": "warped",
+        "stone_bricks": "stone_brick", "mossy_stone_bricks": "mossy_stone_brick",
+        "cobbled_deepslate": "deepslate", "deepslate_bricks": "deepslate_brick",
+        "deepslate_tiles": "deepslate_tile", "tuff_bricks": "tuff_brick",
+        "mud_bricks": "mud_brick", "resin_bricks": "resin_brick",
+        "quartz_block": "quartz", "prismarine_bricks": "prismarine_brick",
+        "polished_blackstone_bricks": "polished_blackstone_brick", "purpur_block": "purpur",
+    }
+    return MAP_COLORS.get(alias.get(slug, slug), "#707070")
+
 
 # ── 3. Block Definitions (format_version 1.26.70) ────────────────────────────
 
@@ -823,6 +919,8 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         "minecraft:liquid_detection": WATERLOGGABLE,
         "minecraft:chest_obstruction": {"obstruction_rule": "never"},
         "minecraft:redstone_conductivity": {"redstone_conductor": False},
+        "minecraft:enchantment_power_transmitter": True,
+        "minecraft:map_color": get_map_color(slug),
         "minecraft:destruction_particles": {"particle_count": 48},
         "minecraft:neighbor_change": {"neighbor_directions": ["all"]},
         "addon:wall_slab_connect": {},
@@ -1263,17 +1361,24 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         "minecraft:collision_box": [geo_box_to_collision_box([-4, 0, -4], [8, 8, 8])],
         "minecraft:selection_box": {"origin": [-4, 0, -4], "size": [8, 8, 8]},
         "minecraft:destructible_by_mining": {"base_time_to_destroy": hardness},
-        "minecraft:destructible_by_explosion": {"explosion_resistance": round(hardness * 3, 2)},
+        "minecraft:destructible_by_explosion": {
+            "explosion_resistance": 1200.0 if slug == "obsidian" else round(hardness * 3, 2)
+        },
         "minecraft:light_dampening": 0,
         "minecraft:liquid_detection": WATERLOGGABLE,
         "minecraft:chest_obstruction": {"obstruction_rule": "never"},
         "minecraft:redstone_conductivity": {"redstone_conductor": False},
+        "minecraft:enchantment_power_transmitter": True,
+        "minecraft:map_color": get_map_color(slug),
         "minecraft:destruction_particles": {
             "texture": f"{TEX_PREFIX}{particle_tex}",
             "particle_count": 32,
         },
         "addon:mini_block_place": {},
     }
+
+    if slug == "obsidian":
+        components["minecraft:movable"] = {"movement_type": "immovable"}
 
     if light_emission > 0:
         components["minecraft:light_emission"] = light_emission
@@ -1668,12 +1773,13 @@ print("  wrote resource_pack/blocks.json")
 
 # ── 8. Slab & Mini Block Script Maps ────────────────────────────────────────
 
+# Verified Bedrock v1.26.70.3 sound_definitions.json place/combine and break/pop sound events
 SOUND_EVENTS = {
     "stone":            "use.stone",
     "wood":             "use.wood",
     "cherry_wood":      "place.cherry_wood",
     "bamboo_wood":      "place.bamboo_wood",
-    "nether_wood":      "use.wood",
+    "nether_wood":      "place.nether_wood",
     "deepslate":        "place.deepslate",
     "deepslate_bricks": "place.deepslate_bricks",
     "tuff":             "place.tuff",
@@ -1683,14 +1789,39 @@ SOUND_EVENTS = {
     "resin_brick":      "use.stone",
     "copper":           "place.copper",
     "nether_brick":     "place.nether_brick",
-    "glass":            "random.glass",
+    "glass":            "use.stone",
     "grass":            "use.grass",
     "gravel":           "use.gravel",
     "moss_block":       "place.moss",
     "sand":             "use.sand",
-    "iron":             "use.stone",
-    "metal":            "use.stone",
+    "iron":             "place.iron",
+    "metal":            "place.iron",
     "amethyst_block":   "place.amethyst_block",
+}
+
+BREAK_SOUND_EVENTS = {
+    "stone":            "dig.stone",
+    "wood":             "dig.wood",
+    "cherry_wood":      "break.cherry_wood",
+    "bamboo_wood":      "break.bamboo_wood",
+    "nether_wood":      "break.nether_wood",
+    "deepslate":        "break.deepslate",
+    "deepslate_bricks": "dig.deepslate_bricks",
+    "tuff":             "break.tuff",
+    "polished_tuff":    "break.tuff",
+    "tuff_bricks":      "break.tuff",
+    "mud_bricks":       "dig.stone",
+    "resin_brick":      "dig.stone",
+    "copper":           "dig.copper",
+    "nether_brick":     "dig.nether_brick",
+    "glass":            "random.glass",
+    "grass":            "dig.grass",
+    "gravel":           "dig.gravel",
+    "moss_block":       "dig.moss",
+    "sand":             "dig.sand",
+    "iron":             "break.iron",
+    "metal":            "break.iron",
+    "amethyst_block":   "break.amethyst_block",
 }
 
 slab_map_path = os.path.join(BP, "scripts/slab_map.js")
@@ -1765,6 +1896,14 @@ with open(slab_map_path, "w") as f:
     f.write('  "addon:cobblestone_slab": "use.stone",\n')
     for slug, source, hardness, sound, *_ in MINI_BLOCKS:
         f.write(f'  "addon:mini_{slug}": "{SOUND_EVENTS.get(sound, "use.stone")}",\n')
+    f.write("};\n\n")
+
+    f.write("export const SLAB_BREAK_SOUNDS = {\n")
+    for slug, source, hardness, stone_cut, sound, *_ in WALL_SLABS:
+        f.write(f'  "addon:{slug}_wall_slab": "{BREAK_SOUND_EVENTS.get(sound, "dig.stone")}",\n')
+    f.write('  "addon:cobblestone_slab": "dig.stone",\n')
+    for slug, source, hardness, sound, *_ in MINI_BLOCKS:
+        f.write(f'  "addon:mini_{slug}": "{BREAK_SOUND_EVENTS.get(sound, "dig.stone")}",\n')
     f.write("};\n")
 print("  wrote behavior_pack/scripts/slab_map.js")
 
