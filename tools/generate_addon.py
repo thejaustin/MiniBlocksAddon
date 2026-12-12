@@ -461,6 +461,17 @@ GEOMETRIES = {
         [{"origin": [-4, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()}],
         bounds=(1, 1, 0.75),
     ),
+    # Mini blocks: 8-Corner Octant (NW bottom/top; rotated by minecraft:cardinal_direction for all 8 corners!)
+    "mini_block_corner_bottom.geo.json": make_geo_doc(
+        "geometry.mini_block_corner_bottom",
+        [{"origin": [0, 0, -8], "size": [8, 8, 8], "uv": full_cube_uv()}],
+        bounds=(1, 1, 0.25),
+    ),
+    "mini_block_corner_top.geo.json": make_geo_doc(
+        "geometry.mini_block_corner_top",
+        [{"origin": [0, 8, -8], "size": [8, 8, 8], "uv": full_cube_uv()}],
+        bounds=(1, 1, 0.75),
+    ),
     # Mini blocks: Vertical Pillar (2 stacked 8x8x8 cubes — centered or flush against wall, zero internal seams!)
     "mini_block_pillar.geo.json": make_multi_cube_geo(
         "geometry.mini_block_pillar",
@@ -1098,6 +1109,23 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
                 "minecraft:selection_box": {"origin": [-4, 8, -4], "size": [8, 8, 8]},
             },
         },
+        # ── 1B. Octant Corner (1 mini block snapped into any of the 8 block corners via cardinal_direction!) ──
+        {
+            "condition": f"q.block_state('addon:shape') == 'octant' && {is_bottom}",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_corner_bottom",
+                "minecraft:collision_box": [geo_box_to_collision_box([0, 0, -8], [8, 8, 8])],
+                "minecraft:selection_box": {"origin": [0, 0, -8], "size": [8, 8, 8]},
+            },
+        },
+        {
+            "condition": f"q.block_state('addon:shape') == 'octant' && {is_top}",
+            "components": {
+                "minecraft:geometry": "geometry.mini_block_corner_top",
+                "minecraft:collision_box": [geo_box_to_collision_box([0, 8, -8], [8, 8, 8])],
+                "minecraft:selection_box": {"origin": [0, 8, -8], "size": [8, 8, 8]},
+            },
+        },
         # ── 2. Pillar (2 stacked vertically, 8x16x8 — centered on floor/ceiling, flush on walls!) ──
         {
             "condition": "q.block_state('addon:shape') == 'pillar' && (q.block_state('minecraft:block_face') == 'up' || q.block_state('minecraft:block_face') == 'down')",
@@ -1340,9 +1368,9 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         },
     ])
 
-    # ── 7. Cardinal Orientation for Asymmetric Shapes (fixes classic 2015 directional bug!) ──
-    # Rotates corner / five / six / seven to face player direction or preserve stair/wall-slab facing.
-    asym_shapes = "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven')"
+    # ── 7. Cardinal Orientation for Asymmetric & Octant Shapes (all 8 corners + directional stages!) ──
+    # Rotates octant / corner / five / six / seven via minecraft:cardinal_direction.
+    asym_shapes = "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven')"
     for direction, rot in [("west", [0, 90, 0]), ("south", [0, 180, 0]), ("east", [0, 270, 0])]:
         permutations.append({
             "condition": f"{asym_shapes} && q.block_state('minecraft:cardinal_direction') == '{direction}'",
@@ -1396,7 +1424,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         "identifier": identifier,
         "states": {
             "addon:shape": [
-                "single", "pillar", "beam_x", "beam_z", "corner",
+                "single", "octant", "pillar", "beam_x", "beam_z", "corner",
                 "step_x", "step_z", "slab_half", "five", "six", "seven",
             ],
         },

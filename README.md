@@ -37,7 +37,11 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
 
 ### Core Features (v2.7.0 — Bedrock 26.70)
 * **57 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars (backed by native 1.26.70 `minecraft:neighbor_change`); crouching locks straight (`locked`) and prevents combining.
-* **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
+* **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** (aim near any corner of a floor, ceiling, wall, or Wall Slab to snap into all 8 corners, or aim center for centered placement), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
+* **Zero-Flicker Native Placement, Waterlogging & Furnace Fuel Parity**:
+  * Synchronous `beforeOnPlayerPlace` custom components eliminate placement flashes and enable native underwater waterlogging.
+  * Overworld wood Wall Slabs (`7.5s`) and Wood Mini Blocks + Mini Bookshelf (`1.875s`) burn in furnaces with exact volume parity (Nether woods remain non-flammable).
+  * Mini Obsidian is blast-proof (`1200.0`) & piston-immovable; all 128 blocks carry authentic `minecraft:map_color` values and `minecraft:enchantment_power_transmitter: true`.
 * **Geometrically Accurate 1-by-1 Octant Combining & Synthesis**:
   * Stack Mini Blocks `1→2→3→4→5→6→7→8` one cube per tap (`pillar`, `beam`, `corner`, `step`), auto-forming real **Wall Slabs** (`4/8` vertical), real **Vanilla Stairs** (`6/8`, 53 verified variants), and **Full Vanilla Blocks** (`8/8`).
   * Build Mini Blocks directly onto matching **Wall Slabs (`4/8`)**, **Vanilla Horizontal Slabs (`4/8`)**, and **Vanilla Stair (`6/8`)** open cutouts `1` cube at a time (`4→5→6 Stairs→7→8 Full Block`) — never requiring 2 or 4 blocks at once.
@@ -46,7 +50,7 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
   * Breaking a Wall Slab drops **`4× Mini Blocks`** natively (mirroring vanilla double slabs); **Silk Touch** preserves **`1× Wall Slab`** intact.
   * **Sneak + Break ("Pop 1 Off")** removes `1/8` at a time from multi-cube Mini Blocks and Wall Slabs without shattering the whole block.
   * Full explosion drop conservation and `2×2` pocket-grid + Stonecutter conversions with 100% exact 8-octant volume conservation.
-* **Clean Creative Menus & Vanilla Textures**: Expandable **Wall Slabs (+)** and **Mini Blocks (+)** drawers under Construction with centered icons and verified `v1.26.60.5` vanilla textures.
+* **Clean Creative Menus & Vanilla Textures**: Expandable **Wall Slabs (+)** and **Mini Blocks (+)** drawers under Construction with centered icons and verified `v1.26.70.3` vanilla textures (zero Content Log warnings).
 * **Nostalgic One-Time In-Game Greeting**: Welcome greeting on initial world join referencing the original 2015 script release.
 
 ---
@@ -187,10 +191,11 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 Detailed forum archive notes and historical context can be viewed in [CHANGELOG.md](CHANGELOG.md).
 
 ```text
-=== v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, Corner Geometry X-Mirror Fix, Glass Seam Culling, Directional Mini Blocks & Classic 2015 Bug Fixes — 2026) ===
-* [Update] Bedrock 26.70 (1.26.70) Native Upgrade: Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to `2.12.0`, all 129 blocks to `format_version: "1.26.70"` (`min`/`max` collision boxes, `base_time_to_destroy`), and native `minecraft:neighbor_change` (`onNeighborChanged`) on all 57 Wall Slabs.
-* [Fix] Geometry & Glass Polish: Fixed East/West X-axis mirroring & inverted face culling on all 4 Wall Slab corner models (`outer_left/right`, `inner_left/right`) and added automatic interior-face culling to all multi-cube Mini Block models (zero glass seams or Z-fighting).
-* [Fix] Classic 2015 Placement, Combining & Survival Fixes: Added `minecraft:cardinal_direction` orientation to all 71 Mini Blocks (preserving facing across Wall Slab/Stair conversions), restricted adjacent-block Wall Slab combining to open-cavity taps only, added full shape obstruction checks to prevent suffocation, moved Survival multi-cube extra drops to `afterEvents.playerBreakBlock` to eliminate cancelled-break dupes, and added legacy `addon:cobblestone_slab` loot migration.
+=== v2.7.0 (Bedrock 26.70 — Native 1.26.70 Schema, 8-Corner Mini Placement, Zero-Flicker Native Placement, Furnace Fuel & Classic 2015 Bug Fixes — 2026) ===
+* [Update] Bedrock 26.70 (1.26.70) Native Upgrade: Upgraded `min_engine_version` to `[1, 26, 70]`, `@minecraft/server` to stable `2.12.0` (zero Experimental toggles needed), all 129 blocks to `format_version: "1.26.70"` (`min`/`max` collision boxes, `base_time_to_destroy`), and native `minecraft:neighbor_change` (`onNeighborChanged`) on all 57 Wall Slabs.
+* [Feature] 8-Corner Octant Mini Block Placement & Zero-Flicker Native Placement: Aim near any corner of a floor, ceiling, wall, or Wall Slab to snap Mini Blocks cleanly into all 8 block octants (`NW`/`NE`/`SW`/`SE` × top/bottom) with zero flicker, standing or crouching; synchronous `beforeOnPlayerPlace` eliminates the 1-tick placement flash and unlocks native waterlogging.
+* [Feature] Furnace Fuel Parity & Vanilla Properties: 10 Overworld wood Wall Slabs (`7.5s`) and 11 wood Mini Blocks + Mini Bookshelf (`1.875s`) burn in furnaces with exact 1/8 volume parity; split place/combine vs break/pop audio; Mini Obsidian blast-proof (`1200.0`) & piston-immovable; authentic `minecraft:map_color` and `minecraft:enchantment_power_transmitter: true` across all 128 blocks.
+* [Fix] Geometry, Glass Seams & Classic 2015 Fixes: Fixed East/West X-axis mirroring & inverted face culling on all 4 Wall Slab corner models, auto-culled internal faces on multi-cube Mini Blocks (zero glass seams), added `minecraft:cardinal_direction` to all 71 Mini Blocks, restricted adjacent Wall Slab combining to open-cavity taps, added full shape obstruction checks, closed Sneak-Pop and multi-TNT dupe glitches, and added legacy `addon:cobblestone_slab` loot migration.
 
 === v2.6.0 (Bedrock 26.60 — Survival Volume Economy, 4-Mini Wall Slab Drops, Silk Touch, Sneak-Pop Undo & Vanilla Slab Synergy — 2026) ===
 * [Survival/Loot] Vanilla-Consistent Wall Slab Drops + Silk Touch:
@@ -396,49 +401,38 @@ Detailed forum archive notes and historical context can be viewed in [CHANGELOG.
 * Addressed early lighting glitches and block bounds.
 * Established foundation for custom half-block positioning in ModPE.
 ```
-```
 
 ---
 
 ## Installation
 
-1. Download **`MiniBlocksAddon.mcaddon`** (or the individual `.mcpack` files).
-2. Open the file with **Minecraft** to import.
+**Requirements:** Minecraft: Bedrock Edition **1.26.70+** (uses stable `@minecraft/server` `2.12.0` — **no Experimental toggles required**).
+
+1. Download **`MiniBlocksAddon.mcaddon`** from the [GitHub Releases](https://github.com/thejaustin/MiniBlocksAddon/releases) page (or the individual `.mcpack` files).
+2. Open the file with **Minecraft** to import both packs.
 3. In your world settings:
-   * Under **Resource Packs**, activate **Mini Blocks Add-on (Resources)**.
    * Under **Behavior Packs**, activate **Mini Blocks Add-on (Behaviors)**.
-   * Under **Experiments**, toggle **Beta APIs** to ON.
+   * Under **Resource Packs**, verify **Mini Blocks Add-on (Resources)** is active.
 4. Launch the world.
 
 ---
 
 ## Development & Tooling
 
-The addon codebase is maintained on-device using Termux with Python generation scripts and AI-assisted pair-programming:
+All block definitions, geometries, loot tables, furnace-fuel block items, crafting/stonecutter recipes, textures, localization strings, and `.mcaddon`/`.mcpack` archives are generated from a single source of truth in `tools/generate_addon.py`, validated automatically on every push/PR by `tools/validate_addon.py` (`.github/workflows/validate.yml`), and automatically packaged & published to GitHub Releases on `v*` tags (`.github/workflows/release.yml`).
 
 ```bash
-python3 tools/generate_addon.py
+# Regenerate all addon assets and package dist/MiniBlocksAddon.mcaddon + .mcpack files
+python3 tools/generate_addon.py --package
+
+# Run full schema, geometry seam, 8-octant recipe volume, fuel parity, and JS validation
+python3 tools/validate_addon.py
 ```
 
-To package the distribution archives:
-```bash
-python3 -c "
-import zipfile, os
-def zip_dir(path, zip_handle):
-    for root, _, files in os.walk(path):
-        for f in files:
-            full = os.path.join(root, f)
-            rel = os.path.relpath(full, path)
-            zip_handle.write(full, rel)
+On Windows PC, sync directly into Minecraft's `development_*_packs/MiniBlocks_Dev` folder for rapid iteration:
 
-with zipfile.ZipFile('MiniBlocksAddon_Resources.mcpack', 'w', zipfile.ZIP_DEFLATED) as z:
-    zip_dir('resource_pack', z)
-with zipfile.ZipFile('MiniBlocksAddon_Behaviors.mcpack', 'w', zipfile.ZIP_DEFLATED) as z:
-    zip_dir('behavior_pack', z)
-with zipfile.ZipFile('MiniBlocksAddon.mcaddon', 'w', zipfile.ZIP_DEFLATED) as z:
-    z.write('MiniBlocksAddon_Resources.mcpack')
-    z.write('MiniBlocksAddon_Behaviors.mcpack')
-"
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/install-dev.ps1
 ```
 
 ---

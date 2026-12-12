@@ -1,0 +1,86 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v2.7.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate & package add-on
+        run: python3 tools/generate_addon.py --package
+
+      - name: Validate Bedrock 1.26.70 schemas, geometry & economy
+        run: python3 tools/validate_addon.py
+
+      - name: Extract release notes for tag
+        id: notes
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          tag = os.environ["TAG"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          pattern = re.compile(rf"(=== {re.escape(tag)} .*?)(?=\n=== v|\n```|\Z)", re.S)
+          m = pattern.search(text)
+          section = m.group(1).strip() if m else f"Release {tag} of Mini Blocks Add-on for Minecraft: Bedrock Edition."
+          lines = [
+              f"# Mini Blocks Add-on {tag} (Bedrock Edition)",
+              "",
+              "**Requirements:** Minecraft: Bedrock Edition **1.26.70+** (uses stable `@minecraft/server` `2.12.0` — **no Experimental toggles required**).",
+              "",
+              "## Downloads",
+              "- **`MiniBlocksAddon.mcaddon`** *(Recommended)* — Double-click or open with Minecraft to import both Behavior and Resource packs together.",
+              "- **`MiniBlocks_Behavior.mcpack`** & **`MiniBlocks_Resource.mcpack`** — Individual packs for manual/server installation.",
+              "",
+              f"## What's New in {tag}",
+              "```text",
+              section,
+              "```",
+              "",
+              "See [CHANGELOG.md](https://github.com/thejaustin/MiniBlocksAddon/blob/feat/bedrock-26.50/CHANGELOG.md) and [RELEASE_NOTES.md](https://github.com/thejaustin/MiniBlocksAddon/blob/feat/bedrock-26.50/RELEASE_NOTES.md) for the full history back to the 2015 MCPE ModPE edition.",
+          ]
+          with open("release_body.md", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Mini Blocks Add-on $TAG (Bedrock 1.26.70)" --notes-file release_body.md
+            gh release upload "$TAG" --clobber \
+              dist/MiniBlocksAddon.mcaddon \
+              dist/MiniBlocks_Behavior.mcpack \
+              dist/MiniBlocks_Resource.mcpack
+          else
+            gh release create "$TAG" \
+              --title "Mini Blocks Add-on $TAG (Bedrock 1.26.70)" \
+              --notes-file release_body.md \
+              --latest \
+              dist/MiniBlocksAddon.mcaddon \
+              dist/MiniBlocks_Behavior.mcpack \
+              dist/MiniBlocks_Resource.mcpack
+          fi

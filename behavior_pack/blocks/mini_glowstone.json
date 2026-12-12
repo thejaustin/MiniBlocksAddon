@@ -6,6 +6,7 @@
       "states": {
         "addon:shape": [
           "single",
+          "octant",
           "pillar",
           "beam_x",
           "beam_z",
@@ -207,6 +208,70 @@
               -4,
               8,
               -4
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'octant' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_corner_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                8,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              0,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'octant' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_corner_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                8,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              0,
+              8,
+              -8
             ],
             "size": [
               8,
@@ -1489,7 +1554,7 @@
         }
       },
       {
-        "condition": "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'west'",
+        "condition": "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'west'",
         "components": {
           "minecraft:transformation": {
             "rotation": [
@@ -1501,7 +1566,7 @@
         }
       },
       {
-        "condition": "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'south'",
+        "condition": "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'south'",
         "components": {
           "minecraft:transformation": {
             "rotation": [
@@ -1513,7 +1578,7 @@
         }
       },
       {
-        "condition": "(q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'east'",
+        "condition": "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'east'",
         "components": {
           "minecraft:transformation": {
             "rotation": [

@@ -54,6 +54,79 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   }, 20);
 });
 
+// Synchronous handoff from playerInteractWithBlock (has faceLocation) -> mini_block beforeOnPlayerPlace
+// so 8-corner octant placement runs on Frame 0 with ZERO cancel/re-place flash!
+const pendingMiniPlace = new Map();
+
+function computeMiniCornerPlacement(blockFace, faceLocation, clickedBlock) {
+  if (!faceLocation) return { useOctant: false };
+  const fx = faceLocation.x;
+  const fy = faceLocation.y;
+  const fz = faceLocation.z;
+  const CENTER_DEADZONE = 0.16;
+
+  // Floor (Up) or Ceiling (Down): 4 horizontal corners (NW/SW/SE/NE), or center if aimed dead-middle
+  if (blockFace === Direction.Up || blockFace === Direction.Down) {
+    const verticalHalf = blockFace === Direction.Up ? "bottom" : "top";
+
+    // If placing onto top/bottom of a Wall Slab, stay flush on the Wall Slab's half while allowing left/right corners!
+    if (clickedBlock && WALL_SLAB_IDS.has(clickedBlock.typeId)) {
+      const slabDir = clickedBlock.permutation.getState("minecraft:cardinal_direction");
+      if (slabDir === "north") {
+        if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+        return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
+      }
+      if (slabDir === "south") {
+        if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+        return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
+      }
+      if (slabDir === "west") {
+        if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+        return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
+      }
+      if (slabDir === "east") {
+        if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+        return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
+      }
+    }
+
+    if (Math.abs(fx - 0.5) <= CENTER_DEADZONE && Math.abs(fz - 0.5) <= CENTER_DEADZONE) {
+      return { useOctant: false };
+    }
+    let octantDir;
+    if (fx < 0.5) {
+      octantDir = fz < 0.5 ? "north" : "west"; // NW or SW
+    } else {
+      octantDir = fz < 0.5 ? "east" : "south"; // NE or SE
+    }
+    return { useOctant: true, octantDir, verticalHalf };
+  }
+
+  // Vertical Wall Faces (N/S/E/W): snap flush to that wall + left/right corner + top/bottom half!
+  const verticalHalf = fy >= 0.5 ? "top" : "bottom";
+  if (blockFace === Direction.South) {
+    // Placed at z+1 -> attaches to North side (z = 0..8)
+    if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+    return { useOctant: true, octantDir: fx < 0.5 ? "north" : "east", verticalHalf };
+  }
+  if (blockFace === Direction.North) {
+    // Placed at z-1 -> attaches to South side (z = 8..16)
+    if (Math.abs(fx - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+    return { useOctant: true, octantDir: fx < 0.5 ? "west" : "south", verticalHalf };
+  }
+  if (blockFace === Direction.East) {
+    // Placed at x+1 -> attaches to West side (x = 0..8)
+    if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+    return { useOctant: true, octantDir: fz < 0.5 ? "north" : "west", verticalHalf };
+  }
+  if (blockFace === Direction.West) {
+    // Placed at x-1 -> attaches to East side (x = 8..16)
+    if (Math.abs(fz - 0.5) <= CENTER_DEADZONE) return { useOctant: false };
+    return { useOctant: true, octantDir: fz < 0.5 ? "east" : "south", verticalHalf };
+  }
+  return { useOctant: false };
+}
+
 // Bedrock 1.26.70 native custom components:
 // 1. `addon:wall_slab_connect`:
 //    - `beforeOnPlayerPlace`: computes exact wall-snap direction, extension/stacking, crouch-to-lock,
@@ -126,6 +199,29 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
       const { block, dimension, face, player } = event;
       const perm = event.permutationToPlace;
       if (!block || !perm) return;
+
+      // 1. Apply exact 8-corner octant placement captured from crosshair `faceLocation` (works standing & sneaking!)
+      if (player?.isValid) {
+        const pending = pendingMiniPlace.get(player.id);
+        pendingMiniPlace.delete(player.id);
+        if (
+          pending &&
+          pending.tick === system.currentTick &&
+          pending.useOctant &&
+          pending.x === block.location.x &&
+          pending.y === block.location.y &&
+          pending.z === block.location.z
+        ) {
+          event.permutationToPlace = perm
+            .withState("addon:shape", "octant")
+            .withState("minecraft:block_face", pending.verticalHalf === "top" ? "down" : "up")
+            .withState("minecraft:vertical_half", pending.verticalHalf)
+            .withState("minecraft:cardinal_direction", pending.octantDir);
+          return;
+        }
+      }
+
+      // 2. Centered flush alignment onto Wall Slab planes when aimed at dead-center of a Wall Slab face
       if (player?.isValid && player.isSneaking) return;
 
       const offset = FACE_OFFSET[face];
@@ -297,6 +393,7 @@ const CORNER_SHAPES = new Set(["inner_left", "inner_right", "outer_left", "outer
 
 const SHAPE_COUNT = {
   single:    1,
+  octant:    1,
   pillar:    2,
   beam_x:    2,
   beam_z:    2,
@@ -912,7 +1009,7 @@ function tryAddMiniToStair(player, stairBlock, miniTypeId) {
 //   - pillar (2/8)  + Wall Slab (4/8) = 6/8 Block (six)
 //   - step_x/z (3/8)+ Wall Slab (4/8) = 7/8 Block (seven)
 // (Horizontal corner/slab_half/5-7/8 span both vertical halves so a vertical Wall Slab cannot fit without overlapping.)
-const WALL_SLAB_COMPATIBLE_MINI_SHAPES = new Set(["single", "beam_x", "beam_z", "pillar", "step_x", "step_z"]);
+const WALL_SLAB_COMPATIBLE_MINI_SHAPES = new Set(["single", "octant", "beam_x", "beam_z", "pillar", "step_x", "step_z"]);
 
 function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
   if (!canBuild(player)) return false;
@@ -940,7 +1037,7 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
     if (!player?.isValid || !canBuild(player)) return;
     if (!consumeItem(player, wallSlabTypeId, selectedSlot, 1)) return;
 
-    if (liveShape === "single") {
+    if (liveShape === "single" || liveShape === "octant") {
       current.setPermutation(
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
@@ -1074,6 +1171,12 @@ function resolveNextMiniShape(currentShape, blockFace, faceLocation, player, min
   const isVerticalFace = blockFace === Direction.Up || blockFace === Direction.Down;
   const isXFace = blockFace === Direction.East || blockFace === Direction.West;
   const isZFace = blockFace === Direction.North || blockFace === Direction.South;
+
+  if (currentShape === "octant") {
+    if (isXFace) return "beam_x";
+    if (isZFace) return "beam_z";
+    return "pillar";
+  }
 
   if (currentShape === "single") {
     if (isXFace) return "beam_x";
@@ -1319,6 +1422,32 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
             return;
           }
         }
+      }
+    }
+    // Record exact 8-corner octant placement for synchronous handoff to `addon:mini_block_place.beforeOnPlayerPlace`
+    // (works both standing & sneaking; never cancels placement so zero see-through flash!)
+    const placeOff = FACE_OFFSET[blockFace];
+    if (placeOff && faceLocation) {
+      const targetLoc = isReplaceable(block)
+        ? block.location
+        : {
+            x: block.location.x + placeOff.x,
+            y: block.location.y + placeOff.y,
+            z: block.location.z + placeOff.z,
+          };
+      const cornerInfo = computeMiniCornerPlacement(blockFace, faceLocation, block);
+      if (cornerInfo.useOctant) {
+        pendingMiniPlace.set(player.id, {
+          x: targetLoc.x,
+          y: targetLoc.y,
+          z: targetLoc.z,
+          useOctant: true,
+          octantDir: cornerInfo.octantDir,
+          verticalHalf: cornerInfo.verticalHalf,
+          tick: system.currentTick,
+        });
+      } else {
+        pendingMiniPlace.delete(player.id);
       }
     }
     return;

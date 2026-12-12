@@ -1,0 +1,42 @@
+name: Validate & Build MiniBlocks Add-on
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate & package add-on
+        run: python3 tools/generate_addon.py --package
+
+      - name: Run Bedrock 1.26.70 schema, geometry & economy validator
+        run: python3 tools/validate_addon.py
+
+      - name: Verify generated files are committed & in sync
+        run: |
+          if [ -n "$(git status --porcelain behavior_pack resource_pack)" ]; then
+            echo "Generated assets are out of sync with tools/generate_addon.py!"
+            git status --short behavior_pack resource_pack
+            exit 1
+          fi
+
+      - name: Upload built .mcaddon & .mcpack artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiniBlocksAddon-packages
+          path: |
+            dist/MiniBlocksAddon.mcaddon
+            dist/MiniBlocks_Behavior.mcpack
+            dist/MiniBlocks_Resource.mcpack

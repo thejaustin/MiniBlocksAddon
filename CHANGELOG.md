@@ -191,6 +191,9 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
   - Added authentic `minecraft:map_color` values across all 128 Wall Slabs and Mini Blocks (including biome-tinted Grass) and `minecraft:enchantment_power_transmitter: true` so decorating enchanting rooms with Mini Blocks or Wall Slabs never blocks bookshelf power.
 * [Fix] Zero-Flicker Native Placement & Waterlogging:
   - Moved Wall Slab wall-snapping, side/vertical extending, crouch-to-lock, auto-corner calculation, and Mini Block wall-slab alignment into synchronous `beforeOnPlayerPlace` custom block components (`addon:wall_slab_connect` & `addon:mini_block_place`), eliminating the 1-tick cancel/re-place see-through flash and enabling native waterlogging on underwater placement.
+* [Feature] 8-Corner Octant Mini Block Placement:
+  - Aim near any corner of a floor, ceiling, wall, or Wall Slab to snap a Mini Block cleanly into that exact 1/8 corner (`NW`, `NE`, `SW`, `SE` × top/bottom = all 8 block octants) with zero flicker, standing or crouching.
+  - Aim at the center of a face to keep classic centered placement; stacking (`1→2→3→4→5→6→7→8`) and Wall Slab combining work seamlessly from corner octants.
 * [Feature] Furnace Fuel Parity (Overworld Woods):
   - All 10 Overworld Wooden Wall Slabs (`oak`, `spruce`, `birch`, `jungle`, `acacia`, `dark_oak`, `mangrove`, `cherry`, `bamboo`, `pale_oak`) now burn in furnaces for `7.5s` (0.75 items, matching vanilla wooden slabs!).
   - All 11 flammable Overworld Wood Mini Blocks (10 wood planks + Mini Bookshelf) burn for `1.875s` (exact 1/8 volume fuel conservation, zero fuel exploits), while Nether woods (`crimson`, `warped`) remain non-flammable like vanilla.
