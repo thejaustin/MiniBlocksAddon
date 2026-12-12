@@ -162,6 +162,13 @@ tile.addon:mini_brown_concrete_powder.name=Mini Brown Concrete Powder
 tile.addon:mini_green_concrete_powder.name=Mini Green Concrete Powder
 tile.addon:mini_red_concrete_powder.name=Mini Red Concrete Powder
 tile.addon:mini_black_concrete_powder.name=Mini Black Concrete Powder
+tile.addon:mini_shroomlight.name=Mini Shroomlight
+tile.addon:mini_ochre_froglight.name=Mini Ochre Froglight
+tile.addon:mini_verdant_froglight.name=Mini Verdant Froglight
+tile.addon:mini_pearlescent_froglight.name=Mini Pearlescent Froglight
+tile.addon:mini_magma_block.name=Mini Magma Block
+tile.addon:mini_packed_ice.name=Mini Packed Ice
+tile.addon:mini_blue_ice.name=Mini Blue Ice
 
 ## Wall Slabs
 tile.addon:oak_wall_slab.name=Oak Wall Slab

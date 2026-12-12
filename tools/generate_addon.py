@@ -253,6 +253,45 @@ for (_ms, _src, _h, _snd, _tex, _col) in FALLING_EXTRA:
     EXTRA_TEXTURES[_ms] = _tex
     EXTRA_MAP_COLORS[_ms] = _col
 FALLING_MINI_SLUGS = {"sand"} | {m for m, *_ in FALLING_EXTRA}
+
+# Light sources, ice & magma (mini only). (slug, source, hardness, sound, tool, light, texture(s), map color)
+LIGHT_ICE_EXTRA = [
+    ("shroomlight",           "minecraft:shroomlight",           1.0, "shroomlight", "hoe",     15, "textures/blocks/shroomlight", "#993333"),
+    ("ochre_froglight",       "minecraft:ochre_froglight",       0.3, "froglight",   None,      15, None, "#f7e9a3"),
+    ("verdant_froglight",     "minecraft:verdant_froglight",     0.3, "froglight",   None,      15, None, "#7fa796"),
+    ("pearlescent_froglight", "minecraft:pearlescent_froglight", 0.3, "froglight",   None,      15, None, "#f27fa5"),
+    ("magma_block",           "minecraft:magma",                 0.5, "stone",       "pickaxe",  3, "textures/blocks/magma", "#993333"),
+    ("packed_ice",            "minecraft:packed_ice",            0.5, "glass",       "pickaxe",  0, "textures/blocks/ice_packed", "#a0a0ff"),
+    ("blue_ice",              "minecraft:blue_ice",              2.8, "glass",       "pickaxe",  0, "textures/blocks/blue_ice", "#a0a0ff"),
+]
+FROGLIGHT_SLUGS = {"ochre_froglight", "verdant_froglight", "pearlescent_froglight"}
+LIGHT_SLUGS = {"glowstone", "sea_lantern", "shroomlight", "magma_block"} | FROGLIGHT_SLUGS
+# minecraft:friction (MS Learn: default 0.4, ice 0.02). Blue ice is slipperier than packed ice in vanilla.
+FRICTION = {"packed_ice": 0.02, "blue_ice": 0.01}
+EXTRA_NAMES.update({
+    "shroomlight": "Shroomlight", "ochre_froglight": "Ochre Froglight", "verdant_froglight": "Verdant Froglight",
+    "pearlescent_froglight": "Pearlescent Froglight", "magma_block": "Magma Block", "packed_ice": "Packed Ice",
+    "blue_ice": "Blue Ice",
+})
+for (_ms, _src, _h, _snd, _tool, _light, _tex, _col) in LIGHT_ICE_EXTRA:
+    MINI_BLOCKS.append((_ms, _src, _h, _snd, False, _tool, False, _light))
+    if _tex:
+        EXTRA_TEXTURES[_ms] = _tex
+    EXTRA_MAP_COLORS[_ms] = _col
+for _f in FROGLIGHT_SLUGS:
+    EXTRA_TEXTURES[f"{_f}_side"] = f"textures/blocks/{_f}_side"
+    EXTRA_TEXTURES[f"{_f}_top"] = f"textures/blocks/{_f}_top"
+
+# Cubes per Mini Block shape (mirrors SHAPE_COUNT in main.js; the validator checks the shape list).
+MINI_SHAPE_COUNT = {
+    "single": 1, "octant": 1, "pillar": 2, "corner_pillar": 2, "beam_x": 2, "beam_z": 2, "beam_edge": 2,
+    "corner": 3, "step_x": 3, "step_z": 3, "step_edge": 3, "slab_half": 4, "five": 5, "six": 6, "seven": 7,
+}
+
+
+def scaled_light(base, cubes):
+    """A single cube glows a bit dimmer than a full block; light grows with the number of cubes."""
+    return max(1, min(base, round(base * (0.55 + 0.45 * cubes / 8))))
 TINTED_GLASS_SLUGS = {"tinted_glass"}
 
 
@@ -862,6 +901,12 @@ def mini_block_materials(slug):
         }
         return world_mats, item_mats, "dirt"
 
+    if slug in FROGLIGHT_SLUGS:
+        side = mat_inst(f"{slug}_side", ao=0.0, face_dimming=False)
+        top = mat_inst(f"{slug}_top", ao=0.0, face_dimming=False)
+        mats = {"*": side, "side": side, "up": top, "down": top}
+        return mats, mats, f"{slug}_side"
+
     if slug == "bookshelf":
         mats = {
             "*":    mat_inst("bookshelf"),
@@ -945,7 +990,7 @@ def mini_block_materials(slug):
     }
     tex_key = tex_map.get(slug, slug)
     is_glass = is_glass_slug(slug)
-    is_light = slug in ("glowstone", "sea_lantern")
+    is_light = slug in LIGHT_SLUGS
     rm = ("blend" if slug in STAINED_GLASS_SLUGS or slug in TINTED_GLASS_SLUGS else "alpha_test_single_sided") if is_glass else "opaque"
     ao = 0.0 if (is_glass or is_light) else 1.0
     fd = not (is_glass or is_light)
@@ -1260,8 +1305,10 @@ def menu_family(slug):
         return "nature"
     if slug == "bamboo_mosaic":
         return "wood"
-    if slug == "tinted_glass":
+    if slug == "tinted_glass" or slug in LIGHT_SLUGS:
         return "glass"
+    if slug in ("packed_ice", "blue_ice"):
+        return "nature"
     if slug in STAINED_GLASS_SLUGS:
         return "stained_glass"
     if slug.endswith("_concrete"):
@@ -1898,7 +1945,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
 
     if slug == "obsidian":
         blast_res = 1200.0
-    elif is_glass_slug(slug) or slug in ("glowstone", "sea_lantern"):
+    elif is_glass_slug(slug) or slug in ("glowstone", "sea_lantern") or slug in FROGLIGHT_SLUGS:
         blast_res = 0.3
     elif slug.endswith("_concrete"):
         blast_res = 1.8
@@ -1946,11 +1993,24 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         components["minecraft:movable"] = {"movement_type": "immovable"}
 
     # Step/landing sounds handled in main.js (addon:mini_landing_sounds) only where they matter.
-    if slug in ("amethyst_block", "moss_block") or slug in FALLING_MINI_SLUGS:
+    if slug in ("amethyst_block", "moss_block", "magma_block") or slug in FALLING_MINI_SLUGS:
         components["addon:mini_landing_sounds"] = {}
 
     if light_emission > 0:
         components["minecraft:light_emission"] = light_emission
+    if slug in FRICTION:
+        components["minecraft:friction"] = FRICTION[slug]
+    # Per-shape: light scales with the number of cubes, and so does the burst of break particles.
+    for _shape, _cubes in MINI_SHAPE_COUNT.items():
+        _pc = {
+            "minecraft:destruction_particles": {
+                "texture": f"{TEX_PREFIX}{particle_tex}",
+                "particle_count": max(8, round(100 * _cubes / 8)),
+            },
+        }
+        if light_emission > 0:
+            _pc["minecraft:light_emission"] = scaled_light(light_emission, _cubes)
+        permutations.append({"condition": f"q.block_state('addon:shape') == '{_shape}'", "components": _pc})
     if flammable:
         components["minecraft:flammable"] = {
             "catch_chance_modifier": 5,
@@ -2361,6 +2421,8 @@ print("  wrote resource_pack/blocks.json")
 
 # Verified Bedrock v1.26.70.3 sound_definitions.json place/combine and break/pop sound events
 SOUND_EVENTS = {
+    "shroomlight":      "place.shroomlight",
+    "froglight":        "place.froglight",
     "calcite":          "place.calcite",
     "snow":             "use.snow",
     "cloth":            "use.cloth",
@@ -2389,6 +2451,8 @@ SOUND_EVENTS = {
 }
 
 BREAK_SOUND_EVENTS = {
+    "shroomlight":      "dig.shroomlight",
+    "froglight":        "break.froglight",
     "calcite":          "break.calcite",
     "snow":             "dig.snow",
     "cloth":            "dig.cloth",
@@ -2546,6 +2610,23 @@ with open(slab_map_path, "w", encoding="utf-8") as f:
     f.write("]);\n")
 print("  wrote behavior_pack/scripts/slab_map.js")
 
+# Showcase world builder material lists (tools/showcase_bp), grouped like the Creative menu.
+_show_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "showcase_bp", "scripts", "materials.js")
+os.makedirs(os.path.dirname(_show_path), exist_ok=True)
+with open(_show_path, "w", encoding="utf-8") as f:
+    f.write("// Generated by tools/generate_addon.py — do not edit by hand.\n")
+    _fam_order = [fam for fam, _t in MENU_FAMILIES]
+    _ws = sorted(WALL_SLABS, key=lambda e: _fam_order.index(menu_family(e[0])))
+    _mb = sorted(MINI_BLOCKS, key=lambda e: _fam_order.index(menu_family(e[0])))
+    f.write("export const WALL_SLAB_IDS = [\n")
+    for slug, *_ in _ws:
+        f.write(f'  "addon:{slug}_wall_slab",\n')
+    f.write("];\n\nexport const MINI_BLOCK_IDS = [\n")
+    for slug, *_ in _mb:
+        f.write(f'  "addon:mini_{slug}",\n')
+    f.write("];\n")
+print("  wrote tools/showcase_bp/scripts/materials.js")
+
 
 # ── 9. Lang File & languages.json ───────────────────────────────────────────
 
@@ -2687,7 +2768,7 @@ MINI_BLOCK_NAMES = {
 for (_ws, _ms, *_rest) in EXTRA_FAMILIES:
     WALL_SLAB_NAMES[_ws] = f"{EXTRA_NAMES[_ws]} Wall Slab"
     MINI_BLOCK_NAMES[_ms] = f"Mini {EXTRA_NAMES[_ms]}"
-for (_ms, *_rest) in FALLING_EXTRA:
+for (_ms, *_rest) in FALLING_EXTRA + LIGHT_ICE_EXTRA:
     MINI_BLOCK_NAMES[_ms] = f"Mini {EXTRA_NAMES[_ms]}"
 for _c in DYE_COLORS:
     for _kind, _label in (("concrete", "Concrete"), ("wool", "Wool"), ("stained_glass", "Stained Glass")):

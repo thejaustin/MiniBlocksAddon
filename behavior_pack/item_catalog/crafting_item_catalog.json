@@ -192,7 +192,12 @@
               "addon:mini_glowstone",
               "addon:mini_sea_lantern",
               "addon:mini_amethyst_block",
-              "addon:mini_tinted_glass"
+              "addon:mini_tinted_glass",
+              "addon:mini_shroomlight",
+              "addon:mini_ochre_froglight",
+              "addon:mini_verdant_froglight",
+              "addon:mini_pearlescent_froglight",
+              "addon:mini_magma_block"
             ]
           },
           {
@@ -345,7 +350,9 @@
               "addon:mini_sand",
               "addon:mini_packed_ice_bricks",
               "addon:mini_snow_bricks",
-              "addon:mini_gravel"
+              "addon:mini_gravel",
+              "addon:mini_packed_ice",
+              "addon:mini_blue_ice"
             ]
           }
         ]

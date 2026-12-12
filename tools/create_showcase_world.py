@@ -2,8 +2,8 @@
 """Create a clean, ready-to-play Bedrock 1.26.70 Flat Creative Showcase World for Mini Blocks.
 
 Installs `MiniBlocks Showcase` into every local Minecraft Bedrock user profile on Windows,
-enabling MiniBlocks_Dev (v2.9.0), MiniBlocks_Showcase_BP (auto-builds all 8 showcase zones
-on first spawn), and TreeFeller_Dev (if installed).
+enabling MiniBlocks_Dev (v2.9.0), MiniBlocks_Showcase_BP (tools/showcase_bp; auto-builds the gallery
+on first spawn and rebuilds it when the layout changes), and TreeFeller_Dev (if installed).
 """
 
 import json
@@ -163,18 +163,24 @@ def main():
     template = find_template_level_dat()
     level_dat_bytes = build_showcase_level_dat(template)
 
-    # Copy MiniBlocks pack_icon.png into MiniBlocks_Showcase_BP too
+    # Install the Showcase builder pack from the repo (tools/showcase_bp) + the MiniBlocks icon
     icon_src = os.path.join(REPO, "behavior_pack", "pack_icon.png")
     showcase_bp = os.path.join(SHARED_MOJANG, "development_behavior_packs", "MiniBlocks_Showcase_BP")
+    showcase_src = os.path.join(REPO, "tools", "showcase_bp")
+    if os.path.isdir(showcase_src):
+        if os.path.isdir(showcase_bp):
+            shutil.rmtree(showcase_bp)
+        shutil.copytree(showcase_src, showcase_bp)
     if os.path.isfile(icon_src) and os.path.isdir(showcase_bp):
         shutil.copy2(icon_src, os.path.join(showcase_bp, "pack_icon.png"))
 
     bp_man = json.load(open(os.path.join(REPO, "behavior_pack", "manifest.json"), encoding="utf-8"))
     rp_man = json.load(open(os.path.join(REPO, "resource_pack", "manifest.json"), encoding="utf-8"))
+    show_man = json.load(open(os.path.join(REPO, "tools", "showcase_bp", "manifest.json"), encoding="utf-8"))
 
     world_bps = [
         {"pack_id": bp_man["header"]["uuid"], "version": bp_man["header"]["version"]},
-        {"pack_id": "a1b2c3d4-9e8f-4a7b-8c6d-5e4f3a2b1c01", "version": [1, 0, 0]},
+        {"pack_id": show_man["header"]["uuid"], "version": show_man["header"]["version"]},
     ]
     world_rps = [
         {"pack_id": rp_man["header"]["uuid"], "version": rp_man["header"]["version"]},

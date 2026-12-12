@@ -210,6 +210,19 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 * [Feature] Mini Gravel & Mini Concrete Powder:
   - Mini Gravel and all 16 Mini Concrete Powders fall like Mini Sand.
   - Mini Concrete Powder hardens into Mini Concrete (keeping its shape) when it touches water or sinks into it — handy for building concrete detail underwater.
+  - A falling Mini Block that lands on the same material's Mini Block in the same corner drops into the empty space above it and the two join into a 2/8 corner post.
+  - Pistons now update Wall Slab corners and let Mini Sand, Gravel and Concrete Powder fall after pushing or pulling them.
+* [Polish] First-Time Tips:
+  - The first time you build with a Mini Block or a Wall Slab, a few short tips appear in chat (once per player).
+* [Feature] Lighting:
+  - Light-giving Mini Blocks now glow according to their size: a single cube of Mini Glowstone gives light 9, growing to 15 as you add cubes, instead of every piece shining like a full block.
+  - New light Mini Blocks: Shroomlight, Ochre, Verdant and Pearlescent Froglight, and Magma Block (dim glow).
+* [Feature] Ice & Magma:
+  - Mini Packed Ice and Mini Blue Ice are slippery like the real blocks (Blue Ice is slipperiest) — build ice paths and bobsled tracks out of pieces.
+  - Mini Magma Block stings anything that steps on it, unless it's sneaking, has Fire Resistance, or is a fire-proof mob.
+* [Polish] Placement Preview & Break Effects:
+  - While holding a Mini Block, a small green sparkle shows exactly which corner it will snap into. Only you can see your own preview.
+  - Breaking a Mini Block bursts into particles in proportion to its size.
 * [Balance] Vanilla Blast Resistance:
   - Glass, Glowstone and Sea Lantern pieces break easily in explosions; End Stone Brick, Deepslate, Blackstone, Copper and metal-block pieces resist explosions like their vanilla blocks.
 

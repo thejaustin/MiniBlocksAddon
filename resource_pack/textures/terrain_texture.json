@@ -322,6 +322,36 @@
     "miniblocks_black_concrete_powder": {
       "textures": "textures/blocks/concrete_powder_black"
     },
+    "miniblocks_shroomlight": {
+      "textures": "textures/blocks/shroomlight"
+    },
+    "miniblocks_magma_block": {
+      "textures": "textures/blocks/magma"
+    },
+    "miniblocks_packed_ice": {
+      "textures": "textures/blocks/ice_packed"
+    },
+    "miniblocks_blue_ice": {
+      "textures": "textures/blocks/blue_ice"
+    },
+    "miniblocks_verdant_froglight_side": {
+      "textures": "textures/blocks/verdant_froglight_side"
+    },
+    "miniblocks_verdant_froglight_top": {
+      "textures": "textures/blocks/verdant_froglight_top"
+    },
+    "miniblocks_ochre_froglight_side": {
+      "textures": "textures/blocks/ochre_froglight_side"
+    },
+    "miniblocks_ochre_froglight_top": {
+      "textures": "textures/blocks/ochre_froglight_top"
+    },
+    "miniblocks_pearlescent_froglight_side": {
+      "textures": "textures/blocks/pearlescent_froglight_side"
+    },
+    "miniblocks_pearlescent_froglight_top": {
+      "textures": "textures/blocks/pearlescent_froglight_top"
+    },
     "miniblocks_white_concrete": {
       "textures": "textures/blocks/concrete_white"
     },

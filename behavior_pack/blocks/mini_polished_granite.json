@@ -1788,6 +1788,141 @@
         }
       },
       {
+        "condition": "q.block_state('addon:shape') == 'single'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 12
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'octant'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 12
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'pillar'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 25
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'corner_pillar'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 25
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_x'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 25
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_z'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 25
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_edge'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 25
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'corner'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 38
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_x'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 38
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_z'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 38
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_edge'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 38
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'slab_half'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 50
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'five'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 62
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'six'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 75
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'seven'",
+        "components": {
+          "minecraft:destruction_particles": {
+            "texture": "miniblocks_polished_granite",
+            "particle_count": 88
+          }
+        }
+      },
+      {
         "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))) || (q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
         "components": {
           "minecraft:liquid_detection": {

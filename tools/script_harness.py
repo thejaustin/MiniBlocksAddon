@@ -194,6 +194,32 @@ __set({ x: 45, y: 0, z: 40 }, "minecraft:flowing_water", { liquid_depth: 3 });
 check("powder beside water hardens", tryHardenPowder(__dim, __dim.getBlock({ x: 44, y: 0, z: 40 })) && __get({ x: 44, y: 0, z: 40 }).perm.type === "addon:mini_blue_concrete");
 check("fall keys clean", fallingSandKeys.size === 0, fallingSandKeys.size);
 
+// 6f. A falling octant onto the same corner of the same material forms a corner pillar (1 + 1 cubes).
+__set({ x: 50, y: 0, z: 50 }, "minecraft:stone");
+const __oc = { "addon:shape": "octant", "minecraft:cardinal_direction": "west", "minecraft:block_face": "up", "minecraft:vertical_half": "bottom" };
+__set({ x: 50, y: 1, z: 50 }, "addon:mini_sand", __oc);
+__set({ x: 50, y: 4, z: 50 }, "addon:mini_sand", __oc);
+scheduleMiniSandFall(__dim, { x: 50, y: 4, z: 50 });
+__tick(12);
+check("same-corner sand settles into pillar", __get({ x: 50, y: 1, z: 50 }).perm.states["addon:shape"] === "corner_pillar", JSON.stringify(__get({ x: 50, y: 1, z: 50 }).perm.states));
+check("settled sand leaves nothing above", __get({ x: 50, y: 2, z: 50 }).perm.type === "minecraft:air");
+__set({ x: 52, y: 1, z: 50 }, "addon:mini_sand", __oc);
+__set({ x: 52, y: 2, z: 50 }, "addon:mini_sand", { ...__oc, "minecraft:cardinal_direction": "east" });
+scheduleMiniSandFall(__dim, { x: 52, y: 2, z: 50 });
+check("different-corner sand stays put", __get({ x: 52, y: 2, z: 50 }).perm.type === "addon:mini_sand" && __get({ x: 52, y: 1, z: 50 }).perm.states["addon:shape"] === "octant");
+
+// 6g. Placement preview: holding a Mini Block and aiming at a floor shows a sparkle in the aimed corner.
+__set({ x: 60, y: 0, z: 60 }, "minecraft:stone");
+const __parts = [];
+const __pl = {
+  isValid: true, isSneaking: false, selectedSlotIndex: 0, dimension: __dim,
+  getComponent: () => ({ container: { getItem: () => new ItemStack("addon:mini_stone", 4) } }),
+  getBlockFromViewDirection: () => ({ block: __dim.getBlock({ x: 60, y: 0, z: 60 }), face: "Up", faceLocation: { x: 0.8, y: 1, z: 0.2 } }),
+  spawnParticle: (id, loc) => __parts.push(loc),
+};
+previewMiniPlacement(__pl);
+check("preview sparkle in NE bottom corner", __parts.length === 1 && __parts[0].x === 60.75 && __parts[0].y === 1.25 && __parts[0].z === 60.25, JSON.stringify(__parts));
+
 // 7. Pieces at the world's height limit don't throw.
 let threw = false;
 try { refreshAdjacentWallSlabs(__dim, { x: 0, y: 319, z: 0 }); refreshAdjacentWallSlabs(__dim, { x: 0, y: -64, z: 0 }); } catch (e) { threw = String(e); }

@@ -155,7 +155,7 @@ def main():
                 errors.append(f"{fname}: missing placement_direction trait")
             if "addon:mini_block_place" not in comps:
                 errors.append(f"{fname}: missing addon:mini_block_place")
-            if fname not in ("mini_glass.json", "mini_glowstone.json", "mini_sea_lantern.json") and not fname.endswith(("_stained_glass.json", "_tinted_glass.json")):
+            if fname not in ("mini_glass.json", "mini_glowstone.json", "mini_sea_lantern.json") and not fname.endswith(("_stained_glass.json", "_tinted_glass.json", "_froglight.json")):
                 tags = comps.get("minecraft:tags", [])
                 valid_tools = {
                     "minecraft:is_axe_item_destructible",

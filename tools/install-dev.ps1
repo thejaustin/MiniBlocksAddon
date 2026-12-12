@@ -23,12 +23,28 @@ foreach ($p in @(@('behavior_pack', 'development_behavior_packs'), @('resource_p
   Write-Host "Synced $($p[0]) -> $dst"
 }
 
+# Showcase world builder pack (tools/showcase_bp) -> development_behavior_packs/MiniBlocks_Showcase_BP
+$showSrc = Join-Path $repo 'tools\showcase_bp'
+if (Test-Path $showSrc) {
+  $showDst = Join-Path (Join-Path $mojang 'development_behavior_packs') 'MiniBlocks_Showcase_BP'
+  if (Test-Path $showDst) { Remove-Item $showDst -Recurse -Force }
+  Copy-Item $showSrc $showDst -Recurse
+  $icon = Join-Path $repo 'behavior_pack\pack_icon.png'
+  if (Test-Path $icon) { Copy-Item $icon (Join-Path $showDst 'pack_icon.png') }
+  Write-Host "Synced tools\showcase_bp -> $showDst"
+}
+
 # Keep existing world pack lists aligned with the current manifest version
 $bpMan = Get-Content (Join-Path $repo 'behavior_pack\manifest.json') -Raw | ConvertFrom-Json
 $rpMan = Get-Content (Join-Path $repo 'resource_pack\manifest.json') -Raw | ConvertFrom-Json
 $verMap = @{
   $bpMan.header.uuid = $bpMan.header.version
   $rpMan.header.uuid = $rpMan.header.version
+}
+$showMan = Join-Path $repo 'tools\showcase_bp\manifest.json'
+if (Test-Path $showMan) {
+  $sm = Get-Content $showMan -Raw | ConvertFrom-Json
+  $verMap[$sm.header.uuid] = $sm.header.version
 }
 $usersRoot = Join-Path $env:APPDATA 'Minecraft Bedrock\Users'
 if (Test-Path $usersRoot) {

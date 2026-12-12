@@ -432,6 +432,27 @@
   "addon:mini_black_concrete_powder": {
     "sound": "sand"
   },
+  "addon:mini_shroomlight": {
+    "sound": "shroomlight"
+  },
+  "addon:mini_ochre_froglight": {
+    "sound": "froglight"
+  },
+  "addon:mini_verdant_froglight": {
+    "sound": "froglight"
+  },
+  "addon:mini_pearlescent_froglight": {
+    "sound": "froglight"
+  },
+  "addon:mini_magma_block": {
+    "sound": "stone"
+  },
+  "addon:mini_packed_ice": {
+    "sound": "glass"
+  },
+  "addon:mini_blue_ice": {
+    "sound": "glass"
+  },
   "addon:oak_wall_slab": {
     "sound": "wood"
   },

@@ -258,6 +258,13 @@ export const MINI_BLOCK_IDS = new Set([
   "addon:mini_green_concrete_powder",
   "addon:mini_red_concrete_powder",
   "addon:mini_black_concrete_powder",
+  "addon:mini_shroomlight",
+  "addon:mini_ochre_froglight",
+  "addon:mini_verdant_froglight",
+  "addon:mini_pearlescent_froglight",
+  "addon:mini_magma_block",
+  "addon:mini_packed_ice",
+  "addon:mini_blue_ice",
 ]);
 
 export const SLAB_TO_FULL_BLOCK = {
@@ -517,6 +524,13 @@ export const SLAB_TO_FULL_BLOCK = {
   "addon:mini_green_concrete_powder": "minecraft:green_concrete_powder",
   "addon:mini_red_concrete_powder": "minecraft:red_concrete_powder",
   "addon:mini_black_concrete_powder": "minecraft:black_concrete_powder",
+  "addon:mini_shroomlight": "minecraft:shroomlight",
+  "addon:mini_ochre_froglight": "minecraft:ochre_froglight",
+  "addon:mini_verdant_froglight": "minecraft:verdant_froglight",
+  "addon:mini_pearlescent_froglight": "minecraft:pearlescent_froglight",
+  "addon:mini_magma_block": "minecraft:magma",
+  "addon:mini_packed_ice": "minecraft:packed_ice",
+  "addon:mini_blue_ice": "minecraft:blue_ice",
 };
 
 export const WALL_SLAB_TO_MINI_BLOCK = {
@@ -1482,6 +1496,13 @@ export const SLAB_SOUNDS = {
   "addon:mini_green_concrete_powder": "use.sand",
   "addon:mini_red_concrete_powder": "use.sand",
   "addon:mini_black_concrete_powder": "use.sand",
+  "addon:mini_shroomlight": "place.shroomlight",
+  "addon:mini_ochre_froglight": "place.froglight",
+  "addon:mini_verdant_froglight": "place.froglight",
+  "addon:mini_pearlescent_froglight": "place.froglight",
+  "addon:mini_magma_block": "use.stone",
+  "addon:mini_packed_ice": "use.stone",
+  "addon:mini_blue_ice": "use.stone",
 };
 
 export const SLAB_BREAK_SOUNDS = {
@@ -1741,6 +1762,13 @@ export const SLAB_BREAK_SOUNDS = {
   "addon:mini_green_concrete_powder": "dig.sand",
   "addon:mini_red_concrete_powder": "dig.sand",
   "addon:mini_black_concrete_powder": "dig.sand",
+  "addon:mini_shroomlight": "dig.shroomlight",
+  "addon:mini_ochre_froglight": "break.froglight",
+  "addon:mini_verdant_froglight": "break.froglight",
+  "addon:mini_pearlescent_froglight": "break.froglight",
+  "addon:mini_magma_block": "dig.stone",
+  "addon:mini_packed_ice": "random.glass",
+  "addon:mini_blue_ice": "random.glass",
 };
 
 export const COPPER_SCRAPE_NEXT = {

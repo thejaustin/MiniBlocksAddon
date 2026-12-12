@@ -37,16 +37,18 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
 
 ### Core Features (v2.9.0 — Bedrock 26.70)
 * **112 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, all 16 colors of Concrete, Wool and Stained Glass, Calcite, Packed Ice & Snow Bricks, Bamboo Mosaic, Tinted Glass, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars (backed by native 1.26.70 `minecraft:neighbor_change`); crouching locks straight (`locked`) and prevents combining.
-* **143 Mini Blocks (112/112 Wall Slab Parity + 31 Extended Blocks, including falling Gravel and Concrete Powder)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** + **Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps** (build flush from any corner or wall `1/8 → 8/8` without jumping off the wall), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
+* **150 Mini Blocks (112/112 Wall Slab Parity + 38 Extended Blocks, including falling Gravel and Concrete Powder, Froglights, Shroomlight, Magma and slippery Ice)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** + **Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps** (build flush from any corner or wall `1/8 → 8/8` without jumping off the wall), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
 * **Zero-Flicker Native Placement, Underwater Waterlogging, Copper Scraping & Furnace Fuel Parity**:
   * Synchronous `beforeOnPlayerPlace` custom components eliminate placement flashes, align Wall Slabs flush onto Vanilla Stairs & Open Trapdoors, and preserve waterlogging across every stacking, combining, corner, Sneak-Pop, and Silk Touch conversion.
   * Right-click Oxidized/Weathered/Exposed Cut Copper Wall Slabs or Mini Cut Copper with any Axe to scrape oxidation with authentic `scrape` audio & turquoise sparkle particles while preserving exact shape & rotation.
   * Overworld wood Wall Slabs (`7.5s`) and Wood Mini Blocks + Mini Bookshelf (`1.875s`) burn in furnaces with exact volume parity (Nether woods remain non-flammable).
-  * Mini Obsidian is blast-proof (`1200.0`) & piston-immovable; all 255 blocks carry authentic `minecraft:map_color` values, proper axe/pickaxe/shovel/hoe tool tags, and `minecraft:enchantment_power_transmitter: true`.
+  * Mini Obsidian is blast-proof (`1200.0`) & piston-immovable; all 262 blocks carry authentic `minecraft:map_color` values, proper axe/pickaxe/shovel/hoe tool tags, and `minecraft:enchantment_power_transmitter: true`.
 * **Water, Nature & Gravity (v2.9)**:
   * Water flows *through* Wall Slabs and Mini Blocks and is only stopped by the sides a piece fully covers — build channels, gutters, fountains and glass aquariums.
   * Waterlogged pieces cool lava beside or above them; Mini Sand, Gravel and Concrete Powder fall like sand (through water and lava without destroying them), and Concrete Powder hardens in water; Mini Dirt and Mini Grass spread and die by vanilla rules; copper pieces oxidize, and Honeycomb waxes them (Axe removes wax).
   * Rain doesn't pass through pieces, and snow builds up on pieces with a solid top.
+  * Light Mini Blocks glow according to their size; Mini Packed/Blue Ice are slippery; Mini Magma stings.
+  * A private sparkle previews the exact corner a held Mini Block will snap into.
 * **Geometrically Accurate 1-by-1 Octant Combining & Synthesis**:
   * Mini Blocks always snap into the corner you aim at, and grow toward the corner you aim at (side by side or stacked; diagonal cubes go in their own block space).
   * Stack Mini Blocks `1→2→3→4→5→6→7→8` one cube per tap (`pillar`, `beam`, `corner`, `step`), auto-forming real **Wall Slabs** (`4/8` vertical), real **Vanilla Stairs** (`6/8`, 53 verified variants), and **Full Vanilla Blocks** (`8/8`). Materials whose vanilla block wouldn't drop itself (Glass, Glowstone, Sea Lantern, Bookshelf, Grass, Stone) stop at `7/8` so you never lose Mini Blocks.
@@ -458,6 +460,15 @@ On Windows PC, sync directly into Minecraft's `development_*_packs/MiniBlocks_De
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/install-dev.ps1
 ```
+
+Script tests without Minecraft (runs `main.js` in QuickJS against a mock `@minecraft/server`):
+
+```bash
+pip install quickjs
+python3 tools/script_harness.py
+```
+
+**Showcase world:** `python tools/create_showcase_world.py` creates a flat Creative world, *MiniBlocks Showcase*, that builds a gallery around spawn on first join: every Wall Slab and Mini Block, every shape, water flowing through pieces, lava, gravity towers, copper waxing, a dark light room and an ice track. The builder pack lives in `tools/showcase_bp` (synced by `install-dev.ps1`); it rebuilds itself when its layout changes, and `/scriptevent miniblocks:rebuild` rebuilds it on demand.
 
 ---
 

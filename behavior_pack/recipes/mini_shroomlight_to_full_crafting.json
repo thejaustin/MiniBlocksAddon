@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:mini_shroomlight_to_full_crafting"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "###",
+      "# #",
+      "###"
+    ],
+    "key": {
+      "#": {
+        "item": "addon:mini_shroomlight"
+      }
+    },
+    "unlock": [
+      {
+        "item": "addon:mini_shroomlight"
+      }
+    ],
+    "result": {
+      "item": "minecraft:shroomlight",
+      "count": 1
+    }
+  }
+}

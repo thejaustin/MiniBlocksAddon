@@ -382,6 +382,10 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     onStepOn(event) {
       const block = event.block;
       if (!block?.isValid) return;
+      if (block.typeId === "addon:mini_magma_block") {
+        stingFromMagma(event.entity, event.dimension, block);
+        return;
+      }
       if (block.typeId === "addon:mini_amethyst_block") {
         try {
           event.dimension.playSound("chime.amethyst_block", {
@@ -414,6 +418,112 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     }
   });
 });
+
+// Pistons move blocks without always firing neighbour updates on the moved pieces: once the move finishes,
+// re-check Wall Slab corners and let falling Mini Blocks fall around everything the piston touched.
+world.afterEvents.pistonActivate.subscribe((event) => {
+  const piston = event.piston;
+  const dimension = event.dimension ?? piston?.block?.dimension;
+  if (!piston || !dimension) return;
+  let locs = [];
+  try {
+    locs = piston.getAttachedBlocksLocations();
+  } catch {
+    return;
+  }
+  if (piston.block?.location) locs.push(piston.block.location);
+  if (!locs.length || locs.length > 16) return;
+  system.runTimeout(() => {
+    const seen = new Set();
+    for (const base of locs) {
+      for (const off of [{ x: 0, y: 0, z: 0 }, ...ALL_SIX_OFFSETS]) {
+        const loc = { x: base.x + off.x, y: base.y + off.y, z: base.z + off.z };
+        const k = `${loc.x},${loc.y},${loc.z}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const b = safeGetBlock(dimension, loc);
+        if (!b) continue;
+        try {
+          if (WALL_SLAB_IDS.has(b.typeId)) refreshAdjacentWallSlabs(dimension, loc);
+          else if (FALLING_MINI_IDS.has(b.typeId)) scheduleMiniSandFall(dimension, loc);
+        } catch {
+          // Ignore
+        }
+      }
+    }
+  }, 4);
+});
+
+// Placement preview: while a player holds a Mini Block, a small sparkle marks the exact corner it will snap to.
+const OCTANT_CENTER = {
+  north: { x: 0.25, z: 0.25 }, // NW
+  east:  { x: 0.75, z: 0.25 }, // NE
+  south: { x: 0.75, z: 0.75 }, // SE
+  west:  { x: 0.25, z: 0.75 }, // SW
+};
+
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    try {
+      previewMiniPlacement(player);
+    } catch {
+      // Never let the preview break anything
+    }
+  }
+}, 6);
+
+function previewMiniPlacement(player) {
+  if (!player?.isValid) return;
+  const container = player.getComponent("minecraft:inventory")?.container;
+  const held = container?.getItem(player.selectedSlotIndex);
+  if (!held || !MINI_BLOCK_IDS.has(held.typeId)) return;
+  const hit = player.getBlockFromViewDirection({ maxDistance: 6 });
+  if (!hit?.block || !hit.faceLocation) return;
+  const block = hit.block;
+  // Growing an existing piece (same Mini Block, not sneaking) has its own rules: no corner preview there.
+  if (!player.isSneaking && block.typeId === held.typeId) return;
+  const off = FACE_OFFSET[hit.face];
+  if (!off) return;
+  const target = isReplaceable(block)
+    ? block.location
+    : { x: block.location.x + off.x, y: block.location.y + off.y, z: block.location.z + off.z };
+  const cell = safeGetBlock(player.dimension, target);
+  if (!cell || !(cell.isAir || cell.isLiquid || isReplaceable(cell))) return;
+  if (!player.isSneaking && cell.typeId === held.typeId) return;
+  const info = computeMiniCornerPlacement(hit.face, hit.faceLocation, block);
+  const c = info?.useOctant && OCTANT_CENTER[info.octantDir];
+  if (!c) return;
+  // Player.spawnParticle: only the holder sees their own preview.
+  player.spawnParticle("minecraft:villager_happy", {
+    x: target.x + c.x,
+    y: target.y + (info.verticalHalf === "top" ? 0.75 : 0.25),
+    z: target.z + c.z,
+  });
+}
+
+// Mini Magma Block hurts whatever steps onto it, like vanilla magma: not while sneaking, not with Fire Resistance,
+// and not fire-immune mobs (magma cubes, striders, blazes...).
+const MAGMA_IMMUNE = new Set(["minecraft:magma_cube", "minecraft:strider", "minecraft:blaze", "minecraft:wither_skeleton", "minecraft:ghast", "minecraft:zombie_pigman", "minecraft:item", "minecraft:xp_orb"]);
+
+function stingFromMagma(entity, dimension, block) {
+  if (!entity?.isValid || entity.isSneaking || MAGMA_IMMUNE.has(entity.typeId)) return;
+  try {
+    if (entity.getEffect("fire_resistance")) return;
+  } catch {
+    // Not an effect holder
+  }
+  try {
+    entity.applyDamage(1, { cause: "magma" });
+  } catch {
+    // Not damageable
+  }
+  try {
+    const l = block.location;
+    dimension.spawnParticle("minecraft:basic_smoke_particle", { x: l.x + 0.5, y: l.y + 0.6, z: l.z + 0.5 });
+  } catch {
+    // Ignore
+  }
+}
 
 const NON_BLOCKING_ENTITIES = new Set(["minecraft:item", "minecraft:xp_orb"]);
 
@@ -1101,6 +1211,31 @@ function hardenPowderNow(dimension, block) {
   }
 }
 
+// A falling octant that lands on the same material's bottom octant in the same corner drops into the empty top
+// half of that cell, forming a 2/8 corner pillar (1 + 1 cubes, volume kept). Returns true if it merged.
+function trySettleIntoBelow(dimension, cur, below, curLeaves) {
+  if (!cur || !below || below.typeId !== cur.typeId) return false;
+  const perm = cur.permutation;
+  if ((perm.getState("addon:shape") || "single") !== "octant") return false;
+  const trans = aimedOctantTransition(below.permutation, {
+    octantDir: perm.getState("minecraft:cardinal_direction") || "north",
+    verticalHalf: "top",
+  });
+  if (trans?.nextShape !== "corner_pillar") return false;
+  try {
+    setPermPreservingWater(
+      below,
+      below.permutation.withState("addon:shape", "corner_pillar").withState("minecraft:cardinal_direction", trans.nextDir)
+    );
+    cur.setType(curLeaves || "minecraft:air");
+    const l = below.location;
+    dimension.playSound(fallSoundFor(below.typeId), { x: l.x + 0.5, y: l.y + 0.5, z: l.z + 0.5 }, { volume: 0.8, pitch: 1.05 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function scheduleMiniSandFall(dimension, startLoc) {
   // fallingSandKeys holds the CURRENT position of every falling Mini Sand, so the onPlace / onNeighborChanged
   // events fired by each fall step can't start a second loop for the same sand.
@@ -1125,7 +1260,18 @@ function scheduleMiniSandFall(dimension, startLoc) {
   }
 
   const below = safeGetBlock(dimension, { x: startLoc.x, y: startLoc.y - 1, z: startLoc.z });
-  if (!canSandFallInto(below)) return;
+  if (!canSandFallInto(below)) {
+    const settledStart = safeGetBlock(dimension, startLoc);
+    if (settledStart && !fallingSandKeys.has(curKey)) {
+      fallingSandKeys.add(curKey);
+      try {
+        trySettleIntoBelow(dimension, settledStart, below, null);
+      } finally {
+        fallingSandKeys.delete(curKey);
+      }
+    }
+    return;
+  }
 
   fallingSandKeys.add(curKey);
   let curLoc = { x: startLoc.x, y: startLoc.y, z: startLoc.z };
@@ -1157,6 +1303,10 @@ function scheduleMiniSandFall(dimension, startLoc) {
       const nextLoc = { x: curLoc.x, y: curLoc.y - 1, z: curLoc.z };
       const next = safeGetBlock(dimension, nextLoc);
       if (!canSandFallInto(next)) {
+        if (trySettleIntoBelow(dimension, cur, next, curLeaves)) {
+          stop(runId);
+          return;
+        }
         // Landed: sound + dust puff on tall falls.
         dimension.playSound(fallSoundFor(fallingType), {
           x: curLoc.x + 0.5,
@@ -1363,6 +1513,40 @@ function isStairBlock(block) {
 function isReplaceable(block) {
   if (!block) return false;
   return block.isAir || REPLACEABLE_BLOCKS.has(block.typeId);
+}
+
+// One-time chat tips the first time a player builds with a Mini Block / Wall Slab (remembered per player).
+const FIRST_USE_TIPS = {
+  mini: [
+    "§6Mini Blocks:§r tap a Mini Block (or the floor/wall beside it) with the same Mini Block to grow it toward where you aim.",
+    "§6Mini Blocks:§r sneak while placing to put a new Mini Block in the corner you aim at instead of growing.",
+    "§6Mini Blocks:§r Sneak + Break removes one cube at a time (in Creative, hold that Mini Block).",
+  ],
+  wall: [
+    "§6Wall Slabs:§r they join into corners with neighbouring Wall Slabs and stairs; sneak while placing to keep one straight.",
+    "§6Wall Slabs:§r on a floor or ceiling, aim near an edge to place the Wall Slab along it.",
+  ],
+};
+
+function maybeShowFirstUseTips(player, kind) {
+  if (!kind || !player?.isValid) return;
+  const prop = `addon:tips_${kind}`;
+  try {
+    if (player.getDynamicProperty(prop) === true) return;
+    player.setDynamicProperty(prop, true);
+  } catch {
+    return;
+  }
+  system.run(() => {
+    if (!player?.isValid) return;
+    for (const line of FIRST_USE_TIPS[kind]) {
+      try {
+        player.sendMessage(line);
+      } catch {
+        // Ignore
+      }
+    }
+  });
 }
 
 function showHint(player, text) {
@@ -1771,6 +1955,8 @@ const NO_SELF_DROP_FULL_BLOCKS = new Set([
   "minecraft:grass_block",
   "minecraft:stone",
   "minecraft:gravel", // sometimes drops flint instead
+  "minecraft:packed_ice",
+  "minecraft:blue_ice",
 ]);
 
 function dropsNothingWithoutSilk(fullBlockId) {
@@ -2403,6 +2589,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
 
   const itemTypeId = itemStack.typeId;
   if (!SLAB_TO_FULL_BLOCK[itemTypeId]) return;
+  maybeShowFirstUseTips(player, MINI_BLOCK_IDS.has(itemTypeId) ? "mini" : WALL_SLAB_IDS.has(itemTypeId) ? "wall" : null);
 
   // Wall Slab onto a floor/ceiling: remember which edge the crosshair is nearest (outside a center deadzone).
   if (WALL_SLAB_IDS.has(itemTypeId)) {
