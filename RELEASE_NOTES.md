@@ -1,9 +1,9 @@
-# Mini Blocks Add-on v2.9.0 (Bedrock Edition)
+# Mini Blocks Add-on v2.9.1 (Bedrock Edition)
 *A modern Bedrock Edition port of the classic Pocket Edition Mini Blocks Mod by thejaustin.*
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v2.9.0 by thejaustin
+// Mini Blocks Mod v2.9.1 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally made for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -42,9 +42,19 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 
 ---
 
-## What's New in v2.9.0
+## What's New in v2.9.1
 
 ```text
+=== v2.9.1 (Bedrock 26.70 — Solid-Face Fence/Wall Connections, Note Block Instruments & Lego Placement Parity — 2026) ===
+* [Feature] Solid-Face Fence, Wall, Pane & Iron Bar Connections (`minecraft:connection_rule`):
+  - Partial Mini Blocks and open Wall Slab sides never attract floating connections from fences, walls, glass panes, or iron bars; full-height solid faces (`straight`/`inner` Wall Slabs, `6/8` Mini Stairs, `7/8` Mini Blocks) connect cleanly just like vanilla stairs.
+* [Feature] Authentic 1.26.70 Note Block Instruments (`minecraft:instrument_sound`):
+  - Every Wall Slab and Mini Block plays its matching vanilla Note Block instrument when placed under a Note Block (including Wood Bass, Stone Bass Drum, Sand/Gravel/Powder Snare, Glass Hat, Wool Guitar, Gold Bell, Iron Xylophone, Emerald Bit, Ice Chime, Glowstone Pling, and 1.26.70 Copper Trumpets across all 4 oxidation stages).
+* [Polish] Lego Placement & Gravity Parity:
+  - Wall Slab + Mini Block clicks obey the outer-vs-inner face rule (outer faces place adjacent; inner faces combine).
+  - Tapping a neighboring block face pointing into the open cavity of an adjacent Wall Slab, Vanilla Slab, or Vanilla Stair snaps a Mini Block right into it (`4/8 -> 5/8` or `6/8 -> 7/8`).
+  - Added 8x8x8 octant entity obstruction checks on Mini Block placement, plus explosion-crater and Sneak-Pop gravity triggers for falling Mini Sand, Gravel, and Concrete Powder.
+
 === v2.9.0 (Bedrock 26.70 — Lego-Style Corner Building, Water Flow Into Gaps, Oxidized Copper, Survival Smelting/Dyeing & 130+ New Pieces — 2026) ===
 * [Change] Default Minecraft / Lego-Style Placement & Combination:
   - Mini Blocks always snap into the nearest of the 8 corners; clicking an outer cell-boundary face extends outward into the next block (like vanilla slabs & Legos), while clicking an inner open face combines inside the same cell.

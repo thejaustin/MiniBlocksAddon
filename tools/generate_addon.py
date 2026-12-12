@@ -1094,7 +1094,10 @@ def apply_shape_liquid_sealing(block):
     perms = blk.get("permutations", [])
     for p in perms:
         p["components"].pop("minecraft:liquid_detection", None)
+        p["components"].pop("minecraft:connection_rule", None)
     comps["minecraft:liquid_detection"] = make_waterloggable()
+    # Fences, walls, iron bars and glass panes only connect to solid full-height faces (never empty air).
+    comps["minecraft:connection_rule"] = {"accepts_connections_from": "none"}
 
     states = dict(_STATE_VALUES)
     for name, vals in blk["description"].get("states", {}).items():
@@ -1176,6 +1179,12 @@ def apply_shape_liquid_sealing(block):
         if "up" in stops:
             # A fully covered top behaves like vanilla slabs/stairs in snowfall: snow layers can build up on it.
             pc["minecraft:precipitation_interactions"] = {"precipitation_behavior": "obstruct_rain_accumulate_snow"}
+        horiz = [f for f in stops if f in ("north", "south", "east", "west")]
+        if horiz:
+            pc["minecraft:connection_rule"] = {
+                "accepts_connections_from": "all",
+                "enabled_directions": horiz,
+            }
         perms.append({"condition": cond_for(state_list), "components": pc})
     blk["permutations"] = perms
     return block
@@ -1263,6 +1272,39 @@ MAP_COLORS = {
     "moss_block":                "#667f33",
     "sand":                      "#f7e9a3",
 }
+
+
+# Authentic vanilla Bedrock 1.26.70 Note Block instrument sounds (verified against Instrument.json).
+def instrument_sound_for(slug, sound, tool_type):
+    if slug in ("copper_block", "cut_copper"):
+        return "note.trumpet"
+    if slug in ("exposed_copper", "exposed_cut_copper"):
+        return "note.trumpet_exposed"
+    if slug in ("weathered_copper", "weathered_cut_copper"):
+        return "note.trumpet_weathered"
+    if slug in ("oxidized_copper", "oxidized_cut_copper"):
+        return "note.trumpet_oxidized"
+    if slug == "gold_block":
+        return "note.bell"
+    if slug == "iron_block":
+        return "note.iron_xylophone"
+    if slug == "emerald_block":
+        return "note.bit"
+    if slug == "glowstone":
+        return "note.pling"
+    if slug in ("packed_ice", "blue_ice"):
+        return "note.chime"
+    if slug in WOOL_SLUGS:
+        return "note.guitar"
+    if slug in FALLING_MINI_SLUGS:
+        return "note.snare"
+    if is_glass_slug(slug) or slug == "sea_lantern":
+        return "note.hat"
+    if tool_type == "axe":
+        return "note.bassattack"
+    if tool_type == "pickaxe" and slug not in ("diamond_block", "amethyst_block", "packed_ice_brick", "packed_ice_bricks"):
+        return "note.bd"
+    return None
 
 
 def get_map_color(slug):
@@ -1452,6 +1494,9 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         "minecraft:neighbor_change": {"neighbor_directions": ["all"]},
         "addon:wall_slab_connect": {},
     }
+    _inst = instrument_sound_for(slug, sound, tool_type)
+    if _inst:
+        components["minecraft:instrument_sound"] = {"up": _inst}
 
     if flammable:
         components["minecraft:flammable"] = {
@@ -1583,6 +1628,7 @@ floor_slab = {
             "minecraft:chest_obstruction": {"obstruction_rule": "never"},
             "minecraft:redstone_conductivity": {"redstone_conductor": False},
             "minecraft:destruction_particles": {"particle_count": 48},
+            "minecraft:instrument_sound": {"up": "note.bd"},
             "minecraft:tags": ["minecraft:is_pickaxe_item_destructible"],
         },
         "permutations": [
@@ -2002,6 +2048,9 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         "minecraft:neighbor_change": {"neighbor_directions": ["all"]},
         "addon:mini_block_place": {},
     }
+    _inst = instrument_sound_for(slug, sound, tool_type)
+    if _inst:
+        components["minecraft:instrument_sound"] = {"up": _inst}
 
     if slug == "obsidian":
         components["minecraft:movable"] = {"movement_type": "immovable"}

@@ -149,6 +149,22 @@ def main():
         dp = comps.get("minecraft:destruction_particles", {})
         if "texture" in dp and dp["texture"] not in tex_keys:
             errors.append(f"{fname}: unknown particle texture {dp['texture']}")
+        cr = comps.get("minecraft:connection_rule")
+        if cr is not None:
+            if cr.get("accepts_connections_from") not in ("none", "only_fences", "all"):
+                errors.append(f"{fname}: invalid connection_rule {cr}")
+        inst = comps.get("minecraft:instrument_sound")
+        if inst is not None:
+            valid_inst = {
+                "note.harp", "note.bd", "note.snare", "note.hat", "note.bassattack",
+                "note.flute", "note.bell", "note.guitar", "note.chime", "note.xylophone",
+                "note.iron_xylophone", "note.cow_bell", "note.didgeridoo", "note.bit",
+                "note.banjo", "note.pling", "note.trumpet", "note.trumpet_exposed",
+                "note.trumpet_weathered", "note.trumpet_oxidized", "note.none",
+            }
+            for face_k, snd_v in inst.items():
+                if face_k not in ("up", "down") or snd_v not in valid_inst:
+                    errors.append(f"{fname}: invalid instrument_sound {inst}")
         if fname.endswith("_wall_slab.json"):
             if "minecraft:neighbor_change" not in comps or "addon:wall_slab_connect" not in comps:
                 errors.append(f"{fname}: missing neighbor_change / addon:wall_slab_connect")

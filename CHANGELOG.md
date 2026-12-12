@@ -166,6 +166,20 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.9.1 (Bedrock 26.70 — Solid-Face Fence/Wall Connections, Note Block Instruments & Lego Placement Parity — 2026) ===
+* [Feature] Solid-Face Fence, Wall, Pane & Iron Bar Connections (`minecraft:connection_rule`):
+  - Partial Mini Blocks and open Wall Slab sides no longer make fences, cobblestone walls, glass panes, or iron bars stretch into empty air (matching vanilla slabs).
+  - Full-height solid vertical walls (`straight`/`locked`/`inner` Wall Slabs, `6/8` Mini Stairs, `7/8` Mini Blocks) connect cleanly on their covered faces only (matching vanilla stairs).
+* [Feature] Vanilla Note Block Instrument Parity (`minecraft:instrument_sound`):
+  - Placing a Note Block on top of any Wall Slab or Mini Block now plays its authentic Bedrock 1.26.70 instrument: Bass (`note.bassattack`) on Wood, Bass Drum (`note.bd`) on Stone/Brick/Concrete, Snare (`note.snare`) on Sand/Gravel/Powder, Hat (`note.hat`) on Glass/Sea Lantern, Guitar (`note.guitar`) on Wool, Bell/Iron Xylophone/Bit/Chime/Pling on Gold/Iron/Emerald/Ice/Glowstone, and Copper Trumpets (`note.trumpet` through `note.trumpet_oxidized`) on Copper pieces.
+* [Polish] Default Minecraft / Lego Placement & Combination Parity:
+  - Holding a Wall Slab and clicking an **outer** cell-boundary face of a matching Mini Block now places the Wall Slab in the adjacent cell instead of merging inside the Mini Block's cell (matching the Mini Block outer/inner face rule).
+  - Holding a Mini Block and tapping a neighboring floor or wall pointing into the open cavity of an adjacent matching Wall Slab, Vanilla Horizontal Slab, or Vanilla Stair now snaps the Mini Block directly into that open space (`4/8 -> 5/8` or `6/8 -> 7/8`).
+  - Added exact 8x8x8 octant obstruction checking (`isOctantObstructed`) on Mini Block placement so pieces never clip inside a player or mob.
+* [Fix] Falling Physics Completeness:
+  - Explosions that clear support under Mini Sand, Mini Gravel, or Mini Concrete Powder now trigger gravity so unsupported pieces fall into the crater like vanilla sand.
+  - Sneak + Break ("Pop 1 Off") on a falling Mini Block now immediately settles any piece left hanging in the top half of its cell.
+
 === v2.9.0 (Bedrock 26.70 — Corner-Only Mini Blocks, Smaller Item Icons, Clear Glass & Liquid/Nature Physics — 2026) ===
 * [Change] Default Minecraft / Lego-Style Corner Building:
   - Removed the centered "middle" Mini Block placement. Every Mini Block now snaps into the nearest of the 8 corners (floor, ceiling, walls, and on top of Wall Slabs and edge shapes). Centered Mini Blocks already in your worlds are kept.

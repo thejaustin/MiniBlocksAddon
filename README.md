@@ -3,7 +3,7 @@
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v1.9 -> v2.9.0 by thejaustin
+// Mini Blocks Mod v1.9 -> v2.9.1 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally created for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -35,7 +35,7 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
 * **Claude (Sonnet 4.6 & Opus 5.5) on Termux (Android Mobile)**: Authored October 2026 commits directly on-device in Termux using Claude Code. Modernized block schemas from 1.19 to 1.21/1.26 format, created Python generation tooling, and drafted early server script slab merging. (Any older Warp terminal sessions occurred ~a year prior on separate project work).
 * **Antigravity on Termux (Android Mobile)**: Continued the mobile Termux workflow over loopback ADB in November 2026. Debugged mobile touch-control combining across all faces, created custom pixel iconography, eliminated terrain texture collisions, and finalized native release packaging on-device.
 
-### Core Features (v2.9.0 — Bedrock 26.70)
+### Core Features (v2.9.1 — Bedrock 26.70)
 * **112 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, all 16 colors of Concrete, Wool and Stained Glass, Calcite, Packed Ice & Snow Bricks, Bamboo Mosaic, Tinted Glass, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars (backed by native 1.26.70 `minecraft:neighbor_change`); crouching locks straight (`locked`) and prevents combining.
 * **150 Mini Blocks (112/112 Wall Slab Parity + 38 Extended Blocks, including falling Gravel and Concrete Powder, Froglights, Shroomlight, Magma and slippery Ice)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** + **Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps** (build flush from any corner or wall `1/8 → 8/8` without jumping off the wall), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
 * **Zero-Flicker Native Placement, Underwater Waterlogging, Copper Scraping & Furnace Fuel Parity**:
@@ -201,6 +201,11 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 Detailed forum archive notes and historical context can be viewed in [CHANGELOG.md](CHANGELOG.md).
 
 ```text
+=== v2.9.1 (Bedrock 26.70 — Solid-Face Fence/Wall Connections, Note Block Instruments & Lego Placement Parity — 2026) ===
+* [Feature] Per-shape `minecraft:connection_rule` so fences, walls, panes, and iron bars connect only to solid full-height vertical faces (never open air).
+* [Feature] Authentic 1.26.70 Note Block `minecraft:instrument_sound` across all 266 blocks (including Copper Trumpets across all 4 oxidation stages).
+* [Polish] Outer-face guard on Wall Slab + Mini Block, adjacent-tap Mini Block snapping into Wall Slabs / Vanilla Slabs / Stairs, 8x8x8 Mini Block obstruction check, and explosion/Sneak-Pop gravity triggers for Mini Sand/Gravel/Concrete Powder.
+
 === v2.9.0 (Bedrock 26.70 — Lego-Style Corner Building, Water Flow Into Gaps, Oxidized Copper, Smelting/Dyeing & 130+ New Pieces — 2026) ===
 * [Change] Default Minecraft / Lego-style placement: Mini Blocks snap to 8 corners, extend outward from outer faces and combine on inner faces, grow toward your aim through 4/8, and complete cleanly to 8/8; Wall Slabs edge-aim on floors/ceilings; 11 Creative material drawers; true-size item icons.
 * [Feature] Water flows into open gaps & notches on Mini Blocks and Wall Slabs (convex-only `use_liquid_clipping` + per-shape face sealing); waterlogged pieces cool lava; falling Mini Sand/Gravel/Concrete Powder pop on torches & harden in water; copper oxidizes 2x faster when wet, waxes with Honeycomb, and cleans from lightning; size-scaled lighting, slippery ice, and Frost-Walker-aware Mini Magma.

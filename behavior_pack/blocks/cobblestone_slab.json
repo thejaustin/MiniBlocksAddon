@@ -124,9 +124,15 @@
       "minecraft:destruction_particles": {
         "particle_count": 48
       },
+      "minecraft:instrument_sound": {
+        "up": "note.bd"
+      },
       "minecraft:tags": [
         "minecraft:is_pickaxe_item_destructible"
-      ]
+      ],
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      }
     },
     "permutations": [
       {

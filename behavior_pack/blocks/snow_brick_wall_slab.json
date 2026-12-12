@@ -149,7 +149,10 @@
       "addon:wall_slab_connect": {},
       "minecraft:tags": [
         "minecraft:is_shovel_item_destructible"
-      ]
+      ],
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      }
     },
     "permutations": [
       {
@@ -367,6 +370,12 @@
                 ]
               }
             ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north"
+            ]
           }
         }
       },
@@ -385,6 +394,13 @@
                   "west"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "west"
             ]
           }
         }
@@ -405,6 +421,13 @@
                 ]
               }
             ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -422,6 +445,12 @@
                   "south"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south"
             ]
           }
         }
@@ -442,6 +471,13 @@
                 ]
               }
             ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -461,6 +497,13 @@
                 ]
               }
             ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -479,6 +522,12 @@
                 ]
               }
             ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "east"
+            ]
           }
         }
       },
@@ -496,6 +545,12 @@
                   "west"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "west"
             ]
           }
         }

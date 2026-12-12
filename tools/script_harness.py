@@ -84,11 +84,12 @@ class FakeBlock {
   below() { return __dim.getBlock({ ...this.location, y: this.location.y - 1 }); }
 }
 const __drops = [];
+const __entities = [];
 const __dim = {
   id: "minecraft:overworld",
   heightRange: { min: -64, max: 320 },
   getBlock(l) { if (l.y < -64 || l.y >= 320) throw new Error("LocationOutOfWorldBoundariesError"); return new FakeBlock(l); },
-  playSound() {}, spawnParticle() {}, spawnItem(it, loc) { __drops.push({ typeId: it.typeId, amount: it.amount, loc }); }, getEntities() { return []; },
+  playSound() {}, spawnParticle() {}, spawnItem(it, loc) { __drops.push({ typeId: it.typeId, amount: it.amount, loc }); }, getEntities() { return __entities; },
 };
 function __set(loc, type, states = {}, wl = false) { __blocks.set(__k(loc), { perm: new BlockPermutation(type, states), wl }); }
 function __get(loc) { return __blocks.get(__k(loc)) || { perm: new BlockPermutation("minecraft:air", {}), wl: false }; }
@@ -226,6 +227,23 @@ for (const fn of (__subs["after.entitySpawn"] || [])) {
 __tick(2);
 check("lightning cleans unwaxed copper", __get({ x: 70, y: 0, z: 70 }).perm.type === "addon:mini_copper_block", __get({ x: 70, y: 0, z: 70 }).perm.type);
 check("lightning skips waxed copper", __get({ x: 71, y: 0, z: 70 }).perm.type === "addon:mini_oxidized_copper", __get({ x: 71, y: 0, z: 70 }).perm.type);
+
+// 6d6. Octant obstruction check blocks placement inside a player's AABB, allows clear corner in same cell.
+__entities.length = 0;
+__entities.push({ isValid: true, typeId: "minecraft:player", getAABB: () => ({ center: { x: 80.25, y: 10.25, z: 80.25 }, extent: { x: 0.2, y: 0.2, z: 0.2 } }) });
+check("octant NW bottom obstructed by player", isOctantObstructed(__dim, { x: 80, y: 10, z: 80 }, "north", "bottom") === true);
+check("octant SE top clear in same cell", isOctantObstructed(__dim, { x: 80, y: 10, z: 80 }, "south", "top") === false);
+__entities.length = 0;
+
+// 6d7. Explosion clearing support under Mini Sand makes the sand fall into the crater.
+__set({ x: 90, y: 0, z: 90 }, "minecraft:stone");
+__set({ x: 90, y: 2, z: 90 }, "minecraft:air");
+__set({ x: 90, y: 3, z: 90 }, "addon:mini_sand", { "addon:shape": "octant", "minecraft:cardinal_direction": "north", "minecraft:block_face": "up", "minecraft:vertical_half": "bottom" });
+for (const fn of (__subs["before.explosion"] || [])) {
+  fn({ dimension: __dim, getImpactedBlocks: () => [__dim.getBlock({ x: 90, y: 2, z: 90 })] });
+}
+__tick(15);
+check("explosion triggers sand fall above crater", __get({ x: 90, y: 1, z: 90 }).perm.type === "addon:mini_sand", __get({ x: 90, y: 1, z: 90 }).perm.type);
 
 // 6e. Mini Gravel falls; Mini Concrete Powder falling into water hardens there; powder beside water hardens.
 const __g0 = { x: 40, y: 0, z: 40 };

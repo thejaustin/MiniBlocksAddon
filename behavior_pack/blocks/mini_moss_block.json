@@ -165,7 +165,10 @@
       "addon:mini_landing_sounds": {},
       "minecraft:tags": [
         "minecraft:is_hoe_item_destructible"
-      ]
+      ],
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      }
     },
     "permutations": [
       {
@@ -1999,6 +2002,12 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north"
+            ]
           }
         }
       },
@@ -2022,6 +2031,13 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -2077,6 +2093,12 @@
                 ]
               }
             ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north"
+            ]
           }
         }
       },
@@ -2096,6 +2118,13 @@
                   "west"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "west"
             ]
           }
         }
@@ -2119,6 +2148,12 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south"
+            ]
           }
         }
       },
@@ -2142,6 +2177,13 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -2160,6 +2202,12 @@
                   "south"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south"
             ]
           }
         }
@@ -2180,6 +2228,13 @@
                   "east"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south",
+              "east"
             ]
           }
         }
@@ -2203,6 +2258,12 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "east"
+            ]
           }
         }
       },
@@ -2226,6 +2287,13 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -2244,6 +2312,12 @@
                   "east"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "east"
             ]
           }
         }
@@ -2264,6 +2338,13 @@
                   "east"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "east"
             ]
           }
         }
@@ -2287,6 +2368,12 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "west"
+            ]
           }
         }
       },
@@ -2310,6 +2397,13 @@
           },
           "minecraft:precipitation_interactions": {
             "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -2328,6 +2422,12 @@
                   "west"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "west"
             ]
           }
         }
@@ -2348,6 +2448,13 @@
                   "west"
                 ]
               }
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "south",
+              "west"
             ]
           }
         }
