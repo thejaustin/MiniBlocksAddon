@@ -6,6 +6,7 @@ import {
   PlayerPermissionLevel,
   BlockPermutation,
   ItemStack,
+  MolangVariableMap,
 } from "@minecraft/server";
 import {
   WALL_SLAB_IDS,
@@ -20,9 +21,10 @@ import {
   VANILLA_SLAB_TO_FULL_BLOCK,
   SLAB_SOUNDS,
   SLAB_BREAK_SOUNDS,
+  COPPER_SCRAPE_NEXT,
 } from "./slab_map.js";
 
-// Mini Blocks Add-on v2.7.2 — Bedrock 26.70 (@minecraft/server 2.12.0)
+// Mini Blocks Add-on v2.8.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
 // Successor to the classic 2015 MCPE Mini Blocks Mod by thejaustin.
 //
 // Mechanics:
@@ -49,7 +51,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   system.runTimeout(() => {
     if (!player?.isValid) return;
     player.sendMessage(
-      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.7.2§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
+      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.8.0§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
     );
   }, 20);
 });
@@ -221,6 +223,28 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
           dir = mDir;
         } else if (mShape === "pillar" && mFace && MINI_FACE_TO_SLAB_DIR[mFace]) {
           dir = MINI_FACE_TO_SLAB_DIR[mFace];
+        }
+      } else if (clickedBlock && isStairBlock(clickedBlock) && !player?.isSneaking) {
+        // Align Wall Slab flush with Vanilla Stair back-wall on top/bottom/side edges!
+        const weirdo = clickedBlock.permutation.getState("weirdo_direction");
+        const stairDir = STAIR_WEIRDO_TO_DIR[weirdo];
+        const basis = stairDir && SLAB_BASIS[stairDir];
+        if (basis && (face === Direction.Up || face === Direction.Down || face === basis.left.face || face === basis.right.face)) {
+          dir = stairDir;
+        } else if (FACE_TO_WALL_SLAB_DIR[face]) {
+          dir = FACE_TO_WALL_SLAB_DIR[face];
+        }
+      } else if (
+        clickedBlock &&
+        isTrapdoorBlock(clickedBlock) &&
+        !player?.isSneaking &&
+        (face === Direction.Up || face === Direction.Down) &&
+        clickedBlock.permutation.getState("open_bit") === true
+      ) {
+        // Align Wall Slab flush onto top/bottom of an open vertical Trapdoor!
+        const td = clickedBlock.permutation.getState("direction");
+        if (td !== undefined && TRAPDOOR_DIR_TO_SLAB_DIR[td]) {
+          dir = TRAPDOOR_DIR_TO_SLAB_DIR[td];
         }
       } else if (FACE_TO_WALL_SLAB_DIR[face]) {
         dir = FACE_TO_WALL_SLAB_DIR[face];
@@ -526,6 +550,106 @@ const SHAPE_PITCH = {
   seven:         1.12,
   full:          1.18,
 };
+
+function isAxeItem(itemStack) {
+  if (!itemStack) return false;
+  try {
+    return itemStack.hasTag("minecraft:is_axe") || itemStack.typeId.endsWith("_axe");
+  } catch {
+    return itemStack.typeId.endsWith("_axe");
+  }
+}
+
+function setPermPreservingWater(block, perm) {
+  let wasWaterlogged = false;
+  try {
+    wasWaterlogged = Boolean(block.isWaterlogged);
+  } catch {
+    // Ignore if unavailable
+  }
+  block.setPermutation(perm);
+  if (wasWaterlogged) {
+    try {
+      block.setWaterlogged(true);
+    } catch {
+      // Target block may not support waterlogging
+    }
+  }
+}
+
+function computeCornerFromFace(faceLocation) {
+  if (!faceLocation) return null;
+  if (faceLocation.x < 0.5) {
+    return faceLocation.z < 0.5 ? "north" : "west"; // NW or SW
+  }
+  return faceLocation.z < 0.5 ? "east" : "south"; // NE or SE
+}
+
+function spawnCopperScrapeParticles(dimension, loc) {
+  const offsets = [
+    { x: 0.5, y: 0.95, z: 0.5, dx: 0, dy: 0.3, dz: 0 },
+    { x: 0.5, y: 0.5, z: 0.05, dx: 0, dy: 0.1, dz: -0.3 },
+    { x: 0.5, y: 0.5, z: 0.95, dx: 0, dy: 0.1, dz: 0.3 },
+    { x: 0.05, y: 0.5, z: 0.5, dx: -0.3, dy: 0.1, dz: 0 },
+    { x: 0.95, y: 0.5, z: 0.5, dx: 0.3, dy: 0.1, dz: 0 },
+    { x: 0.5, y: 0.05, z: 0.5, dx: 0, dy: -0.2, dz: 0 },
+  ];
+  for (const o of offsets) {
+    try {
+      const vars = new MolangVariableMap();
+      vars.setColorRGB("variable.color", { red: 0.35, green: 0.88, blue: 0.72 });
+      vars.setVector3("variable.direction", { x: o.dx, y: o.dy, z: o.dz });
+      dimension.spawnParticle(
+        "minecraft:wax_particle",
+        { x: loc.x + o.x, y: loc.y + o.y, z: loc.z + o.z },
+        vars
+      );
+    } catch {
+      // Ignore if particle unavailable
+    }
+  }
+}
+
+function tryScrapeCopperBlock(player, targetBlock, selectedSlot) {
+  const nextId = COPPER_SCRAPE_NEXT[targetBlock.typeId];
+  if (!nextId || !canBuild(player)) return false;
+
+  const location = targetBlock.location;
+  const dimension = targetBlock.dimension;
+  const sourceId = targetBlock.typeId;
+
+  system.run(() => {
+    if (!player?.isValid || !canBuild(player)) return;
+    const current = dimension.getBlock(location);
+    if (current?.typeId !== sourceId) return;
+
+    const states = current.permutation.getAllStates();
+    try {
+      const nextPerm = BlockPermutation.resolve(nextId, states);
+      setPermPreservingWater(current, nextPerm);
+    } catch {
+      return;
+    }
+
+    damageHeldTool(player, selectedSlot);
+    if (WALL_SLAB_IDS.has(nextId)) {
+      refreshAdjacentWallSlabs(dimension, location);
+    }
+    try {
+      dimension.playSound("scrape", {
+        x: location.x + 0.5,
+        y: location.y + 0.5,
+        z: location.z + 0.5,
+      }, { volume: 1.0, pitch: 0.95 + Math.random() * 0.12 });
+    } catch {
+      // Ignore
+    }
+    spawnCopperScrapeParticles(dimension, location);
+    showHint(player, "§3Scraped Copper Oxidation");
+  });
+
+  return true;
+}
 
 function canBuild(player) {
   const mode = player.getGameMode();
@@ -885,7 +1009,7 @@ function refreshWallSlabShape(dimension, loc) {
 
   const newShape = computeWallSlabShape(dimension, loc, dir);
   if (newShape !== curShape) {
-    block.setPermutation(block.permutation.withState("addon:shape", newShape));
+    setPermPreservingWater(block, block.permutation.withState("addon:shape", newShape));
   }
 }
 
@@ -1033,7 +1157,7 @@ function tryAddMiniToSlab(player, slabBlock, miniTypeId, upsideDown, sourceLabel
         "minecraft:cardinal_direction": cardinalDir,
         "addon:shape": "five",
       });
-      current.setPermutation(perm);
+      setPermPreservingWater(current, perm);
     } catch {
       return;
     }
@@ -1070,7 +1194,7 @@ function tryAddMiniToStair(player, stairBlock, miniTypeId) {
         "minecraft:cardinal_direction": stairDir,
         "addon:shape": "seven",
       });
-      current.setPermutation(perm);
+      setPermPreservingWater(current, perm);
     } catch {
       return;
     }
@@ -1119,7 +1243,8 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
     if (!consumeItem(player, wallSlabTypeId, selectedSlot, 1)) return;
 
     if (liveShape === "single" || liveShape === "octant") {
-      current.setPermutation(
+      setPermPreservingWater(
+        current,
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
           "minecraft:vertical_half": upsideDown ? "top" : "bottom",
@@ -1139,7 +1264,8 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
             : (pDir === "east" || pDir === "west" ? pDir : "west");
       if (stairId) {
         try {
-          current.setPermutation(
+          setPermPreservingWater(
+            current,
             BlockPermutation.resolve(stairId, {
               weirdo_direction: DIR_TO_STAIR_WEIRDO[stairDir] ?? 3,
               upside_down_bit: upsideDown,
@@ -1151,7 +1277,8 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
         showHint(player, "§bMini Beam (2/8) + Wall Slab (4/8): §fStairs (6/8)");
         playSound(dimension, location, wallSlabTypeId, SHAPE_PITCH.stair);
       } else {
-        current.setPermutation(
+        setPermPreservingWater(
+          current,
           BlockPermutation.resolve(miniTypeId, {
             "minecraft:block_face": upsideDown ? "down" : "up",
             "minecraft:vertical_half": upsideDown ? "top" : "bottom",
@@ -1163,7 +1290,8 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
         playSound(dimension, location, wallSlabTypeId, SHAPE_PITCH.six);
       }
     } else if (liveShape === "pillar" || liveShape === "corner_pillar") {
-      current.setPermutation(
+      setPermPreservingWater(
+        current,
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
           "minecraft:vertical_half": upsideDown ? "top" : "bottom",
@@ -1174,8 +1302,9 @@ function tryCombineWallSlabWithMini(player, miniBlock, wallSlabTypeId) {
       showHint(player, "§bMini Pillar (2/8) + Wall Slab (4/8): §f6/8 Block");
       playSound(dimension, location, wallSlabTypeId, SHAPE_PITCH.six);
     } else {
-      // step_x / step_z (3/8) + Wall Slab (4/8) = 7/8 Block!
-      current.setPermutation(
+      // step_x / step_z / step_edge (3/8) + Wall Slab (4/8) = 7/8 Block!
+      setPermPreservingWater(
+        current,
         BlockPermutation.resolve(miniTypeId, {
           "minecraft:block_face": upsideDown ? "down" : "up",
           "minecraft:vertical_half": upsideDown ? "top" : "bottom",
@@ -1427,7 +1556,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
           weirdo_direction: weirdo,
           upside_down_bit: upsideDown,
         });
-        current.setPermutation(perm);
+        setPermPreservingWater(current, perm);
       } catch {
         current.setType(stairId);
       }
@@ -1450,7 +1579,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
         "minecraft:cardinal_direction": slabDir,
         "addon:shape": wallShape,
       });
-      current.setPermutation(perm);
+      setPermPreservingWater(current, perm);
       refreshAdjacentWallSlabs(dimension, location);
     } else {
       let nextPerm = current.permutation.withState("addon:shape", liveNext);
@@ -1460,7 +1589,15 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
         } catch {
           // Keep existing direction if state unavailable
         }
-      } else if (liveNext === "corner" || liveNext === "five") {
+      } else if (liveNext === "five") {
+        // Place the 5th cube into the exact corner your crosshair tapped on the 4/8 slab!
+        const tapCorner = computeCornerFromFace(faceLocation) || getPlayerCardinalDir(player);
+        try {
+          nextPerm = nextPerm.withState("minecraft:cardinal_direction", tapCorner);
+        } catch {
+          // Keep existing direction if state unavailable
+        }
+      } else if (liveNext === "corner") {
         // Align asymmetric shapes to player's facing direction when first transitioning into them
         try {
           nextPerm = nextPerm.withState("minecraft:cardinal_direction", getPlayerCardinalDir(player));
@@ -1468,7 +1605,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
           // Keep existing direction if state unavailable
         }
       }
-      current.setPermutation(nextPerm);
+      setPermPreservingWater(current, nextPerm);
       if (liveNext === "pillar" || liveShape === "pillar" || liveNext === "step_edge" || liveShape === "step_edge") {
         refreshAdjacentWallSlabs(dimension, location);
       }
@@ -1497,6 +1634,15 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   }
 
   if (!itemStack) return;
+
+  // ── 0. Axe Scraping on Oxidized/Weathered/Exposed Cut Copper Wall Slabs & Mini Cut Copper ──
+  if (COPPER_SCRAPE_NEXT[block.typeId] && isAxeItem(itemStack)) {
+    if (tryScrapeCopperBlock(player, block, player.selectedSlotIndex)) {
+      event.cancel = true;
+      return;
+    }
+  }
+
   const itemTypeId = itemStack.typeId;
   if (!SLAB_TO_FULL_BLOCK[itemTypeId]) return;
 
@@ -1549,7 +1695,8 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
           (half === "bottom" && blockFace === Direction.Up) ||
           (half === "top" && blockFace === Direction.Down);
         if (isCombineFace) {
-          if (tryAddMiniToSlab(player, block, itemTypeId, half === "top", "Slab")) {
+          const tapCorner = computeCornerFromFace(faceLocation);
+          if (tryAddMiniToSlab(player, block, itemTypeId, half === "top", "Slab", tapCorner)) {
             event.cancel = true;
             return;
           }
@@ -1746,7 +1893,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
               "minecraft:cardinal_direction": slabDir,
               "addon:shape": "step_edge",
             });
-            current.setPermutation(perm);
+            setPermPreservingWater(current, perm);
           } catch {
             return;
           }
@@ -1772,7 +1919,13 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
       system.run(() => {
         const current = dimension.getBlock(loc);
         if (current?.typeId !== typeId) return;
-        current.setType("minecraft:air");
+        let wasWaterlogged = false;
+        try {
+          wasWaterlogged = Boolean(current.isWaterlogged);
+        } catch {
+          // Ignore
+        }
+        current.setType(wasWaterlogged ? "minecraft:water" : "minecraft:air");
         try {
           dimension.spawnItem(new ItemStack(typeId, 1), dropLoc);
         } catch {
@@ -1806,7 +1959,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
       // Re-verify exact live shape so same-tick double-events can never duplicate popped Mini Blocks!
       if ((current.permutation.getState("addon:shape") || "single") !== shape) return;
       try {
-        current.setPermutation(current.permutation.withState("addon:shape", prevShape));
+        setPermPreservingWater(current, current.permutation.withState("addon:shape", prevShape));
       } catch {
         return;
       }

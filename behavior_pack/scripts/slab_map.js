@@ -934,3 +934,12 @@ export const SLAB_BREAK_SOUNDS = {
   "addon:mini_moss_block": "dig.moss",
   "addon:mini_sand": "dig.sand",
 };
+
+export const COPPER_SCRAPE_NEXT = {
+  "addon:oxidized_cut_copper_wall_slab": "addon:weathered_cut_copper_wall_slab",
+  "addon:weathered_cut_copper_wall_slab": "addon:exposed_cut_copper_wall_slab",
+  "addon:exposed_cut_copper_wall_slab": "addon:cut_copper_wall_slab",
+  "addon:mini_oxidized_cut_copper": "addon:mini_weathered_cut_copper",
+  "addon:mini_weathered_cut_copper": "addon:mini_exposed_cut_copper",
+  "addon:mini_exposed_cut_copper": "addon:mini_cut_copper",
+};

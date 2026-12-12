@@ -3,7 +3,7 @@
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v1.9 -> v2.7.2 by thejaustin
+// Mini Blocks Mod v1.9 -> v2.8.0 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally created for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -35,13 +35,14 @@ The modern Bedrock port reflects an on-device AI pair-programming workflow trace
 * **Claude (Sonnet 4.6 & Opus 5.5) on Termux (Android Mobile)**: Authored October 2026 commits directly on-device in Termux using Claude Code. Modernized block schemas from 1.19 to 1.21/1.26 format, created Python generation tooling, and drafted early server script slab merging. (Any older Warp terminal sessions occurred ~a year prior on separate project work).
 * **Antigravity on Termux (Android Mobile)**: Continued the mobile Termux workflow over loopback ADB in November 2026. Debugged mobile touch-control combining across all faces, created custom pixel iconography, eliminated terrain texture collisions, and finalized native release packaging on-device.
 
-### Core Features (v2.7.2 — Bedrock 26.70)
+### Core Features (v2.8.0 — Bedrock 26.70)
 * **57 Auto-Connecting Wall Slab Variants**: Complete parity across all vanilla stair-family woods, stones, deepslate, tuff, mud/resin bricks, sandstone, quartz, prismarine, nether/end bricks, weathered cut copper, and seam-free Glass. Auto-connects cross-material into `inner`/`outer` corners with Wall Slabs, Vanilla Stairs, Open Trapdoors, and Wall-Mounted Mini Pillars (backed by native 1.26.70 `minecraft:neighbor_change`); crouching locks straight (`locked`) and prevents combining.
 * **71 Mini Blocks (57/57 Wall Slab Parity + 14 Extended Blocks)**: Exact 3D octant volume physics (`1 Full Block = 2 Wall Slabs = 8 Mini Blocks`; `1 Wall Slab = 4 Mini Blocks`; `1 Vanilla Stair = 6 Mini Blocks`), **8-Corner Octant Placement** + **Zero-Jump Corner Pillars, Flush Edge Beams & Wall Steps** (build flush from any corner or wall `1/8 → 8/8` without jumping off the wall), cardinal directional orientation across asymmetric shapes, and zero-seam interior face culling for Mini Glass.
-* **Zero-Flicker Native Placement, Waterlogging & Furnace Fuel Parity**:
-  * Synchronous `beforeOnPlayerPlace` custom components eliminate placement flashes and enable native underwater waterlogging.
+* **Zero-Flicker Native Placement, Underwater Waterlogging, Copper Scraping & Furnace Fuel Parity**:
+  * Synchronous `beforeOnPlayerPlace` custom components eliminate placement flashes, align Wall Slabs flush onto Vanilla Stairs & Open Trapdoors, and preserve waterlogging across every stacking, combining, corner, Sneak-Pop, and Silk Touch conversion.
+  * Right-click Oxidized/Weathered/Exposed Cut Copper Wall Slabs or Mini Cut Copper with any Axe to scrape oxidation with authentic `scrape` audio & turquoise sparkle particles while preserving exact shape & rotation.
   * Overworld wood Wall Slabs (`7.5s`) and Wood Mini Blocks + Mini Bookshelf (`1.875s`) burn in furnaces with exact volume parity (Nether woods remain non-flammable).
-  * Mini Obsidian is blast-proof (`1200.0`) & piston-immovable; all 128 blocks carry authentic `minecraft:map_color` values and `minecraft:enchantment_power_transmitter: true`.
+  * Mini Obsidian is blast-proof (`1200.0`) & piston-immovable; all 128 blocks carry authentic `minecraft:map_color` values, proper axe/pickaxe/shovel/hoe tool tags, and `minecraft:enchantment_power_transmitter: true`.
 * **Geometrically Accurate 1-by-1 Octant Combining & Synthesis**:
   * Stack Mini Blocks `1→2→3→4→5→6→7→8` one cube per tap (`pillar`, `beam`, `corner`, `step`), auto-forming real **Wall Slabs** (`4/8` vertical), real **Vanilla Stairs** (`6/8`, 53 verified variants), and **Full Vanilla Blocks** (`8/8`).
   * Build Mini Blocks directly onto matching **Wall Slabs (`4/8`)**, **Vanilla Horizontal Slabs (`4/8`)**, and **Vanilla Stair (`6/8`)** open cutouts `1` cube at a time (`4→5→6 Stairs→7→8 Full Block`) — never requiring 2 or 4 blocks at once.
@@ -191,6 +192,10 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 Detailed forum archive notes and historical context can be viewed in [CHANGELOG.md](CHANGELOG.md).
 
 ```text
+=== v2.8.0 (Bedrock 26.70 — Copper Axe Scraping, Full Underwater Waterlogging, Tap-Corner 5/8 & Stair/Trapdoor Wall Alignment — 2026) ===
+* [Feature] Copper Axe Scraping & Full Underwater Waterlogging: Right-click Oxidized/Weathered/Exposed Cut Copper Wall Slabs or Mini Cut Copper with any Axe to scrape oxidation (preserving shape, rotation & waterlogging with `scrape` audio + sparkle particles); all submerged conversions (stacking, corners, Wall Slab ↔ Stair, Sneak-Pop, Silk Touch) preserve waterlogging cleanly.
+* [Polish] Tap-Corner 5/8 Precision & Stair/Trapdoor Wall Alignment: Tapping a `4/8` `slab_half` or Vanilla Slab places the 5th cube in the exact tapped corner; Wall Slabs placed onto Vanilla Stairs or Open Trapdoors align flush with their back-wall plane.
+
 === v2.7.2 (Bedrock 26.70 — Shovel/Hoe Tool Parity, Flush Corner Caps & Cross-Block Alignment — 2026) ===
 * [Fix] Authentic Tool Parity & Flush Corner Caps: Added `minecraft:is_shovel_item_destructible` (Mini Dirt/Grass/Sand) and `minecraft:is_hoe_item_destructible` (Mini Moss); Mini Blocks placed on top/bottom of Wall Slab outer corners, `octant`, or `corner_pillar` snap 100% flush with zero overhang, and Wall Slabs/Mini Blocks placed onto `beam_edge`/`step_edge`/wall `pillar` inherit their exact wall plane.
 

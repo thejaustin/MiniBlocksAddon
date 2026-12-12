@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator for MiniBlocks Addon v2.7.2 — targets Minecraft Bedrock 26.70 (1.26.70).
+"""Generator for MiniBlocks Addon v2.8.0 — targets Minecraft Bedrock 26.70 (1.26.70).
 
 Run from anywhere: `python3 tools/generate_addon.py` (or `--package` to build .mcaddon).
 Regenerates block JSONs, geometries, recipes, crafting item catalog (expandable creative
@@ -2016,6 +2016,15 @@ with open(slab_map_path, "w") as f:
     f.write('  "addon:cobblestone_slab": "dig.stone",\n')
     for slug, source, hardness, sound, *_ in MINI_BLOCKS:
         f.write(f'  "addon:mini_{slug}": "{BREAK_SOUND_EVENTS.get(sound, "dig.stone")}",\n')
+    f.write("};\n\n")
+
+    f.write("export const COPPER_SCRAPE_NEXT = {\n")
+    f.write('  "addon:oxidized_cut_copper_wall_slab": "addon:weathered_cut_copper_wall_slab",\n')
+    f.write('  "addon:weathered_cut_copper_wall_slab": "addon:exposed_cut_copper_wall_slab",\n')
+    f.write('  "addon:exposed_cut_copper_wall_slab": "addon:cut_copper_wall_slab",\n')
+    f.write('  "addon:mini_oxidized_cut_copper": "addon:mini_weathered_cut_copper",\n')
+    f.write('  "addon:mini_weathered_cut_copper": "addon:mini_exposed_cut_copper",\n')
+    f.write('  "addon:mini_exposed_cut_copper": "addon:mini_cut_copper",\n')
     f.write("};\n")
 print("  wrote behavior_pack/scripts/slab_map.js")
 

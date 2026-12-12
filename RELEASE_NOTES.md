@@ -1,9 +1,9 @@
-# Mini Blocks Add-on v2.7.2 (Bedrock Edition)
+# Mini Blocks Add-on v2.8.0 (Bedrock Edition)
 *A modern Bedrock Edition port of the classic Pocket Edition Mini Blocks Mod by thejaustin.*
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v2.7.2 by thejaustin
+// Mini Blocks Mod v2.8.0 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally made for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -42,9 +42,14 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 
 ---
 
-## What's New in v2.7.2
+## What's New in v2.8.0
 
 ```text
+=== v2.8.0 (Bedrock 26.70 — Copper Axe Scraping, Full Underwater Waterlogging, Tap-Corner 5/8 & Stair/Trapdoor Wall Alignment — 2026) ===
+* [Feature] Vanilla-Authentic Copper Scraping: Right-click any Oxidized/Weathered/Exposed Cut Copper Wall Slab or Mini Cut Copper with any Axe to scrape off oxidation (`oxidized -> weathered -> exposed -> clean`), preserving exact shapes, rotations, and waterlogging with `scrape` audio, turquoise sparkle particles, and Survival Axe durability.
+* [Feature] Full Underwater Waterlogging Preservation: Submerged Wall Slabs and Mini Blocks preserve waterlogging across auto-corner refreshes, Mini Block stacking (`1/8 -> 7/8`), Wall Slab <-> Vanilla Stair conversions, Copper scraping, Sneak-Pop undo, and Silk Touch mining.
+* [Polish] Tap-Corner 5/8 Precision & Stair/Trapdoor Wall Alignment: Tapping a `4/8` `slab_half` or Vanilla Horizontal Slab places the 5th cube in the exact corner your crosshair aimed at; placing a Wall Slab onto a Vanilla Stair or Open Vertical Trapdoor aligns flush with its back-wall plane (crouch to override).
+
 === v2.7.2 (Bedrock 26.70 — Shovel/Hoe Tool Parity, Flush Corner Caps & Cross-Block Alignment — 2026) ===
 * [Fix] Authentic Tool Parity: Added `minecraft:is_shovel_item_destructible` to Mini Dirt, Mini Grass Block, and Mini Sand, and `minecraft:is_hoe_item_destructible` to Mini Moss Block.
 * [Polish] Flush Corner Caps & Multi-Material Alignment: Placing any Mini Block on top/bottom of a Wall Slab outer corner (`outer_left`/`outer_right`), `octant`, or `corner_pillar` snaps 100% flush onto that corner with zero overhang; Wall Slabs and Mini Blocks placed onto `beam_edge`, `step_edge`, or wall-mounted `pillar` Mini Blocks automatically inherit their wall plane.

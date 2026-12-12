@@ -166,6 +166,15 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.8.0 (Bedrock 26.70 — Copper Axe Scraping, Full Underwater Waterlogging, Tap-Corner 5/8 & Stair/Trapdoor Wall Alignment — 2026) ===
+* [Feature] Vanilla-Authentic Copper Oxidation Scraping (Axes):
+  - Right-clicking any Exposed, Weathered, or Oxidized Cut Copper Wall Slab or Mini Cut Copper with any Axe scrapes off one oxidation stage (`oxidized -> weathered -> exposed -> clean`), preserving all block shapes, rotations, and waterlogging, with authentic `scrape` audio, turquoise sparkle particles, and Survival Axe durability (respecting Unbreaking).
+* [Feature] Full Underwater Waterlogging Preservation:
+  - Waterlogged Wall Slabs and Mini Blocks now retain waterlogging across all conversions: auto-connecting corner updates, Mini Block stacking (`1/8 -> 7/8`), Wall Slab <-> Mini Block <-> Vanilla Stair conversions, Copper scraping, Sneak + Break ("Pop 1 Off") undo, and Silk Touch mining (restores water instead of leaving air pockets).
+* [Polish] Tap-Corner 5/8 Precision & Wall Slab Stair/Trapdoor Alignment:
+  - Adding a 5th Mini Block onto a `4/8` Horizontal Half-Block (`slab_half`) or Vanilla Horizontal Slab places the 5th cube into the exact corner (`NW`/`NE`/`SW`/`SE`) your crosshair tapped.
+  - Placing a Wall Slab onto the top, bottom, or side of a Vanilla Stair—or the top/bottom of an Open Vertical Trapdoor—automatically aligns the Wall Slab flush with the stair's back wall or trapdoor plane (crouch to override).
+
 === v2.7.2 (Bedrock 26.70 — Shovel/Hoe Tool Parity, Flush Corner Caps & Cross-Block Alignment — 2026) ===
 * [Fix] Authentic Tool Parity on Nature Mini Blocks:
   - Added `minecraft:is_shovel_item_destructible` to Mini Dirt, Mini Grass Block, and Mini Sand, and `minecraft:is_hoe_item_destructible` to Mini Moss Block so shovels and hoes mine them at authentic vanilla speeds.
