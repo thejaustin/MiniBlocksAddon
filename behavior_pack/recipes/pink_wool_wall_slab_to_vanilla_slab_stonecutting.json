@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "addon:pink_wool_wall_slab_to_vanilla_slab_stonecutting"
+    },
+    "tags": [
+      "stonecutter"
+    ],
+    "priority": 0,
+    "ingredients": [
+      {
+        "item": "addon:pink_wool_wall_slab"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "addon:pink_wool_wall_slab"
+      }
+    ],
+    "result": {
+      "item": "minecraft:pink_wool_slab",
+      "count": 1
+    }
+  }
+}

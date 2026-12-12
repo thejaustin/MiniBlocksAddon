@@ -38,7 +38,7 @@
       },
       "menu_category": {
         "category": "construction",
-        "group": "addon:itemGroup.name.mini_block"
+        "group": "addon:itemGroup.name.nature"
       }
     },
     "components": {
@@ -1810,6 +1810,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -1829,6 +1832,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -1849,6 +1855,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -1925,6 +1934,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -1945,6 +1957,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -2003,6 +2018,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -2023,6 +2041,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -2081,6 +2102,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },
@@ -2101,6 +2125,9 @@
                 ]
               }
             ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
           }
         }
       },

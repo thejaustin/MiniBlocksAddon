@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:mini_black_stained_glass_crafting"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "# ",
+      " #"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:black_stained_glass"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:black_stained_glass"
+      }
+    ],
+    "result": {
+      "item": "addon:mini_black_stained_glass",
+      "count": 16
+    }
+  }
+}

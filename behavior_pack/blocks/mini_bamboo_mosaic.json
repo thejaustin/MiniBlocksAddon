@@ -1,0 +1,2167 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "addon:mini_bamboo_mosaic",
+      "states": {
+        "addon:shape": [
+          "octant",
+          "corner_pillar",
+          "beam_edge",
+          "step_edge",
+          "corner",
+          "slab_half",
+          "five",
+          "six",
+          "seven",
+          "single",
+          "pillar",
+          "beam_x",
+          "beam_z",
+          "step_x",
+          "step_z"
+        ]
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face",
+            "minecraft:vertical_half"
+          ]
+        },
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 0
+        }
+      }
+    },
+    "components": {
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "miniblocks_bamboo_mosaic",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        },
+        "side": {
+          "texture": "miniblocks_bamboo_mosaic",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        },
+        "up": {
+          "texture": "miniblocks_bamboo_mosaic",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        },
+        "down": {
+          "texture": "miniblocks_bamboo_mosaic",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        }
+      },
+      "minecraft:geometry": "geometry.mini_block_corner_bottom",
+      "minecraft:item_visual": {
+        "geometry": "geometry.mini_block_icon",
+        "material_instances": {
+          "*": {
+            "texture": "miniblocks_bamboo_mosaic",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          },
+          "side": {
+            "texture": "miniblocks_bamboo_mosaic",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          },
+          "up": {
+            "texture": "miniblocks_bamboo_mosaic",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          },
+          "down": {
+            "texture": "miniblocks_bamboo_mosaic",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          }
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            8,
+            8,
+            8
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          0,
+          0,
+          -8
+        ],
+        "size": [
+          8,
+          8,
+          8
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 4.5
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "no_reaction",
+            "use_liquid_clipping": true
+          }
+        ]
+      },
+      "minecraft:precipitation_interactions": {
+        "precipitation_behavior": "obstruct_rain"
+      },
+      "minecraft:chest_obstruction": {
+        "obstruction_rule": "never"
+      },
+      "minecraft:redstone_conductivity": {
+        "redstone_conductor": false
+      },
+      "minecraft:enchantment_power_transmitter": true,
+      "minecraft:map_color": "#e5e533",
+      "minecraft:destruction_particles": {
+        "texture": "miniblocks_bamboo_mosaic",
+        "particle_count": 32
+      },
+      "minecraft:neighbor_change": {
+        "neighbor_directions": [
+          "all"
+        ]
+      },
+      "addon:mini_block_place": {},
+      "minecraft:flammable": {
+        "catch_chance_modifier": 5,
+        "destroy_chance_modifier": 20
+      },
+      "minecraft:tags": [
+        "minecraft:is_axe_item_destructible"
+      ]
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'up'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_single",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                4
+              ],
+              "max": [
+                12,
+                8,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'down'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_ceiling",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                8,
+                4
+              ],
+              "max": [
+                12,
+                16,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              8,
+              -4
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'octant' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_corner_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                8,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              0,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'octant' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_corner_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                8,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              0,
+              8,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'pillar' && (q.block_state('minecraft:block_face') == 'up' || q.block_state('minecraft:block_face') == 'down')",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_pillar",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                4
+              ],
+              "max": [
+                12,
+                16,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'corner_pillar'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_corner_pillar",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                8,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              0,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'south' && q.block_state('minecraft:vertical_half') == 'bottom'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'south' && q.block_state('minecraft:vertical_half') == 'top'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                8,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              8,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'pillar' && q.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_pillar_wall",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'east' && q.block_state('minecraft:vertical_half') == 'bottom'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'east' && q.block_state('minecraft:vertical_half') == 'top'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                8,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              8,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'pillar' && q.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_pillar_wall",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'north' && q.block_state('minecraft:vertical_half') == 'bottom'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'north' && q.block_state('minecraft:vertical_half') == 'top'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                8,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              8,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'pillar' && q.block_state('minecraft:block_face') == 'north'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_pillar_wall",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'west' && q.block_state('minecraft:vertical_half') == 'bottom'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'single' && q.block_state('minecraft:block_face') == 'west' && q.block_state('minecraft:vertical_half') == 'top'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_wall_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                8,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              8,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'pillar' && q.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_pillar_wall",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_x' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_double_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                4
+              ],
+              "max": [
+                16,
+                8,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_x' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_double_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                4
+              ],
+              "max": [
+                16,
+                16,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -4
+            ],
+            "size": [
+              16,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_z' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_double_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                4
+              ],
+              "max": [
+                16,
+                8,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_z' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_double_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                4
+              ],
+              "max": [
+                16,
+                16,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -4
+            ],
+            "size": [
+              16,
+              8,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_edge' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_edge_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'beam_edge' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_edge_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'corner' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_triple_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                8
+              ],
+              "max": [
+                8,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'corner' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_triple_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                8
+              ],
+              "max": [
+                8,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_x' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_step_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                4
+              ],
+              "max": [
+                16,
+                8,
+                12
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                4
+              ],
+              "max": [
+                8,
+                16,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_x' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_step_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                4
+              ],
+              "max": [
+                16,
+                16,
+                12
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                4
+              ],
+              "max": [
+                8,
+                8,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_z' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_step_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                4
+              ],
+              "max": [
+                16,
+                8,
+                12
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                4
+              ],
+              "max": [
+                8,
+                16,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              16,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_z' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_step_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                4
+              ],
+              "max": [
+                16,
+                16,
+                12
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                4
+              ],
+              "max": [
+                8,
+                8,
+                12
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              16,
+              8
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_edge' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_edge_step_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                8,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'step_edge' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_edge_step_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                8,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_slab_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_slab_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_five_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                8,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_five_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                8,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_six_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_six_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_seven_bottom",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                8
+              ],
+              "max": [
+                8,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))",
+        "components": {
+          "minecraft:geometry": "geometry.mini_block_seven_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                8
+              ],
+              "max": [
+                8,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner_pillar' || q.block_state('addon:shape') == 'beam_edge' || q.block_state('addon:shape') == 'step_edge' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner_pillar' || q.block_state('addon:shape') == 'beam_edge' || q.block_state('addon:shape') == 'step_edge' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'octant' || q.block_state('addon:shape') == 'corner_pillar' || q.block_state('addon:shape') == 'beam_edge' || q.block_state('addon:shape') == 'step_edge' || q.block_state('addon:shape') == 'corner' || q.block_state('addon:shape') == 'five' || q.block_state('addon:shape') == 'six' || q.block_state('addon:shape') == 'seven') && q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))) || (q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "north"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "north",
+                  "west"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))) || (q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "north"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "north",
+                  "west"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "south"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "south",
+                  "east"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "south"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "south",
+                  "east"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "east"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "north",
+                  "east"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "east"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "north",
+                  "east"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "west"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up",
+                  "south",
+                  "west"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "west"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('addon:shape') == 'seven' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down",
+                  "south",
+                  "west"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:mini_green_concrete_powder_crafting"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "# ",
+      " #"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:green_concrete_powder"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:green_concrete_powder"
+      }
+    ],
+    "result": {
+      "item": "addon:mini_green_concrete_powder",
+      "count": 16
+    }
+  }
+}

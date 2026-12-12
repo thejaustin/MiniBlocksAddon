@@ -23,7 +23,7 @@
       },
       "menu_category": {
         "category": "construction",
-        "group": "addon:itemGroup.name.wall_slab"
+        "group": "addon:itemGroup.name.sandstone"
       }
     },
     "components": {

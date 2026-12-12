@@ -5,7 +5,7 @@
       "identifier": "addon:mangrove_wall_slab",
       "menu_category": {
         "category": "construction",
-        "group": "addon:itemGroup.name.wall_slab"
+        "group": "addon:itemGroup.name.wood"
       }
     },
     "components": {

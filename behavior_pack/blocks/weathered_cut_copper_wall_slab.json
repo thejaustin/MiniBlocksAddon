@@ -11,6 +11,10 @@
           "inner_right",
           "outer_left",
           "outer_right"
+        ],
+        "addon:waxed": [
+          false,
+          true
         ]
       },
       "traits": {
@@ -23,7 +27,7 @@
       },
       "menu_category": {
         "category": "construction",
-        "group": "addon:itemGroup.name.wall_slab"
+        "group": "addon:itemGroup.name.copper"
       }
     },
     "components": {

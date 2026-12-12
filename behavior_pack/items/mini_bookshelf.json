@@ -5,7 +5,7 @@
       "identifier": "addon:mini_bookshelf",
       "menu_category": {
         "category": "construction",
-        "group": "addon:itemGroup.name.mini_block"
+        "group": "addon:itemGroup.name.glass"
       }
     },
     "components": {

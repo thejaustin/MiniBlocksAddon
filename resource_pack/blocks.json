@@ -216,6 +216,222 @@
   "addon:mini_sand": {
     "sound": "sand"
   },
+  "addon:mini_white_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_orange_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_magenta_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_light_blue_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_yellow_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_lime_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_pink_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_gray_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_light_gray_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_cyan_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_purple_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_blue_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_brown_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_green_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_red_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_black_concrete": {
+    "sound": "stone"
+  },
+  "addon:mini_white_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_orange_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_magenta_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_light_blue_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_yellow_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_lime_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_pink_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_gray_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_light_gray_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_cyan_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_purple_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_blue_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_brown_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_green_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_red_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_black_wool": {
+    "sound": "cloth"
+  },
+  "addon:mini_white_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_orange_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_magenta_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_light_blue_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_yellow_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_lime_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_pink_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_gray_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_light_gray_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_cyan_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_purple_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_blue_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_brown_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_green_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_red_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_black_stained_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_calcite": {
+    "sound": "calcite"
+  },
+  "addon:mini_polished_calcite": {
+    "sound": "calcite"
+  },
+  "addon:mini_polished_calcite_bricks": {
+    "sound": "calcite"
+  },
+  "addon:mini_packed_ice_bricks": {
+    "sound": "glass"
+  },
+  "addon:mini_snow_bricks": {
+    "sound": "snow"
+  },
+  "addon:mini_bamboo_mosaic": {
+    "sound": "bamboo_wood"
+  },
+  "addon:mini_tinted_glass": {
+    "sound": "glass"
+  },
+  "addon:mini_gravel": {
+    "sound": "gravel"
+  },
+  "addon:mini_white_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_orange_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_magenta_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_light_blue_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_yellow_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_lime_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_pink_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_gray_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_light_gray_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_cyan_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_purple_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_blue_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_brown_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_green_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_red_concrete_powder": {
+    "sound": "sand"
+  },
+  "addon:mini_black_concrete_powder": {
+    "sound": "sand"
+  },
   "addon:oak_wall_slab": {
     "sound": "wood"
   },
@@ -385,6 +601,171 @@
     "sound": "copper"
   },
   "addon:glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:white_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:orange_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:magenta_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:light_blue_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:yellow_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:lime_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:pink_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:gray_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:light_gray_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:cyan_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:purple_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:blue_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:brown_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:green_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:red_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:black_concrete_wall_slab": {
+    "sound": "stone"
+  },
+  "addon:white_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:orange_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:magenta_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:light_blue_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:yellow_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:lime_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:pink_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:gray_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:light_gray_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:cyan_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:purple_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:blue_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:brown_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:green_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:red_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:black_wool_wall_slab": {
+    "sound": "cloth"
+  },
+  "addon:white_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:orange_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:magenta_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:light_blue_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:yellow_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:lime_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:pink_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:gray_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:light_gray_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:cyan_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:purple_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:blue_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:brown_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:green_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:red_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:black_stained_glass_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:calcite_wall_slab": {
+    "sound": "calcite"
+  },
+  "addon:polished_calcite_wall_slab": {
+    "sound": "calcite"
+  },
+  "addon:polished_calcite_brick_wall_slab": {
+    "sound": "calcite"
+  },
+  "addon:packed_ice_brick_wall_slab": {
+    "sound": "glass"
+  },
+  "addon:snow_brick_wall_slab": {
+    "sound": "snow"
+  },
+  "addon:bamboo_mosaic_wall_slab": {
+    "sound": "bamboo_wood"
+  },
+  "addon:tinted_glass_wall_slab": {
     "sound": "glass"
   }
 }

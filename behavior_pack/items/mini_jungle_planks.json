@@ -5,7 +5,7 @@
       "identifier": "addon:mini_jungle_planks",
       "menu_category": {
         "category": "construction",
-        "group": "addon:itemGroup.name.mini_block"
+        "group": "addon:itemGroup.name.wood"
       }
     },
     "components": {

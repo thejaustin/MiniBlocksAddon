@@ -170,6 +170,96 @@ MINI_BLOCKS = [
     ("sand",                      "minecraft:sand",                     0.5,  "sand",             False, "shovel",  False, 0),
 ]
 
+# ── Colored families (16 dye colors): Concrete, Wool, Stained Glass ──
+# Vanilla 1.26.70 has concrete & wool slabs/stairs (verified in bedrock-samples v1.26.70.3), so these link to
+# vanilla slabs and stairs like the stone families. Stained glass has none (custom 6/8 "six" + no vanilla slab).
+DYE_COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+              "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
+DYE_TEXTURE_NAME = {c: ("silver" if c == "light_gray" else c) for c in DYE_COLORS}
+DYE_DISPLAY = {c: c.replace("_", " ").title() for c in DYE_COLORS}
+# Vanilla map colors copied from the 1.26.70 concrete/wool slab definitions.
+CONCRETE_MAP_COLORS = {
+    "white": "#FFFFFF", "orange": "#D87F33", "magenta": "#B24CD8", "light_blue": "#6699D8",
+    "yellow": "#E5E533", "lime": "#7FCC19", "pink": "#F27FA5", "gray": "#4C4C4C",
+    "light_gray": "#999999", "cyan": "#4C7F99", "purple": "#995ACD", "blue": "#334CB2",
+    "brown": "#664C33", "green": "#667F33", "red": "#993333", "black": "#191919",
+}
+WOOL_MAP_COLORS = {
+    "white": "#E9ECEC", "orange": "#F9801D", "magenta": "#C74EBD", "light_blue": "#3AB3DA",
+    "yellow": "#FED83D", "lime": "#80C71F", "pink": "#F38BAA", "gray": "#474F52",
+    "light_gray": "#9D9D97", "cyan": "#169C9C", "purple": "#8932B8", "blue": "#2E388D",
+    "brown": "#835432", "green": "#5E7C16", "red": "#A02722", "black": "#1D1D21",
+}
+WOOL_SLUGS = {f"{c}_wool" for c in DYE_COLORS}
+STAINED_GLASS_SLUGS = {f"{c}_stained_glass" for c in DYE_COLORS}
+
+for _c in DYE_COLORS:
+    WALL_SLABS.append((f"{_c}_concrete", f"minecraft:{_c}_concrete", 1.8, True, "stone", "pickaxe", False))
+    MINI_BLOCKS.append((f"{_c}_concrete", f"minecraft:{_c}_concrete", 1.8, "stone", True, "pickaxe", False, 0))
+for _c in DYE_COLORS:
+    WALL_SLABS.append((f"{_c}_wool", f"minecraft:{_c}_wool", 0.8, False, "cloth", "shears", False))
+    MINI_BLOCKS.append((f"{_c}_wool", f"minecraft:{_c}_wool", 0.8, "cloth", False, "shears", False, 0))
+for _c in DYE_COLORS:
+    WALL_SLABS.append((f"{_c}_stained_glass", f"minecraft:{_c}_stained_glass", 0.3, False, "glass", None, False))
+    MINI_BLOCKS.append((f"{_c}_stained_glass", f"minecraft:{_c}_stained_glass", 0.3, "glass", False, None, False, 0))
+
+
+# ── More vanilla 1.26.70 families (data-driven blocks verified in bedrock-samples v1.26.70.3) ──
+# (wall slab slug, mini slug, source, hardness, stonecut, sound, tool, flammable, texture, map color, vanilla slab, stairs)
+EXTRA_FAMILIES = [
+    ("calcite",                 "calcite",                 "minecraft:calcite",                 0.75, True,  "calcite",     "pickaxe", False,
+     "textures/blocks/calcite",                 "#d1b1a1", "minecraft:calcite_slab",                 "minecraft:calcite_stairs"),
+    ("polished_calcite",        "polished_calcite",        "minecraft:polished_calcite",        0.75, True,  "calcite",     "pickaxe", False,
+     "textures/blocks/polished_calcite",        "#d1b1a1", "minecraft:polished_calcite_slab",        "minecraft:polished_calcite_stairs"),
+    ("polished_calcite_brick",  "polished_calcite_bricks", "minecraft:polished_calcite_bricks", 0.75, True,  "calcite",     "pickaxe", False,
+     "textures/blocks/polished_calcite_bricks", "#d1b1a1", "minecraft:polished_calcite_brick_slab",  "minecraft:polished_calcite_brick_stairs"),
+    ("packed_ice_brick",        "packed_ice_bricks",       "minecraft:packed_ice_bricks",       0.5,  True,  "glass",       "pickaxe", False,
+     "textures/blocks/packed_ice_bricks",       "#a0a0ff", "minecraft:packed_ice_brick_slab",        "minecraft:packed_ice_brick_stairs"),
+    ("snow_brick",              "snow_bricks",             "minecraft:snow_bricks",             0.5,  False, "snow",        "shovel",  False,
+     "textures/blocks/snow_bricks",             "#ffffff", "minecraft:snow_brick_slab",              "minecraft:snow_brick_stairs"),
+    ("bamboo_mosaic",           "bamboo_mosaic",           "minecraft:bamboo_mosaic",           1.5,  False, "bamboo_wood", "axe",     True,
+     "textures/blocks/bamboo_mosaic",           "#e5e533", "minecraft:bamboo_mosaic_slab",           "minecraft:bamboo_mosaic_stairs"),
+    ("tinted_glass",            "tinted_glass",            "minecraft:tinted_glass",            0.3,  False, "glass",       None,      False,
+     "textures/blocks/tinted_glass",            "#4c4c4c", None,                                     None),
+]
+EXTRA_TEXTURES = {}
+EXTRA_MAP_COLORS = {}
+EXTRA_VANILLA_SLABS = {}
+EXTRA_STAIRS = {}
+EXTRA_NAMES = {
+    "calcite": "Calcite", "polished_calcite": "Polished Calcite", "polished_calcite_brick": "Polished Calcite Brick",
+    "polished_calcite_bricks": "Polished Calcite Bricks", "packed_ice_brick": "Packed Ice Brick",
+    "packed_ice_bricks": "Packed Ice Bricks", "snow_brick": "Snow Brick", "snow_bricks": "Snow Bricks",
+    "bamboo_mosaic": "Bamboo Mosaic", "tinted_glass": "Tinted Glass",
+}
+for (_ws, _ms, _src, _h, _cut, _snd, _tool, _fl, _tex, _col, _vslab, _stairs) in EXTRA_FAMILIES:
+    WALL_SLABS.append((_ws, _src, _h, _cut, _snd, _tool, _fl))
+    MINI_BLOCKS.append((_ms, _src, _h, _snd, _cut, _tool, _fl, 0))
+    EXTRA_TEXTURES[_ws] = EXTRA_TEXTURES[_ms] = _tex
+    EXTRA_MAP_COLORS[_ws] = EXTRA_MAP_COLORS[_ms] = _col
+    EXTRA_VANILLA_SLABS[_ws] = _vslab
+    if _stairs:
+        EXTRA_STAIRS[_ms] = _stairs
+
+# Falling Mini Blocks (mini only): Gravel + 16 Concrete Powders. Powder hardens into Mini Concrete in water.
+FALLING_EXTRA = [("gravel", "minecraft:gravel", 0.6, "gravel", "textures/blocks/gravel", "#707070")]
+for _c in DYE_COLORS:
+    FALLING_EXTRA.append((f"{_c}_concrete_powder", f"minecraft:{_c}_concrete_powder", 0.5, "sand",
+                          f"textures/blocks/concrete_powder_{DYE_TEXTURE_NAME[_c]}", CONCRETE_MAP_COLORS[_c]))
+    EXTRA_NAMES[f"{_c}_concrete_powder"] = f"{DYE_DISPLAY[_c]} Concrete Powder"
+EXTRA_NAMES["gravel"] = "Gravel"
+for (_ms, _src, _h, _snd, _tex, _col) in FALLING_EXTRA:
+    MINI_BLOCKS.append((_ms, _src, _h, _snd, False, "shovel", False, 0))
+    EXTRA_TEXTURES[_ms] = _tex
+    EXTRA_MAP_COLORS[_ms] = _col
+FALLING_MINI_SLUGS = {"sand"} | {m for m, *_ in FALLING_EXTRA}
+TINTED_GLASS_SLUGS = {"tinted_glass"}
+
+
+def is_glass_slug(slug):
+    return slug == "glass" or slug in STAINED_GLASS_SLUGS or slug in TINTED_GLASS_SLUGS
+
+
 # Verified vanilla Bedrock RP texture paths from Mojang/bedrock-samples v1.26.70.3.
 # Every path resolves cleanly from the built-in vanilla pack (and respects user texture packs!).
 TEXTURE_ENTRIES = {
@@ -257,6 +347,11 @@ TEXTURE_ENTRIES = {
     "copper_block":         "textures/blocks/copper_block",
     "amethyst_block":       "textures/blocks/amethyst_block",
 }
+TEXTURE_ENTRIES.update(EXTRA_TEXTURES)
+for _c in DYE_COLORS:
+    TEXTURE_ENTRIES[f"{_c}_concrete"] = f"textures/blocks/concrete_{DYE_TEXTURE_NAME[_c]}"
+    TEXTURE_ENTRIES[f"{_c}_wool"] = f"textures/blocks/wool_colored_{DYE_TEXTURE_NAME[_c]}"
+    TEXTURE_ENTRIES[f"{_c}_stained_glass"] = f"textures/blocks/glass_{DYE_TEXTURE_NAME[_c]}"
 
 
 def write_json(path, data):
@@ -703,8 +798,8 @@ def mat_inst(tex_key, render_method="opaque", ao=1.0, face_dimming=True, tint_me
 
 
 def wall_slab_materials(slug):
-    is_glass = (slug == "glass")
-    rm = "alpha_test_single_sided" if is_glass else "opaque"
+    is_glass = is_glass_slug(slug)
+    rm = ("blend" if slug in STAINED_GLASS_SLUGS or slug in TINTED_GLASS_SLUGS else "alpha_test_single_sided") if is_glass else "opaque"
     ao = 0.0 if is_glass else 1.0
     fd = not is_glass
 
@@ -849,9 +944,9 @@ def mini_block_materials(slug):
         "purpur_block":               "purpur",
     }
     tex_key = tex_map.get(slug, slug)
-    is_glass = (slug == "glass")
+    is_glass = is_glass_slug(slug)
     is_light = slug in ("glowstone", "sea_lantern")
-    rm = "alpha_test_single_sided" if is_glass else "opaque"
+    rm = ("blend" if slug in STAINED_GLASS_SLUGS or slug in TINTED_GLASS_SLUGS else "alpha_test_single_sided") if is_glass else "opaque"
     ao = 0.0 if (is_glass or is_light) else 1.0
     fd = not (is_glass or is_light)
     m = mat_inst(tex_key, render_method=rm, ao=ao, face_dimming=fd)
@@ -1022,10 +1117,11 @@ def apply_shape_liquid_sealing(block):
         return " || ".join(f"({t})" for t in terms) if terms else "true"
 
     for stops, state_list in groups.items():
-        perms.append({
-            "condition": cond_for(state_list),
-            "components": {"minecraft:liquid_detection": make_waterloggable(list(stops))},
-        })
+        pc = {"minecraft:liquid_detection": make_waterloggable(list(stops))}
+        if "up" in stops:
+            # A fully covered top behaves like vanilla slabs/stairs in snowfall: snow layers can build up on it.
+            pc["minecraft:precipitation_interactions"] = {"precipitation_behavior": "obstruct_rain_accumulate_snow"}
+        perms.append({"condition": cond_for(state_list), "components": pc})
     blk["permutations"] = perms
     return block
 PRECIPITATION_OBSTRUCT = {"precipitation_behavior": "obstruct_rain"}
@@ -1124,12 +1220,74 @@ def get_map_color(slug):
         "quartz_block": "quartz", "prismarine_bricks": "prismarine_brick",
         "polished_blackstone_bricks": "polished_blackstone_brick", "purpur_block": "purpur",
     }
+    if slug in EXTRA_MAP_COLORS:
+        return EXTRA_MAP_COLORS[slug]
+    for _c in DYE_COLORS:
+        if slug == f"{_c}_concrete":
+            return CONCRETE_MAP_COLORS[_c]
+        if slug in (f"{_c}_wool", f"{_c}_stained_glass"):
+            return WOOL_MAP_COLORS[_c]
     return MAP_COLORS.get(alias.get(slug, slug), "#707070")
 
 
 # ── 3. Block Definitions (format_version 1.26.70) ────────────────────────────
 
 expected_blocks = set()
+
+
+# ── Creative inventory: one expandable group per material family (Wall Slabs first, then Mini Blocks) ──
+MENU_FAMILIES = [
+    ("wood",      "Wood Mini Blocks & Wall Slabs"),
+    ("stone",     "Stone Mini Blocks & Wall Slabs"),
+    ("deepslate", "Deepslate & Tuff Mini Blocks & Wall Slabs"),
+    ("sandstone", "Brick & Sandstone Mini Blocks & Wall Slabs"),
+    ("nether",    "Quartz, Ocean, Nether & End Mini Blocks & Wall Slabs"),
+    ("copper",    "Copper & Metal Mini Blocks & Wall Slabs"),
+    ("glass",     "Glass & Light Mini Blocks & Wall Slabs"),
+    ("stained_glass", "Stained Glass Mini Blocks & Wall Slabs"),
+    ("concrete",  "Concrete Mini Blocks & Wall Slabs"),
+    ("wool",      "Wool Mini Blocks & Wall Slabs"),
+    ("nature",    "Nature Mini Blocks"),
+]
+
+
+def menu_family(slug):
+    if slug.endswith("_concrete_powder"):
+        return "concrete"
+    if slug in ("calcite", "polished_calcite", "polished_calcite_brick", "polished_calcite_bricks"):
+        return "stone"
+    if slug in ("packed_ice_brick", "packed_ice_bricks", "snow_brick", "snow_bricks", "gravel"):
+        return "nature"
+    if slug == "bamboo_mosaic":
+        return "wood"
+    if slug == "tinted_glass":
+        return "glass"
+    if slug in STAINED_GLASS_SLUGS:
+        return "stained_glass"
+    if slug.endswith("_concrete"):
+        return "concrete"
+    if slug in WOOL_SLUGS:
+        return "wool"
+    if slug.endswith("_planks") or slug in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
+                                            "cherry", "bamboo", "pale_oak", "crimson", "warped"):
+        return "wood"
+    if "deepslate" in slug or "tuff" in slug:
+        return "deepslate"
+    if "sandstone" in slug or slug.startswith(("brick", "mud_brick", "resin_brick")):
+        return "sandstone"
+    if any(k in slug for k in ("quartz", "prismarine", "nether", "blackstone", "end_stone", "purpur", "obsidian")):
+        return "nether"
+    if any(k in slug for k in ("copper", "iron", "gold", "diamond", "emerald")):
+        return "copper"
+    if slug in ("glass", "glowstone", "sea_lantern", "amethyst_block", "bookshelf"):
+        return "glass"
+    if slug in ("dirt", "grass_block", "moss_block", "sand"):
+        return "nature"
+    return "stone"
+
+
+def menu_group(slug):
+    return f"addon:itemGroup.name.{menu_family(slug)}"
 
 
 def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
@@ -1194,8 +1352,12 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
             "components": shape_comps,
         })
 
-    if slug == "glass":
+    if is_glass_slug(slug):
         wall_blast = 0.3
+    elif slug.endswith("_concrete"):
+        wall_blast = 1.8
+    elif slug in WOOL_SLUGS:
+        wall_blast = 0.8
     elif slug == "end_stone_brick":
         wall_blast = 9.0
     elif slug in (
@@ -1244,12 +1406,18 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         components["minecraft:tags"] = ["minecraft:is_shovel_item_destructible"]
     elif tool_type == "hoe":
         components["minecraft:tags"] = ["minecraft:is_hoe_item_destructible"]
+    elif tool_type == "shears":
+        components["minecraft:tags"] = ["minecraft:is_shears_item_destructible"]
+    if slug in WOOL_SLUGS:
+        # Same as vanilla wool slabs (burns, but isn't furnace fuel here).
+        components["minecraft:flammable"] = {"catch_chance_modifier": 30, "destroy_chance_modifier": 60}
 
     desc = {
         "identifier": identifier,
         "states": {
             # 'locked' renders straight and never auto-connects (placed while crouching!)
             "addon:shape": ["straight", "locked", "inner_left", "inner_right", "outer_left", "outer_right"],
+            **({"addon:waxed": [False, True]} if "copper" in slug else {}),
         },
         "traits": {
             "minecraft:placement_direction": {
@@ -1263,7 +1431,7 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
     if not flammable:
         desc["menu_category"] = {
             "category": "construction",
-            "group": "addon:itemGroup.name.wall_slab",
+            "group": menu_group(slug),
         }
 
     return {
@@ -1730,8 +1898,12 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
 
     if slug == "obsidian":
         blast_res = 1200.0
-    elif slug in ("glass", "glowstone", "sea_lantern"):
+    elif is_glass_slug(slug) or slug in ("glowstone", "sea_lantern"):
         blast_res = 0.3
+    elif slug.endswith("_concrete"):
+        blast_res = 1.8
+    elif slug in WOOL_SLUGS:
+        blast_res = 0.8
     elif slug == "end_stone_brick":
         blast_res = 9.0
     elif slug in (
@@ -1773,6 +1945,10 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     if slug == "obsidian":
         components["minecraft:movable"] = {"movement_type": "immovable"}
 
+    # Step/landing sounds handled in main.js (addon:mini_landing_sounds) only where they matter.
+    if slug in ("amethyst_block", "moss_block") or slug in FALLING_MINI_SLUGS:
+        components["addon:mini_landing_sounds"] = {}
+
     if light_emission > 0:
         components["minecraft:light_emission"] = light_emission
     if flammable:
@@ -1788,6 +1964,11 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         components["minecraft:tags"] = ["minecraft:is_shovel_item_destructible"]
     elif tool_type == "hoe":
         components["minecraft:tags"] = ["minecraft:is_hoe_item_destructible"]
+    elif tool_type == "shears":
+        components["minecraft:tags"] = ["minecraft:is_shears_item_destructible"]
+    if slug in WOOL_SLUGS:
+        # Same as vanilla wool slabs (burns, but isn't furnace fuel here).
+        components["minecraft:flammable"] = {"catch_chance_modifier": 30, "destroy_chance_modifier": 60}
 
     desc = {
         "identifier": identifier,
@@ -1798,6 +1979,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
                 "slab_half", "five", "six", "seven",
                 "single", "pillar", "beam_x", "beam_z", "step_x", "step_z",
             ],
+            **({"addon:waxed": [False, True]} if "copper" in slug else {}),
         },
         "traits": {
             "minecraft:placement_position": {
@@ -1812,7 +1994,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     if not flammable:
         desc["menu_category"] = {
             "category": "construction",
-            "group": "addon:itemGroup.name.mini_block",
+            "group": menu_group(slug),
         }
 
     return {
@@ -1877,7 +2059,7 @@ for slug, source, hardness, stone_cut, sound, tool_type, flammable in WALL_SLABS
         expected_items.add(fname)
         write_json(
             os.path.join(BP, "items", fname),
-            make_fuel_block_item(f"addon:{slug}_wall_slab", "addon:itemGroup.name.wall_slab", 7.5),
+            make_fuel_block_item(f"addon:{slug}_wall_slab", menu_group(slug), 7.5),
         )
 
 for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emission in MINI_BLOCKS:
@@ -1886,7 +2068,7 @@ for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emissi
         expected_items.add(fname)
         write_json(
             os.path.join(BP, "items", fname),
-            make_fuel_block_item(f"addon:mini_{slug}", "addon:itemGroup.name.mini_block", 1.875),
+            make_fuel_block_item(f"addon:mini_{slug}", menu_group(slug), 1.875),
         )
 
 clean_generated_dir(os.path.join(BP, "items"), expected_items)
@@ -1907,18 +2089,17 @@ catalog = {
                 "groups": [
                     {
                         "group_identifier": {
-                            "icon": "addon:oak_wall_slab",
-                            "name": "addon:itemGroup.name.wall_slab",
+                            "icon": items[0],
+                            "name": f"addon:itemGroup.name.{fam}",
                         },
-                        "items": wall_slab_ids,
-                    },
-                    {
-                        "group_identifier": {
-                            "icon": "addon:mini_oak_planks",
-                            "name": "addon:itemGroup.name.mini_block",
-                        },
-                        "items": mini_block_ids,
-                    },
+                        "items": items,
+                    }
+                    for fam, _title in MENU_FAMILIES
+                    for items in [
+                        [f"addon:{slug}_wall_slab" for slug, *_ in WALL_SLABS if menu_family(slug) == fam]
+                        + [f"addon:mini_{slug}" for slug, *_ in MINI_BLOCKS if menu_family(slug) == fam]
+                    ]
+                    if items
                 ],
             }
         ]
@@ -1985,6 +2166,8 @@ WALL_SLAB_VANILLA_SLAB_OVERRIDES = {
     "stone": "minecraft:normal_stone_slab",
     "deepslate": "minecraft:cobbled_deepslate_slab",
     "glass": None,
+    **{slug: None for slug in STAINED_GLASS_SLUGS},
+    **EXTRA_VANILLA_SLABS,
 }
 WALL_SLAB_SLUG_TO_VANILLA_SLAB = {
     slug: (
@@ -2052,6 +2235,10 @@ MINI_SLUG_TO_STAIR = {
     "weathered_cut_copper":       "minecraft:weathered_cut_copper_stairs",
     "oxidized_cut_copper":        "minecraft:oxidized_cut_copper_stairs",
 }
+MINI_SLUG_TO_STAIR.update(EXTRA_STAIRS)
+for _c in DYE_COLORS:
+    MINI_SLUG_TO_STAIR[f"{_c}_concrete"] = f"minecraft:{_c}_concrete_stairs"
+    MINI_SLUG_TO_STAIR[f"{_c}_wool"] = f"minecraft:{_c}_wool_stairs"
 
 expected_recipes = set()
 source_to_mini_id = {source: f"addon:mini_{slug}" for slug, source, *_ in MINI_BLOCKS}
@@ -2174,6 +2361,9 @@ print("  wrote resource_pack/blocks.json")
 
 # Verified Bedrock v1.26.70.3 sound_definitions.json place/combine and break/pop sound events
 SOUND_EVENTS = {
+    "calcite":          "place.calcite",
+    "snow":             "use.snow",
+    "cloth":            "use.cloth",
     "stone":            "use.stone",
     "wood":             "use.wood",
     "cherry_wood":      "place.cherry_wood",
@@ -2199,12 +2389,15 @@ SOUND_EVENTS = {
 }
 
 BREAK_SOUND_EVENTS = {
+    "calcite":          "break.calcite",
+    "snow":             "dig.snow",
+    "cloth":            "dig.cloth",
     "stone":            "dig.stone",
     "wood":             "dig.wood",
     "cherry_wood":      "break.cherry_wood",
     "bamboo_wood":      "break.bamboo_wood",
     "nether_wood":      "break.nether_wood",
-    "deepslate":        "break.deepslate",
+    "deepslate":        "dig.deepslate",
     "deepslate_bricks": "dig.deepslate_bricks",
     "tuff":             "break.tuff",
     "polished_tuff":    "break.tuff",
@@ -2321,6 +2514,16 @@ with open(slab_map_path, "w", encoding="utf-8") as f:
     f.write('  "addon:mini_cut_copper": "addon:mini_exposed_cut_copper",\n')
     f.write('  "addon:mini_exposed_cut_copper": "addon:mini_weathered_cut_copper",\n')
     f.write('  "addon:mini_weathered_cut_copper": "addon:mini_oxidized_cut_copper",\n')
+    f.write("};\n\n")
+
+    f.write("export const FALLING_MINI_IDS = new Set([\n")
+    for slug in sorted(FALLING_MINI_SLUGS):
+        f.write(f'  "addon:mini_{slug}",\n')
+    f.write("]);\n\n")
+
+    f.write("export const POWDER_TO_CONCRETE = {\n")
+    for _c in DYE_COLORS:
+        f.write(f'  "addon:mini_{_c}_concrete_powder": "addon:mini_{_c}_concrete",\n')
     f.write("};\n\n")
 
     # Sealed faces per shape (only non-empty entries); main.js uses these so lava/water scripts respect solid sides.
@@ -2481,6 +2684,15 @@ MINI_BLOCK_NAMES = {
     "moss_block":                 "Mini Moss Block",
     "sand":                       "Mini Sand",
 }
+for (_ws, _ms, *_rest) in EXTRA_FAMILIES:
+    WALL_SLAB_NAMES[_ws] = f"{EXTRA_NAMES[_ws]} Wall Slab"
+    MINI_BLOCK_NAMES[_ms] = f"Mini {EXTRA_NAMES[_ms]}"
+for (_ms, *_rest) in FALLING_EXTRA:
+    MINI_BLOCK_NAMES[_ms] = f"Mini {EXTRA_NAMES[_ms]}"
+for _c in DYE_COLORS:
+    for _kind, _label in (("concrete", "Concrete"), ("wool", "Wool"), ("stained_glass", "Stained Glass")):
+        WALL_SLAB_NAMES[f"{_c}_{_kind}"] = f"{DYE_DISPLAY[_c]} {_label} Wall Slab"
+        MINI_BLOCK_NAMES[f"{_c}_{_kind}"] = f"Mini {DYE_DISPLAY[_c]} {_label}"
 
 lang_entries = [
     "## Mini Blocks Add-on — en_US Localization",
@@ -2489,8 +2701,7 @@ lang_entries = [
     "pack.description=Wall slabs, progressive mini blocks, directional placement, and combining! Bedrock 26.70 successor to the classic MCPE Mini Blocks Mod.",
     "",
     "## Creative Menu Expandable Groups",
-    "addon:itemGroup.name.wall_slab=Wall Slabs",
-    "addon:itemGroup.name.mini_block=Mini Blocks",
+    *[f"addon:itemGroup.name.{fam}={title}" for fam, title in MENU_FAMILIES],
     "",
     "tile.addon:cobblestone_slab.name=Cobblestone Slab",
     "",
