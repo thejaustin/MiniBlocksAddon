@@ -184,6 +184,9 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
   - Moved multi-cube Mini Block Survival extra drops (`count - 1`) to `world.afterEvents.playerBreakBlock` so cancelled breaks can never duplicate items.
   - Preserved cardinal orientation during Sneak + Break ("Pop 1 Off") undo on Wall Slabs and Mini Blocks.
   - Added a migration loot table for legacy `addon:cobblestone_slab` so breaking older-world slabs cleanly returns vanilla `minecraft:cobblestone_slab`.
+* [Feature] Furnace Fuel Parity (Overworld Woods):
+  - All 10 Overworld Wooden Wall Slabs (`oak`, `spruce`, `birch`, `jungle`, `acacia`, `dark_oak`, `mangrove`, `cherry`, `bamboo`, `pale_oak`) now burn in furnaces for `7.5s` (0.75 items, matching vanilla wooden slabs!).
+  - All 11 flammable Overworld Wood Mini Blocks (10 wood planks + Mini Bookshelf) burn for `1.875s` (exact 1/8 volume fuel conservation, zero fuel exploits), while Nether woods (`crimson`, `warped`) remain non-flammable like vanilla.
 
 === v2.6.0 (Bedrock 26.60 — Survival Volume Economy, 4-Mini Wall Slab Drops, Silk Touch, Sneak-Pop Undo & Vanilla Slab Synergy — 2026) ===
 * [Survival/Loot] Vanilla-Consistent Wall Slab Drops + Silk Touch:

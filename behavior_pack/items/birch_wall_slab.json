@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "addon:birch_wall_slab",
+      "menu_category": {
+        "category": "construction",
+        "group": "addon:itemGroup.name.wall_slab"
+      }
+    },
+    "components": {
+      "minecraft:block_placer": {
+        "block": "addon:birch_wall_slab",
+        "aligned_placement": true,
+        "replace_block_item": true
+      },
+      "minecraft:display_name": {
+        "value": "tile.addon:birch_wall_slab.name"
+      },
+      "minecraft:fuel": {
+        "duration": 7.5
+      }
+    }
+  }
+}

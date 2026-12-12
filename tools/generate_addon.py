@@ -838,27 +838,31 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
     elif tool_type == "pickaxe":
         components["minecraft:tags"] = ["minecraft:is_pickaxe_item_destructible"]
 
+    desc = {
+        "identifier": identifier,
+        "states": {
+            # 'locked' renders straight and never auto-connects (placed while crouching!)
+            "addon:shape": ["straight", "locked", "inner_left", "inner_right", "outer_left", "outer_right"],
+        },
+        "traits": {
+            "minecraft:placement_direction": {
+                "enabled_states": ["minecraft:cardinal_direction"],
+                "y_rotation_offset": 0,
+            },
+        },
+    }
+    # Flammable Overworld wood slabs use a replaced block-item JSON (behavior_pack/items/) for minecraft:fuel;
+    # non-fuel slabs declare menu_category directly on the block definition.
+    if not flammable:
+        desc["menu_category"] = {
+            "category": "construction",
+            "group": "addon:itemGroup.name.wall_slab",
+        }
+
     return {
         "format_version": BLOCK_FORMAT,
         "minecraft:block": {
-            "description": {
-                "identifier": identifier,
-                # Managed cleanly inside expandable "Wall Slabs (+)" group in crafting_item_catalog.json
-                "menu_category": {
-                    "category": "construction",
-                    "group": "addon:itemGroup.name.wall_slab",
-                },
-                "states": {
-                    # 'locked' renders straight and never auto-connects (placed while crouching!)
-                    "addon:shape": ["straight", "locked", "inner_left", "inner_right", "outer_left", "outer_right"],
-                },
-                "traits": {
-                    "minecraft:placement_direction": {
-                        "enabled_states": ["minecraft:cardinal_direction"],
-                        "y_rotation_offset": 0,
-                    },
-                },
-            },
+            "description": desc,
             "components": components,
             "permutations": permutations,
         },
@@ -1282,32 +1286,34 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     elif tool_type == "pickaxe":
         components["minecraft:tags"] = ["minecraft:is_pickaxe_item_destructible"]
 
+    desc = {
+        "identifier": identifier,
+        "states": {
+            "addon:shape": [
+                "single", "pillar", "beam_x", "beam_z", "corner",
+                "step_x", "step_z", "slab_half", "five", "six", "seven",
+            ],
+        },
+        "traits": {
+            "minecraft:placement_position": {
+                "enabled_states": ["minecraft:block_face", "minecraft:vertical_half"],
+            },
+            "minecraft:placement_direction": {
+                "enabled_states": ["minecraft:cardinal_direction"],
+                "y_rotation_offset": 0,
+            },
+        },
+    }
+    if not flammable:
+        desc["menu_category"] = {
+            "category": "construction",
+            "group": "addon:itemGroup.name.mini_block",
+        }
+
     return {
         "format_version": BLOCK_FORMAT,
         "minecraft:block": {
-            "description": {
-                "identifier": identifier,
-                # Managed cleanly inside expandable "Mini Blocks (+)" group in crafting_item_catalog.json
-                "menu_category": {
-                    "category": "construction",
-                    "group": "addon:itemGroup.name.mini_block",
-                },
-                "states": {
-                    "addon:shape": [
-                        "single", "pillar", "beam_x", "beam_z", "corner",
-                        "step_x", "step_z", "slab_half", "five", "six", "seven",
-                    ],
-                },
-                "traits": {
-                    "minecraft:placement_position": {
-                        "enabled_states": ["minecraft:block_face", "minecraft:vertical_half"],
-                    },
-                    "minecraft:placement_direction": {
-                        "enabled_states": ["minecraft:cardinal_direction"],
-                        "y_rotation_offset": 0,
-                    },
-                },
-            },
+            "description": desc,
             "components": components,
             "permutations": permutations,
         },
@@ -1322,6 +1328,64 @@ for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emissi
 
 clean_generated_dir(os.path.join(BP, "blocks"), expected_blocks)
 print(f"  wrote {len(expected_blocks)} block definitions ({len(WALL_SLABS)} wall slabs + 1 floor slab + {len(MINI_BLOCKS)} mini blocks)")
+
+
+# ── 3B. Furnace Fuel Block-Item Replacements (Overworld Wood Parity) ────────
+# Vanilla Overworld wood planks burn for 15s (1.5 items) and horizontal slabs for 7.5s (0.75 items);
+# Nether wood (Crimson / Warped) is non-flammable and does not burn in furnaces.
+# Exact 8-octant volume fuel conservation:
+#   - Overworld Wood Wall Slab (4/8):  7.5s  (matches vanilla wood slab!)
+#   - Overworld Wood Mini Block (1/8): 1.875s (exact 1/8 of 15s = 1/4 of 7.5s, zero fuel exploits!)
+
+def make_fuel_block_item(identifier, group_name, fuel_seconds):
+    return {
+        "format_version": BLOCK_FORMAT,
+        "minecraft:item": {
+            "description": {
+                "identifier": identifier,
+                "menu_category": {
+                    "category": "construction",
+                    "group": group_name,
+                },
+            },
+            "components": {
+                "minecraft:block_placer": {
+                    "block": identifier,
+                    "aligned_placement": True,
+                    "replace_block_item": True,
+                },
+                "minecraft:display_name": {
+                    "value": f"tile.{identifier}.name",
+                },
+                "minecraft:fuel": {
+                    "duration": fuel_seconds,
+                },
+            },
+        },
+    }
+
+
+expected_items = set()
+for slug, source, hardness, stone_cut, sound, tool_type, flammable in WALL_SLABS:
+    if flammable:
+        fname = f"{slug}_wall_slab.json"
+        expected_items.add(fname)
+        write_json(
+            os.path.join(BP, "items", fname),
+            make_fuel_block_item(f"addon:{slug}_wall_slab", "addon:itemGroup.name.wall_slab", 7.5),
+        )
+
+for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emission in MINI_BLOCKS:
+    if flammable:
+        fname = f"mini_{slug}.json"
+        expected_items.add(fname)
+        write_json(
+            os.path.join(BP, "items", fname),
+            make_fuel_block_item(f"addon:mini_{slug}", "addon:itemGroup.name.mini_block", 1.875),
+        )
+
+clean_generated_dir(os.path.join(BP, "items"), expected_items)
+print(f"  wrote {len(expected_items)} furnace-fuel block items (10 wood wall slabs @ 7.5s + 11 wood mini blocks @ 1.875s)")
 
 
 # ── 4. Creative Inventory Expandable Groups (crafting_item_catalog.json) ─────

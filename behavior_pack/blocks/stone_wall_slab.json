@@ -3,10 +3,6 @@
   "minecraft:block": {
     "description": {
       "identifier": "addon:stone_wall_slab",
-      "menu_category": {
-        "category": "construction",
-        "group": "addon:itemGroup.name.wall_slab"
-      },
       "states": {
         "addon:shape": [
           "straight",
@@ -24,6 +20,10 @@
           ],
           "y_rotation_offset": 0
         }
+      },
+      "menu_category": {
+        "category": "construction",
+        "group": "addon:itemGroup.name.wall_slab"
       }
     },
     "components": {

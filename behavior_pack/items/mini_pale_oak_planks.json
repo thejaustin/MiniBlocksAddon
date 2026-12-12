@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "addon:mini_pale_oak_planks",
+      "menu_category": {
+        "category": "construction",
+        "group": "addon:itemGroup.name.mini_block"
+      }
+    },
+    "components": {
+      "minecraft:block_placer": {
+        "block": "addon:mini_pale_oak_planks",
+        "aligned_placement": true,
+        "replace_block_item": true
+      },
+      "minecraft:display_name": {
+        "value": "tile.addon:mini_pale_oak_planks.name"
+      },
+      "minecraft:fuel": {
+        "duration": 1.875
+      }
+    }
+  }
+}

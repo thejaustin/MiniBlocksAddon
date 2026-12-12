@@ -3,10 +3,6 @@
   "minecraft:block": {
     "description": {
       "identifier": "addon:mini_copper_block",
-      "menu_category": {
-        "category": "construction",
-        "group": "addon:itemGroup.name.mini_block"
-      },
       "states": {
         "addon:shape": [
           "single",
@@ -35,6 +31,10 @@
           ],
           "y_rotation_offset": 0
         }
+      },
+      "menu_category": {
+        "category": "construction",
+        "group": "addon:itemGroup.name.mini_block"
       }
     },
     "components": {

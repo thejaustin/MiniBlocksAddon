@@ -25,4 +25,5 @@ Newest entry last. One entry per session: what changed, what's unverified, what'
 - Validated all 1,070 JSON files, 28 geometries, 129 blocks, and 2 JS modules with zero errors; rebuilt `dist/MiniBlocksAddon.mcaddon`.
 - Saved session chat history to `docs/chat-history/2026-12-11-bedrock-1.26.70-upgrade.md`.
 - PC in-game Content Log check (Bedrock `1.26.7003.0`): ZERO block schema, collision_box, geometry, or script errors! Cleared the 128 `crafting_item_catalog` category-mismatch warnings by setting `menu_category` to `category: "construction"` with explicit `group` (`addon:itemGroup.name.wall_slab` / `addon:itemGroup.name.mini_block`) on all 128 cataloged blocks.
-- Next: verify wall slab corners, directional mini blocks, and Survival drops in-game on `My World` (loaded with MiniBlocks v2.7.0 + Tree Feller v1.0.0).
+- Added furnace fuel parity via 1.26.70 `minecraft:block_placer` (`replace_block_item: true`) + `minecraft:fuel` block-item replacements (`behavior_pack/items/`): 10 Overworld wood wall slabs (`7.5s`) and 11 Overworld wood mini blocks + mini bookshelf (`1.875s`); Crimson/Warped remain non-flammable.
+- Next: verify wall slab corners, directional mini blocks, furnace fuel burning, and diagnose the reported see-through placement/combine glitch in-game on `My World`.
