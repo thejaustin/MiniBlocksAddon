@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "addon:furnace_red_sandstone_wall_slab_to_smooth_red_sandstone"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": {
+      "item": "addon:red_sandstone_wall_slab"
+    },
+    "output": "addon:smooth_red_sandstone_wall_slab",
+    "unlock": [
+      {
+        "item": "addon:red_sandstone_wall_slab"
+      }
+    ]
+  }
+}

@@ -10,12 +10,13 @@ Exit code 0 = all checks passed.
 """
 import os
 import re
+import subprocess
 import sys
 
 try:
     import quickjs
 except ImportError:
-    sys.exit("quickjs not installed: pip install quickjs")
+    quickjs = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "behavior_pack", "scripts")
@@ -25,7 +26,7 @@ const __log = [];
 const console = { warn: (...a) => __log.push("WARN " + a.join(" ")), log: () => {}, error: (...a) => __log.push("ERR " + a.join(" ")) };
 const Direction = { Up: "Up", Down: "Down", North: "North", South: "South", East: "East", West: "West" };
 const GameMode = { Survival: "Survival", Creative: "Creative", Adventure: "Adventure", Spectator: "Spectator" };
-const EquipmentSlot = { Mainhand: "Mainhand" };
+const EquipmentSlot = { Mainhand: "Mainhand", Feet: "Feet" };
 
 const __subs = {};
 function __signal(name) { return { subscribe(fn) { (__subs[name] = __subs[name] || []).push(fn); return fn; }, unsubscribe() {} }; }
@@ -82,11 +83,12 @@ class FakeBlock {
   above() { return __dim.getBlock({ ...this.location, y: this.location.y + 1 }); }
   below() { return __dim.getBlock({ ...this.location, y: this.location.y - 1 }); }
 }
+const __drops = [];
 const __dim = {
   id: "minecraft:overworld",
   heightRange: { min: -64, max: 320 },
   getBlock(l) { if (l.y < -64 || l.y >= 320) throw new Error("LocationOutOfWorldBoundariesError"); return new FakeBlock(l); },
-  playSound() {}, spawnParticle() {}, spawnItem() {}, getEntities() { return []; },
+  playSound() {}, spawnParticle() {}, spawnItem(it, loc) { __drops.push({ typeId: it.typeId, amount: it.amount, loc }); }, getEntities() { return []; },
 };
 function __set(loc, type, states = {}, wl = false) { __blocks.set(__k(loc), { perm: new BlockPermutation(type, states), wl }); }
 function __get(loc) { return __blocks.get(__k(loc)) || { perm: new BlockPermutation("minecraft:air", {}), wl: false }; }
@@ -169,11 +171,61 @@ __t = aimedOctantTransition(__oct, { octantDir: "north", verticalHalf: "top" });
 check("aim above -> corner_pillar", __t?.nextShape === "corner_pillar", JSON.stringify(__t));
 check("aim diagonal SE -> refused", aimedOctantTransition(__oct, { octantDir: "south", verticalHalf: "bottom" }) === null);
 
-// 6d. Colored families are wired into the maps; stained glass never completes into vanilla glass.
+// 6d. Colored families & oxidized copper blocks are wired into the maps; 7/8 completes cleanly like vanilla/Legos.
 check("concrete mini -> vanilla stair", MINI_BLOCK_TO_STAIR["addon:mini_light_blue_concrete"] === "minecraft:light_blue_concrete_stairs");
 check("wool wall slab <-> vanilla slab", VANILLA_SLAB_TO_MINI_BLOCK["minecraft:red_wool_slab"] === "addon:mini_red_wool");
-check("stained glass 7/8 stops", resolveMiniTransition("seven", "Up", null, { id: "p", isValid: false }, "addon:mini_red_stained_glass", null) === null);
+check("stained glass 7/8 completes", resolveMiniTransition("seven", "Up", null, { id: "p", isValid: false }, "addon:mini_red_stained_glass", null)?.nextShape === "full");
 check("concrete 7/8 completes", resolveMiniTransition("seven", "Up", null, { id: "p", isValid: false }, "addon:mini_red_concrete", null)?.nextShape === "full");
+check("copper_block oxidizes to exposed_copper", COPPER_OXIDIZE_NEXT["addon:mini_copper_block"] === "addon:mini_exposed_copper");
+check("oxidized_copper scrapes to weathered_copper", COPPER_SCRAPE_NEXT["addon:mini_oxidized_copper"] === "addon:mini_weathered_copper");
+
+// 6d2. Lego outer-face vs inner-face rule & multi-shape aimed snapping.
+check("octant NW north face is outer", isMiniBlockOuterFace(__oct, "North") === true);
+check("octant NW down face is outer", isMiniBlockOuterFace(__oct, "Down") === true);
+check("octant NW east face is inner", isMiniBlockOuterFace(__oct, "East") === false);
+check("octant NW up face is inner", isMiniBlockOuterFace(__oct, "Up") === false);
+const __slabB = BlockPermutation.resolve("addon:mini_stone", { "addon:shape": "slab_half", "minecraft:cardinal_direction": "north", "minecraft:block_face": "up", "minecraft:vertical_half": "bottom" });
+check("slab_half bottom side face is outer", isMiniBlockOuterFace(__slabB, "North") === true);
+check("slab_half bottom up face is inner", isMiniBlockOuterFace(__slabB, "Up") === false);
+const __cp = BlockPermutation.resolve("addon:mini_stone", { "addon:shape": "corner_pillar", "minecraft:cardinal_direction": "north", "minecraft:block_face": "up", "minecraft:vertical_half": "bottom" });
+check("corner_pillar up face is outer", isMiniBlockOuterFace(__cp, "Up") === true);
+check("corner_pillar east face is inner", isMiniBlockOuterFace(__cp, "East") === false);
+const __cpT = aimedMiniTransition(__cp, { octantDir: "east", verticalHalf: "bottom" }, "addon:mini_stone");
+check("corner_pillar aim NE -> step_edge north", __cpT?.nextShape === "step_edge" && __cpT.nextDir === "north", JSON.stringify(__cpT));
+const __slabT = aimedMiniTransition(__slabB, { octantDir: "south", verticalHalf: "top" }, "addon:mini_stone");
+check("slab_half aim SE top -> five south", __slabT?.nextShape === "five" && __slabT.nextDir === "south", JSON.stringify(__slabT));
+
+// 6d3. Falling Mini Sand onto a torch breaks into item drops (vanilla physics).
+__drops.length = 0;
+__set({ x: 35, y: 0, z: 35 }, "minecraft:stone");
+__set({ x: 35, y: 1, z: 35 }, "minecraft:torch");
+__set({ x: 35, y: 4, z: 35 }, "addon:mini_sand", { "addon:shape": "octant", "minecraft:cardinal_direction": "north", "minecraft:block_face": "up", "minecraft:vertical_half": "bottom" });
+scheduleMiniSandFall(__dim, { x: 35, y: 4, z: 35 });
+__tick(12);
+check("sand hitting torch drops item", __drops.some((d) => d.typeId === "addon:mini_sand" && d.amount === 1), JSON.stringify(__drops));
+check("sand cleared after torch crush", __get({ x: 35, y: 2, z: 35 }).perm.type === "minecraft:air");
+
+// 6d4. Magma immunity: Frost Walker boots and Creative mode skip damage.
+let __magmaHits = 0;
+const __fwPlayer = {
+  id: "fw", isValid: true, isSneaking: false, typeId: "minecraft:player",
+  getGameMode: () => GameMode.Survival,
+  getEffect: () => null,
+  getComponent: (c) => c === "minecraft:equippable" ? { getEquipment: () => ({ getComponent: () => ({ hasEnchantment: (n) => n === "frost_walker" }) }) } : null,
+  applyDamage: () => { __magmaHits++; return true; },
+};
+stingFromMagma(__fwPlayer, __dim, __dim.getBlock({ x: 0, y: 0, z: 0 }));
+check("frost walker boots block magma damage", __magmaHits === 0, __magmaHits);
+
+// 6d5. Lightning cleans unwaxed oxidized copper nearby and skips waxed copper.
+__set({ x: 70, y: 0, z: 70 }, "addon:mini_oxidized_copper", { "addon:shape": "octant", "addon:waxed": false });
+__set({ x: 71, y: 0, z: 70 }, "addon:mini_oxidized_copper", { "addon:shape": "octant", "addon:waxed": true });
+for (const fn of (__subs["after.entitySpawn"] || [])) {
+  fn({ entity: { isValid: true, typeId: "minecraft:lightning_bolt", dimension: __dim, location: { x: 70.5, y: 0, z: 70.5 } } });
+}
+__tick(2);
+check("lightning cleans unwaxed copper", __get({ x: 70, y: 0, z: 70 }).perm.type === "addon:mini_copper_block", __get({ x: 70, y: 0, z: 70 }).perm.type);
+check("lightning skips waxed copper", __get({ x: 71, y: 0, z: 70 }).perm.type === "addon:mini_oxidized_copper", __get({ x: 71, y: 0, z: 70 }).perm.type);
 
 // 6e. Mini Gravel falls; Mini Concrete Powder falling into water hardens there; powder beside water hardens.
 const __g0 = { x: 40, y: 0, z: 40 };
@@ -219,6 +271,15 @@ const __pl = {
 };
 previewMiniPlacement(__pl);
 check("preview sparkle in NE bottom corner", __parts.length === 1 && __parts[0].x === 60.75 && __parts[0].y === 1.25 && __parts[0].z === 60.25, JSON.stringify(__parts));
+const __wparts = [];
+const __wpl = {
+  isValid: true, isSneaking: false, selectedSlotIndex: 0, dimension: __dim,
+  getComponent: () => ({ container: { getItem: () => new ItemStack("addon:oak_wall_slab", 4) } }),
+  getBlockFromViewDirection: () => ({ block: __dim.getBlock({ x: 60, y: 0, z: 60 }), face: "Up", faceLocation: { x: 0.5, y: 1, z: 0.1 } }),
+  spawnParticle: (id, loc) => __wparts.push(loc),
+};
+previewMiniPlacement(__wpl);
+check("wall slab floor preview marks north edge", __wparts.length === 1 && __wparts[0].x === 60.5 && __wparts[0].z === 60.25, JSON.stringify(__wparts));
 
 // 7. Pieces at the world's height limit don't throw.
 let threw = false;
@@ -232,12 +293,25 @@ __results.concat(__log).join("\n");
 def main():
     slab_map = strip_module(open(os.path.join(SCRIPTS, "slab_map.js"), encoding="utf-8").read(), None)
     main_js = strip_module(open(os.path.join(SCRIPTS, "main.js"), encoding="utf-8").read(), None)
-    ctx = quickjs.Context()
-    try:
-        out = ctx.eval(MOCK + "\n" + slab_map + "\n" + main_js + "\n" + TESTS)
-    except Exception as e:  # load-time error (ReferenceError, TypeError, ...)
-        print("FAIL load/startup:", e)
-        return 1
+    bundle = MOCK + "\n" + slab_map + "\n" + main_js + "\n" + TESTS
+    if quickjs is not None:
+        ctx = quickjs.Context()
+        try:
+            out = ctx.eval(bundle)
+        except Exception as e:  # load-time error (ReferenceError, TypeError, ...)
+            print("FAIL load/startup:", e)
+            return 1
+    else:
+        proc = subprocess.run(
+            ["node", "-e", "process.stdout.write(String(eval(require('fs').readFileSync(0, 'utf8'))));"],
+            input=bundle,
+            text=True,
+            capture_output=True,
+        )
+        if proc.returncode != 0:
+            print("FAIL load/startup:", proc.stderr or proc.stdout)
+            return 1
+        out = proc.stdout
     print(out)
     return 1 if "FAIL" in out else 0
 

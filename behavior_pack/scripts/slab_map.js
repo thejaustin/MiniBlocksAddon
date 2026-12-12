@@ -181,6 +181,9 @@ export const MINI_BLOCK_IDS = new Set([
   "addon:mini_diamond_block",
   "addon:mini_emerald_block",
   "addon:mini_copper_block",
+  "addon:mini_exposed_copper",
+  "addon:mini_weathered_copper",
+  "addon:mini_oxidized_copper",
   "addon:mini_amethyst_block",
   "addon:mini_dirt",
   "addon:mini_grass_block",
@@ -447,6 +450,9 @@ export const SLAB_TO_FULL_BLOCK = {
   "addon:mini_diamond_block": "minecraft:diamond_block",
   "addon:mini_emerald_block": "minecraft:emerald_block",
   "addon:mini_copper_block": "minecraft:copper_block",
+  "addon:mini_exposed_copper": "minecraft:exposed_copper",
+  "addon:mini_weathered_copper": "minecraft:weathered_copper",
+  "addon:mini_oxidized_copper": "minecraft:oxidized_copper",
   "addon:mini_amethyst_block": "minecraft:amethyst_block",
   "addon:mini_dirt": "minecraft:dirt",
   "addon:mini_grass_block": "minecraft:grass_block",
@@ -1419,6 +1425,9 @@ export const SLAB_SOUNDS = {
   "addon:mini_diamond_block": "place.iron",
   "addon:mini_emerald_block": "place.iron",
   "addon:mini_copper_block": "place.copper",
+  "addon:mini_exposed_copper": "place.copper",
+  "addon:mini_weathered_copper": "place.copper",
+  "addon:mini_oxidized_copper": "place.copper",
   "addon:mini_amethyst_block": "place.amethyst_block",
   "addon:mini_dirt": "use.gravel",
   "addon:mini_grass_block": "use.grass",
@@ -1685,6 +1694,9 @@ export const SLAB_BREAK_SOUNDS = {
   "addon:mini_diamond_block": "break.iron",
   "addon:mini_emerald_block": "break.iron",
   "addon:mini_copper_block": "dig.copper",
+  "addon:mini_exposed_copper": "dig.copper",
+  "addon:mini_weathered_copper": "dig.copper",
+  "addon:mini_oxidized_copper": "dig.copper",
   "addon:mini_amethyst_block": "break.amethyst_block",
   "addon:mini_dirt": "dig.gravel",
   "addon:mini_grass_block": "dig.grass",
@@ -1778,6 +1790,9 @@ export const COPPER_SCRAPE_NEXT = {
   "addon:mini_oxidized_cut_copper": "addon:mini_weathered_cut_copper",
   "addon:mini_weathered_cut_copper": "addon:mini_exposed_cut_copper",
   "addon:mini_exposed_cut_copper": "addon:mini_cut_copper",
+  "addon:mini_oxidized_copper": "addon:mini_weathered_copper",
+  "addon:mini_weathered_copper": "addon:mini_exposed_copper",
+  "addon:mini_exposed_copper": "addon:mini_copper_block",
 };
 
 export const COPPER_OXIDIZE_NEXT = {
@@ -1787,6 +1802,9 @@ export const COPPER_OXIDIZE_NEXT = {
   "addon:mini_cut_copper": "addon:mini_exposed_cut_copper",
   "addon:mini_exposed_cut_copper": "addon:mini_weathered_cut_copper",
   "addon:mini_weathered_cut_copper": "addon:mini_oxidized_cut_copper",
+  "addon:mini_copper_block": "addon:mini_exposed_copper",
+  "addon:mini_exposed_copper": "addon:mini_weathered_copper",
+  "addon:mini_weathered_copper": "addon:mini_oxidized_copper",
 };
 
 export const FALLING_MINI_IDS = new Set([

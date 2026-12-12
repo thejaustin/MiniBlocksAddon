@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "addon:furnace_stone_wall_slab_to_smooth_stone"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": {
+      "item": "addon:stone_wall_slab"
+    },
+    "output": "addon:smooth_stone_wall_slab",
+    "unlock": [
+      {
+        "item": "addon:stone_wall_slab"
+      }
+    ]
+  }
+}

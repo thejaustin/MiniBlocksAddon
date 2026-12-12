@@ -163,6 +163,9 @@ MINI_BLOCKS = [
     ("diamond_block",             "minecraft:diamond_block",            5.0,  "metal",            True,  "pickaxe", False, 0),
     ("emerald_block",             "minecraft:emerald_block",            5.0,  "metal",            True,  "pickaxe", False, 0),
     ("copper_block",              "minecraft:copper_block",             3.0,  "copper",           True,  "pickaxe", False, 0),
+    ("exposed_copper",            "minecraft:exposed_copper",           3.0,  "copper",           True,  "pickaxe", False, 0),
+    ("weathered_copper",          "minecraft:weathered_copper",         3.0,  "copper",           True,  "pickaxe", False, 0),
+    ("oxidized_copper",           "minecraft:oxidized_copper",          3.0,  "copper",           True,  "pickaxe", False, 0),
     ("amethyst_block",            "minecraft:amethyst_block",           1.5,  "amethyst_block",   True,  "pickaxe", False, 0),
     ("dirt",                      "minecraft:dirt",                     0.5,  "gravel",           False, "shovel",  False, 0),
     ("grass_block",               "minecraft:grass_block",              0.6,  "grass",            False, "shovel",  False, 0),
@@ -278,7 +281,7 @@ for (_ms, _src, _h, _snd, _tool, _light, _tex, _col) in LIGHT_ICE_EXTRA:
     if _tex:
         EXTRA_TEXTURES[_ms] = _tex
     EXTRA_MAP_COLORS[_ms] = _col
-for _f in FROGLIGHT_SLUGS:
+for _f in sorted(FROGLIGHT_SLUGS):
     EXTRA_TEXTURES[f"{_f}_side"] = f"textures/blocks/{_f}_side"
     EXTRA_TEXTURES[f"{_f}_top"] = f"textures/blocks/{_f}_top"
 
@@ -384,6 +387,9 @@ TEXTURE_ENTRIES = {
     "diamond_block":        "textures/blocks/diamond_block",
     "emerald_block":        "textures/blocks/emerald_block",
     "copper_block":         "textures/blocks/copper_block",
+    "exposed_copper":       "textures/blocks/exposed_copper",
+    "weathered_copper":     "textures/blocks/weathered_copper",
+    "oxidized_copper":      "textures/blocks/oxidized_copper",
     "amethyst_block":       "textures/blocks/amethyst_block",
 }
 TEXTURE_ENTRIES.update(EXTRA_TEXTURES)
@@ -999,15 +1005,18 @@ def mini_block_materials(slug):
     return mats, mats, tex_key
 
 
-def make_waterloggable(stop_dirs=None):
+def make_waterloggable(stop_dirs=None, use_clipping=True):
     # "no_reaction" lets water flow INTO the empty part of the cell (instead of "blocking", which treats
     # the whole cell as a wall). stops_liquid_flowing_from_direction then seals only the sides the piece
     # fully covers, both for water flowing in and for water flowing out of a waterlogged piece.
+    # use_liquid_clipping clips water to the encompassing single AABB: enable for convex 1-box shapes, and
+    # disable for concave multi-box shapes (inner corners, L-corners, steps, 5/8-7/8) so water visibly fills
+    # the open notch instead of being clipped away by the oversized bounding box.
     rule = {
         "liquid_type": "water",
         "can_contain_liquid": True,
         "on_liquid_touches": "no_reaction",
-        "use_liquid_clipping": True,
+        "use_liquid_clipping": use_clipping,
     }
     if stop_dirs:
         rule["stops_liquid_flowing_from_direction"] = list(stop_dirs)
@@ -1093,7 +1102,7 @@ def apply_shape_liquid_sealing(block):
     used = [s for s in states if any(s in p["condition"] for p in perms)]
     compiled = [(compile(_molang_to_py(p["condition"]), "<cond>", "eval"), p["components"]) for p in perms]
 
-    groups = {}  # frozenset(stops) -> list of state dicts
+    groups = {}  # (tuple(stops), use_clipping) -> list of state dicts
     for combo in itertools.product(*(states[s] for s in used)):
         S = dict(zip(used, combo))
         resolved = {"minecraft:collision_box": comps.get("minecraft:collision_box"),
@@ -1110,6 +1119,7 @@ def apply_shape_liquid_sealing(block):
         deg = (resolved["minecraft:transformation"] or {}).get("rotation", [0, 0, 0])[1]
         boxes = [_rot_y(b, deg) for b in cbox]
         stops = [f for f in _FACE_ORDER if _covered(boxes, f)]
+        use_clipping = len(boxes) == 1
         if LIQUID_DIRS_ROTATE_WITH_TRANSFORM:
             stops = [_unrotate_face(f, deg) for f in stops]
         family = "wall" if blk["description"]["identifier"].endswith("_wall_slab") else (
@@ -1124,8 +1134,8 @@ def apply_shape_liquid_sealing(block):
             table = LIQUID_SEAL_TABLE.setdefault(family, {})
             prev = table.setdefault(key, stops)
             assert prev == stops, (blk["description"]["identifier"], key, prev, stops)
-        if stops:
-            groups.setdefault(tuple(stops), []).append(S)
+        if stops or not use_clipping:
+            groups.setdefault((tuple(stops), use_clipping), []).append(S)
 
     def cond_for(state_list):
         # Drop states that don't matter for this group to keep the Molang short.
@@ -1161,8 +1171,8 @@ def apply_shape_liquid_sealing(block):
         terms = sorted({" && ".join(f"q.block_state('{s}') == '{d[s]}'" for s in keep) for d in state_list})
         return " || ".join(f"({t})" for t in terms) if terms else "true"
 
-    for stops, state_list in groups.items():
-        pc = {"minecraft:liquid_detection": make_waterloggable(list(stops))}
+    for (stops, use_clipping), state_list in groups.items():
+        pc = {"minecraft:liquid_detection": make_waterloggable(list(stops), use_clipping=use_clipping)}
         if "up" in stops:
             # A fully covered top behaves like vanilla slabs/stairs in snowfall: snow layers can build up on it.
             pc["minecraft:precipitation_interactions"] = {"precipitation_behavior": "obstruct_rain_accumulate_snow"}
@@ -1244,6 +1254,9 @@ MAP_COLORS = {
     "diamond_block":             "#5cdbd5",
     "emerald_block":             "#00d93a",
     "copper_block":              "#d87f33",
+    "exposed_copper":            "#876b62",
+    "weathered_copper":          "#3a8e8c",
+    "oxidized_copper":           "#167e86",
     "amethyst_block":            "#7f3fb2",
     "dirt":                      "#976d4d",
     "grass_block":               {"color": "#7fb238", "tint_method": "grass"},
@@ -1954,7 +1967,8 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     elif slug == "end_stone_brick":
         blast_res = 9.0
     elif slug in (
-        "iron_block", "gold_block", "diamond_block", "emerald_block", "copper_block",
+        "iron_block", "gold_block", "diamond_block", "emerald_block",
+        "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper",
         "cobbled_deepslate", "polished_deepslate", "deepslate_bricks", "deepslate_tiles",
         "blackstone", "polished_blackstone", "polished_blackstone_bricks",
         "cut_copper", "exposed_cut_copper", "weathered_cut_copper", "oxidized_cut_copper",
@@ -2213,6 +2227,47 @@ def stonecutter(recipe_id, source, result, count):
     }
 
 
+def furnace(recipe_id, source, result):
+    return {
+        "format_version": RECIPE_FORMAT,
+        "minecraft:recipe_furnace": {
+            "description": {"identifier": recipe_id},
+            "tags": ["furnace"],
+            "input": {"item": source},
+            "output": result,
+            "unlock": [{"item": source}],
+        },
+    }
+
+
+def dye_ring(recipe_id, base_item, dye_item, result, count=8):
+    return {
+        "format_version": RECIPE_FORMAT,
+        "minecraft:recipe_shaped": {
+            "description": {"identifier": recipe_id},
+            "tags": ["crafting_table"],
+            "pattern": ["###", "#X#", "###"],
+            "key": {"#": {"item": base_item}, "X": {"item": dye_item}},
+            "unlock": [{"item": base_item}],
+            "result": {"item": result, "count": count},
+        },
+    }
+
+
+def shapeless_multi(recipe_id, ingredients, result, count, unlock_item):
+    return {
+        "format_version": RECIPE_FORMAT,
+        "minecraft:recipe_shapeless": {
+            "description": {"identifier": recipe_id},
+            "tags": ["crafting_table"],
+            "priority": 0,
+            "ingredients": [{"item": item} for item in ingredients],
+            "unlock": [{"item": unlock_item}],
+            "result": {"item": result, "count": count},
+        },
+    }
+
+
 COLUMN = ["#", "#", "#"]
 DIAGONAL = ["# ", " #"]          # 2x2 safe, zero vanilla conflicts; 2 blocks -> 16 mini blocks (exact 1:8 volume!)
 PAIR_2 = ["##"]                  # 2x2 safe; 2 wall slabs -> 1 full block (exact 4+4=8 volume!)
@@ -2387,6 +2442,72 @@ for slug, source, hardness, sound, stone_cut, tool_type, flammable, light_emissi
         expected_recipes.add(from_stair_file)
         write_json(os.path.join(BP, "recipes", from_stair_file),
                    stonecutter(f"addon:mini_{slug}_from_stair_stonecutting", stair_id, identifier, 6))
+
+# Survival furnace smelting parity (Mini Blocks & Wall Slabs)
+SMELTING_RECIPES = [
+    ("mini_sand_to_glass", "addon:mini_sand", "addon:mini_glass"),
+    ("mini_cobblestone_to_stone", "addon:mini_cobblestone", "addon:mini_stone"),
+    ("mini_stone_to_smooth_stone", "addon:mini_stone", "addon:mini_smooth_stone"),
+    ("mini_sandstone_to_smooth_sandstone", "addon:mini_sandstone", "addon:mini_smooth_sandstone"),
+    ("mini_red_sandstone_to_smooth_red_sandstone", "addon:mini_red_sandstone", "addon:mini_smooth_red_sandstone"),
+    ("mini_quartz_to_smooth_quartz", "addon:mini_quartz_block", "addon:mini_smooth_quartz"),
+    ("cobblestone_wall_slab_to_stone", "addon:cobblestone_wall_slab", "addon:stone_wall_slab"),
+    ("stone_wall_slab_to_smooth_stone", "addon:stone_wall_slab", "addon:smooth_stone_wall_slab"),
+    ("sandstone_wall_slab_to_smooth_sandstone", "addon:sandstone_wall_slab", "addon:smooth_sandstone_wall_slab"),
+    ("red_sandstone_wall_slab_to_smooth_red_sandstone", "addon:red_sandstone_wall_slab", "addon:smooth_red_sandstone_wall_slab"),
+    ("quartz_wall_slab_to_smooth_quartz", "addon:quartz_wall_slab", "addon:smooth_quartz_wall_slab"),
+]
+for rname, src, dst in SMELTING_RECIPES:
+    fname = f"furnace_{rname}.json"
+    expected_recipes.add(fname)
+    write_json(os.path.join(BP, "recipes", fname), furnace(f"addon:furnace_{rname}", src, dst))
+
+# Survival dyeing parity for Stained Glass, Wool, and Concrete Powder
+for _c in DYE_COLORS:
+    dye = f"minecraft:{_c}_dye"
+    # 8 Mini Glass + 1 Dye -> 8 Mini Stained Glass
+    fname = f"mini_{_c}_stained_glass_dyeing.json"
+    expected_recipes.add(fname)
+    write_json(os.path.join(BP, "recipes", fname),
+               dye_ring(f"addon:mini_{_c}_stained_glass_dyeing", "addon:mini_glass", dye, f"addon:mini_{_c}_stained_glass", 8))
+    # 8 Glass Wall Slabs + 1 Dye -> 8 Stained Glass Wall Slabs
+    fname = f"{_c}_stained_glass_wall_slab_dyeing.json"
+    expected_recipes.add(fname)
+    write_json(os.path.join(BP, "recipes", fname),
+               dye_ring(f"addon:{_c}_stained_glass_wall_slab_dyeing", "addon:glass_wall_slab", dye, f"addon:{_c}_stained_glass_wall_slab", 8))
+    # 4 Mini Sand + 4 Mini Gravel + 1 Dye -> 8 Mini Concrete Powder (matches vanilla concrete powder recipe!)
+    fname = f"mini_{_c}_concrete_powder_mixing.json"
+    expected_recipes.add(fname)
+    write_json(os.path.join(BP, "recipes", fname),
+               shapeless_multi(
+                   f"addon:mini_{_c}_concrete_powder_mixing",
+                   ["addon:mini_sand"] * 4 + ["addon:mini_gravel"] * 4 + [dye],
+                   f"addon:mini_{_c}_concrete_powder",
+                   8,
+                   "addon:mini_sand",
+               ))
+    # 1 White Wool + 1 Dye -> 1 Colored Wool (Mini Block & Wall Slab)
+    if _c != "white":
+        fname = f"mini_{_c}_wool_dyeing.json"
+        expected_recipes.add(fname)
+        write_json(os.path.join(BP, "recipes", fname),
+                   shapeless_multi(
+                       f"addon:mini_{_c}_wool_dyeing",
+                       ["addon:mini_white_wool", dye],
+                       f"addon:mini_{_c}_wool",
+                       1,
+                       "addon:mini_white_wool",
+                   ))
+        fname = f"{_c}_wool_wall_slab_dyeing.json"
+        expected_recipes.add(fname)
+        write_json(os.path.join(BP, "recipes", fname),
+                   shapeless_multi(
+                       f"addon:{_c}_wool_wall_slab_dyeing",
+                       ["addon:white_wool_wall_slab", dye],
+                       f"addon:{_c}_wool_wall_slab",
+                       1,
+                       "addon:white_wool_wall_slab",
+                   ))
 
 clean_generated_dir(os.path.join(BP, "recipes"), expected_recipes)
 print(f"  wrote {len(expected_recipes)} recipes")
@@ -2569,6 +2690,9 @@ with open(slab_map_path, "w", encoding="utf-8") as f:
     f.write('  "addon:mini_oxidized_cut_copper": "addon:mini_weathered_cut_copper",\n')
     f.write('  "addon:mini_weathered_cut_copper": "addon:mini_exposed_cut_copper",\n')
     f.write('  "addon:mini_exposed_cut_copper": "addon:mini_cut_copper",\n')
+    f.write('  "addon:mini_oxidized_copper": "addon:mini_weathered_copper",\n')
+    f.write('  "addon:mini_weathered_copper": "addon:mini_exposed_copper",\n')
+    f.write('  "addon:mini_exposed_copper": "addon:mini_copper_block",\n')
     f.write("};\n\n")
 
     f.write("export const COPPER_OXIDIZE_NEXT = {\n")
@@ -2578,6 +2702,9 @@ with open(slab_map_path, "w", encoding="utf-8") as f:
     f.write('  "addon:mini_cut_copper": "addon:mini_exposed_cut_copper",\n')
     f.write('  "addon:mini_exposed_cut_copper": "addon:mini_weathered_cut_copper",\n')
     f.write('  "addon:mini_weathered_cut_copper": "addon:mini_oxidized_cut_copper",\n')
+    f.write('  "addon:mini_copper_block": "addon:mini_exposed_copper",\n')
+    f.write('  "addon:mini_exposed_copper": "addon:mini_weathered_copper",\n')
+    f.write('  "addon:mini_weathered_copper": "addon:mini_oxidized_copper",\n')
     f.write("};\n\n")
 
     f.write("export const FALLING_MINI_IDS = new Set([\n")
@@ -2759,6 +2886,9 @@ MINI_BLOCK_NAMES = {
     "diamond_block":              "Mini Block of Diamond",
     "emerald_block":              "Mini Block of Emerald",
     "copper_block":               "Mini Block of Copper",
+    "exposed_copper":             "Mini Exposed Copper",
+    "weathered_copper":           "Mini Weathered Copper",
+    "oxidized_copper":            "Mini Oxidized Copper",
     "amethyst_block":             "Mini Block of Amethyst",
     "dirt":                       "Mini Dirt",
     "grass_block":                "Mini Grass Block",

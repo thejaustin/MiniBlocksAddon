@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "addon:furnace_mini_sand_to_glass"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": {
+      "item": "addon:mini_sand"
+    },
+    "output": "addon:mini_glass",
+    "unlock": [
+      {
+        "item": "addon:mini_sand"
+      }
+    ]
+  }
+}

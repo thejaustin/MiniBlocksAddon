@@ -238,6 +238,15 @@
     "miniblocks_copper_block": {
       "textures": "textures/blocks/copper_block"
     },
+    "miniblocks_exposed_copper": {
+      "textures": "textures/blocks/exposed_copper"
+    },
+    "miniblocks_weathered_copper": {
+      "textures": "textures/blocks/weathered_copper"
+    },
+    "miniblocks_oxidized_copper": {
+      "textures": "textures/blocks/oxidized_copper"
+    },
     "miniblocks_amethyst_block": {
       "textures": "textures/blocks/amethyst_block"
     },
@@ -334,12 +343,6 @@
     "miniblocks_blue_ice": {
       "textures": "textures/blocks/blue_ice"
     },
-    "miniblocks_verdant_froglight_side": {
-      "textures": "textures/blocks/verdant_froglight_side"
-    },
-    "miniblocks_verdant_froglight_top": {
-      "textures": "textures/blocks/verdant_froglight_top"
-    },
     "miniblocks_ochre_froglight_side": {
       "textures": "textures/blocks/ochre_froglight_side"
     },
@@ -351,6 +354,12 @@
     },
     "miniblocks_pearlescent_froglight_top": {
       "textures": "textures/blocks/pearlescent_froglight_top"
+    },
+    "miniblocks_verdant_froglight_side": {
+      "textures": "textures/blocks/verdant_froglight_side"
+    },
+    "miniblocks_verdant_froglight_top": {
+      "textures": "textures/blocks/verdant_froglight_top"
     },
     "miniblocks_white_concrete": {
       "textures": "textures/blocks/concrete_white"

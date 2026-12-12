@@ -1,9 +1,9 @@
-# Mini Blocks Add-on v2.8.0 (Bedrock Edition)
+# Mini Blocks Add-on v2.9.0 (Bedrock Edition)
 *A modern Bedrock Edition port of the classic Pocket Edition Mini Blocks Mod by thejaustin.*
 
 ```text
 // =========================================================================
-// Mini Blocks Mod v2.8.0 by thejaustin
+// Mini Blocks Mod v2.9.0 by thejaustin
 // Don't steal this code! Do not take it as your own!
 // Originally made for MCPE 0.10.x / 0.11.1; updated for Bedrock 1.26.70.
 // Directional placement logic originally credited to androidKaghon.
@@ -42,9 +42,24 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 
 ---
 
-## What's New in v2.8.0
+## What's New in v2.9.0
 
 ```text
+=== v2.9.0 (Bedrock 26.70 — Lego-Style Corner Building, Water Flow Into Gaps, Oxidized Copper, Survival Smelting/Dyeing & 130+ New Pieces — 2026) ===
+* [Change] Default Minecraft / Lego-Style Placement & Combination:
+  - Mini Blocks always snap into the nearest of the 8 corners; clicking an outer cell-boundary face extends outward into the next block (like vanilla slabs & Legos), while clicking an inner open face combines inside the same cell.
+  - Aim-aware growth works across 1/8 through 4/8 (`octant`, `corner_pillar`, `beam_edge`, `corner`, `step_edge`, `slab_half`, plus left/right Wall Slab inner faces), and all materials complete cleanly to 8/8 full blocks.
+  - Wall Slabs placed on floors/ceilings snap to the edge you aim at; Creative inventory is organized into 11 material drawers; items render at true half-size.
+* [Feature] Water Flow Into Gaps & Lava/Nature Physics:
+  - Water flows into open gaps and notches of Mini Blocks and Wall Slabs (`on_liquid_touches: "no_reaction"`, per-shape `stops_liquid_flowing_from_direction`, and convex-only `use_liquid_clipping` so concave notches fill visibly).
+  - Waterlogged pieces cool lava on open sides, drip through sealed bottoms, and block rain/accumulate snow on solid tops.
+  - Falling Mini Sand, Mini Gravel, and 16 Mini Concrete Powders follow vanilla gravity physics (settling into corners, hardening in water, and popping into drops on torches/flowers/carpets/rails).
+  - Copper Wall Slabs, Mini Cut Copper, and Mini Copper Blocks (including new Mini Exposed, Weathered, and Oxidized Copper) oxidize over time (2x faster when waterlogged), wax with Honeycomb, scrape with Axes, and clean from nearby lightning bolts.
+  - Vanilla Mini Dirt/Grass spread, piston support, size-scaled lighting (Glowstone, Sea Lantern, Shroomlight, Froglights, Magma), slippery Mini Packed/Blue Ice, Frost-Walker-aware Mini Magma, and vanilla blast resistance.
+* [Feature] 130+ New Pieces & Survival Smelting/Dyeing Parity:
+  - Added 16 colors each of Concrete, Wool, and Stained Glass, plus Calcite/Polished Calcite/Bricks, Packed Ice Bricks, Snow Bricks, Bamboo Mosaic, Tinted Glass, Mini Gravel, Mini Concrete Powders, Shroomlight, Froglights, Magma, Packed/Blue Ice, and Exposed/Weathered/Oxidized Copper Blocks (266 total blocks, 1,647 recipes).
+  - Added furnace smelting recipes (Sand -> Glass, Cobblestone -> Stone -> Smooth Stone, Sandstone/Quartz -> Smooth) and Survival dyeing recipes for Stained Glass, Wool, and Mini Concrete Powder.
+
 === v2.8.0 (Bedrock 26.70 — Copper Axe Scraping, Full Underwater Waterlogging, Tap-Corner 5/8 & Stair/Trapdoor Wall Alignment — 2026) ===
 * [Feature] Vanilla-Authentic Copper Scraping: Right-click any Oxidized/Weathered/Exposed Cut Copper Wall Slab or Mini Cut Copper with any Axe to scrape off oxidation (`oxidized -> weathered -> exposed -> clean`), preserving exact shapes, rotations, and waterlogging with `scrape` audio, turquoise sparkle particles, and Survival Axe durability.
 * [Feature] Full Underwater Waterlogging Preservation: Submerged Wall Slabs and Mini Blocks preserve waterlogging across auto-corner refreshes, Mini Block stacking (`1/8 -> 7/8`), Wall Slab <-> Vanilla Stair conversions, Copper scraping, Sneak-Pop undo, and Silk Touch mining.

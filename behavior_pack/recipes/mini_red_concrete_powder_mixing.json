@@ -1,0 +1,50 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "addon:mini_red_concrete_powder_mixing"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "priority": 0,
+    "ingredients": [
+      {
+        "item": "addon:mini_sand"
+      },
+      {
+        "item": "addon:mini_sand"
+      },
+      {
+        "item": "addon:mini_sand"
+      },
+      {
+        "item": "addon:mini_sand"
+      },
+      {
+        "item": "addon:mini_gravel"
+      },
+      {
+        "item": "addon:mini_gravel"
+      },
+      {
+        "item": "addon:mini_gravel"
+      },
+      {
+        "item": "addon:mini_gravel"
+      },
+      {
+        "item": "minecraft:red_dye"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "addon:mini_sand"
+      }
+    ],
+    "result": {
+      "item": "addon:mini_red_concrete_powder",
+      "count": 8
+    }
+  }
+}

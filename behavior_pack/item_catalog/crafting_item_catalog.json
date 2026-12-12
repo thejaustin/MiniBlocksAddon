@@ -176,7 +176,10 @@
               "addon:mini_gold_block",
               "addon:mini_diamond_block",
               "addon:mini_emerald_block",
-              "addon:mini_copper_block"
+              "addon:mini_copper_block",
+              "addon:mini_exposed_copper",
+              "addon:mini_weathered_copper",
+              "addon:mini_oxidized_copper"
             ]
           },
           {

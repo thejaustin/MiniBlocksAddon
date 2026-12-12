@@ -28,6 +28,8 @@ def octants(item_id):
         return 1
     if item_id.endswith("_wall_slab") or item_id == "addon:cobblestone_slab":
         return 4
+    if item_id.startswith("minecraft:") and item_id.endswith("_dye"):
+        return 0
     if item_id.startswith("minecraft:") and item_id.endswith("_slab"):
         return 4
     if item_id.startswith("minecraft:") and item_id.endswith("_stairs"):
@@ -215,6 +217,12 @@ def main():
             out_vol = octants(r["result"]["item"]) * r["result"].get("count", 1)
             if in_vol != out_vol:
                 errors.append(f"Recipe volume mismatch {fname}: in={in_vol} out={out_vol}")
+        elif "minecraft:recipe_furnace" in doc:
+            r = doc["minecraft:recipe_furnace"]
+            inp = r["input"]["item"] if isinstance(r["input"], dict) else r["input"]
+            out = r["output"]["item"] if isinstance(r["output"], dict) else r["output"]
+            if octants(inp) != octants(out):
+                errors.append(f"Furnace recipe volume mismatch {fname}: in={octants(inp)} out={octants(out)}")
 
     # 6. Fuel item conservation
     items_dir = os.path.join(BP, "items")

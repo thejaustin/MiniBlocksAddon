@@ -3,6 +3,7 @@ import {
   system,
   Direction,
   GameMode,
+  EquipmentSlot,
   PlayerPermissionLevel,
   BlockPermutation,
   ItemStack,
@@ -66,6 +67,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   lockHintShown.delete(playerId);
   pendingMiniPlace.delete(playerId);
   pendingWallSlabAim.delete(playerId);
+  lastMagmaSmokeTick.delete(playerId);
 });
 world.afterEvents.playerSpawn.subscribe((event) => {
   const { player, initialSpawn } = event;
@@ -454,12 +456,55 @@ world.afterEvents.pistonActivate.subscribe((event) => {
   }, 4);
 });
 
-// Placement preview: while a player holds a Mini Block, a small sparkle marks the exact corner it will snap to.
+// Lightning bolts clean oxidation off nearby unwaxed Copper Wall Slabs and Mini Copper pieces (vanilla parity).
+world.afterEvents.entitySpawn.subscribe((event) => {
+  const entity = event.entity;
+  if (!entity?.isValid || entity.typeId !== "minecraft:lightning_bolt") return;
+  const dim = entity.dimension;
+  const base = entity.location;
+  if (!dim || !base) return;
+  const bx = Math.floor(base.x);
+  const by = Math.floor(base.y);
+  const bz = Math.floor(base.z);
+  system.run(() => {
+    for (let dx = -3; dx <= 3; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dz = -3; dz <= 3; dz++) {
+          if (dx * dx + dy * dy + dz * dz > 10) continue;
+          const loc = { x: bx + dx, y: by + dy, z: bz + dz };
+          const b = safeGetBlock(dim, loc);
+          if (!b || !COPPER_SCRAPE_NEXT[b.typeId] || isWaxed(b.permutation)) continue;
+          let targetId = b.typeId;
+          const steps = dx === 0 && dz === 0 ? 3 : 1;
+          for (let s = 0; s < steps && COPPER_SCRAPE_NEXT[targetId]; s++) {
+            targetId = COPPER_SCRAPE_NEXT[targetId];
+          }
+          if (targetId === b.typeId) continue;
+          try {
+            const states = b.permutation.getAllStates();
+            setPermPreservingWater(b, BlockPermutation.resolve(targetId, states));
+            spawnCopperScrapeParticles(dim, loc);
+          } catch {
+            // Ignore
+          }
+        }
+      }
+    }
+  });
+});
+
+// Placement preview: subtle sparkle showing the exact corner (Mini Blocks) or floor/ceiling edge (Wall Slabs).
 const OCTANT_CENTER = {
   north: { x: 0.25, z: 0.25 }, // NW
   east:  { x: 0.75, z: 0.25 }, // NE
   south: { x: 0.75, z: 0.75 }, // SE
   west:  { x: 0.25, z: 0.75 }, // SW
+};
+const WALL_EDGE_CENTER = {
+  north: { x: 0.5, z: 0.25 },
+  south: { x: 0.5, z: 0.75 },
+  west:  { x: 0.25, z: 0.5 },
+  east:  { x: 0.75, z: 0.5 },
 };
 
 system.runInterval(() => {
@@ -476,23 +521,61 @@ function previewMiniPlacement(player) {
   if (!player?.isValid) return;
   const container = player.getComponent("minecraft:inventory")?.container;
   const held = container?.getItem(player.selectedSlotIndex);
-  if (!held || !MINI_BLOCK_IDS.has(held.typeId)) return;
-  const hit = player.getBlockFromViewDirection({ maxDistance: 6 });
+  if (!held) return;
+  const isMini = MINI_BLOCK_IDS.has(held.typeId);
+  const isWall = !isMini && WALL_SLAB_IDS.has(held.typeId);
+  if (!isMini && !isWall) return;
+  const hit = player.getBlockFromViewDirection({ maxDistance: 6, includeLiquidBlocks: false });
   if (!hit?.block || !hit.faceLocation) return;
   const block = hit.block;
-  // Growing an existing piece (same Mini Block, not sneaking) has its own rules: no corner preview there.
-  if (!player.isSneaking && block.typeId === held.typeId) return;
   const off = FACE_OFFSET[hit.face];
   if (!off) return;
+
+  // Wall Slab floor/ceiling edge-aim preview
+  if (isWall) {
+    if (hit.face !== Direction.Up && hit.face !== Direction.Down) return;
+    const edgeDir = nearestEdgeDir(hit.faceLocation);
+    if (!edgeDir) return;
+    const target = isReplaceable(block)
+      ? block.location
+      : { x: block.location.x + off.x, y: block.location.y + off.y, z: block.location.z + off.z };
+    const cell = safeGetBlock(player.dimension, target);
+    if (!cell || !(cell.isAir || cell.isLiquid || isReplaceable(cell))) return;
+    const ec = WALL_EDGE_CENTER[edgeDir];
+    if (!ec) return;
+    player.spawnParticle("minecraft:villager_happy", {
+      x: target.x + ec.x,
+      y: target.y + 0.5,
+      z: target.z + ec.z,
+    });
+    return;
+  }
+
+  // Mini Block: if aiming at an INNER face of a matching Mini Block (not sneaking), preview inside that cell.
+  if (!player.isSneaking && block.typeId === held.typeId && !isMiniBlockOuterFace(block.permutation, hit.face)) {
+    const c = computeCornerFromFace(hit.faceLocation);
+    const pt = (c && OCTANT_CENTER[c]) || { x: 0.5, z: 0.5 };
+    player.spawnParticle("minecraft:villager_happy", {
+      x: block.location.x + pt.x,
+      y: block.location.y + (hit.faceLocation.y >= 0.5 ? 0.75 : 0.25),
+      z: block.location.z + pt.z,
+    });
+    return;
+  }
+
   const target = isReplaceable(block)
     ? block.location
     : { x: block.location.x + off.x, y: block.location.y + off.y, z: block.location.z + off.z };
   const cell = safeGetBlock(player.dimension, target);
-  if (!cell || !(cell.isAir || cell.isLiquid || isReplaceable(cell))) return;
-  if (!player.isSneaking && cell.typeId === held.typeId) return;
+  if (!cell) return;
   const info = computeMiniCornerPlacement(hit.face, hit.faceLocation, block);
   const c = info?.useOctant && OCTANT_CENTER[info.octantDir];
   if (!c) return;
+
+  // Allow preview both on empty cells AND when aiming into an open slot of a matching adjacent Mini Block.
+  const canGrowTarget = !player.isSneaking && cell.typeId === held.typeId && aimedMiniTransition(cell.permutation, info, held.typeId);
+  if (!canGrowTarget && !(cell.isAir || cell.isLiquid || isReplaceable(cell))) return;
+
   // Player.spawnParticle: only the holder sees their own preview.
   player.spawnParticle("minecraft:villager_happy", {
     x: target.x + c.x,
@@ -501,22 +584,52 @@ function previewMiniPlacement(player) {
   });
 }
 
-// Mini Magma Block hurts whatever steps onto it, like vanilla magma: not while sneaking, not with Fire Resistance,
-// and not fire-immune mobs (magma cubes, striders, blazes...).
-const MAGMA_IMMUNE = new Set(["minecraft:magma_cube", "minecraft:strider", "minecraft:blaze", "minecraft:wither_skeleton", "minecraft:ghast", "minecraft:zombie_pigman", "minecraft:item", "minecraft:xp_orb"]);
+// Mini Magma Block hurts whatever steps onto it, like vanilla magma: not while sneaking, not in Creative/Spectator,
+// not with Frost Walker boots or Fire Resistance, and not fire-immune mobs.
+const MAGMA_IMMUNE = new Set([
+  "minecraft:magma_cube", "minecraft:strider", "minecraft:blaze", "minecraft:wither_skeleton",
+  "minecraft:ghast", "minecraft:zombie_pigman", "minecraft:zoglin", "minecraft:warden",
+  "minecraft:wither", "minecraft:ender_dragon", "minecraft:item", "minecraft:xp_orb",
+]);
+const lastMagmaSmokeTick = new Map();
+
+function hasFrostWalkerBoots(entity) {
+  try {
+    const eq = entity.getComponent("minecraft:equippable");
+    const boots = eq?.getEquipment(EquipmentSlot.Feet);
+    const ench = boots?.getComponent("minecraft:enchantable");
+    return Boolean(ench?.hasEnchantment("frost_walker") || ench?.hasEnchantment("minecraft:frost_walker"));
+  } catch {
+    return false;
+  }
+}
 
 function stingFromMagma(entity, dimension, block) {
   if (!entity?.isValid || entity.isSneaking || MAGMA_IMMUNE.has(entity.typeId)) return;
+  if (entity.typeId === "minecraft:player") {
+    try {
+      const gm = entity.getGameMode();
+      if (gm === GameMode.Creative || gm === GameMode.Spectator) return;
+    } catch {
+      // Ignore
+    }
+  }
+  if (hasFrostWalkerBoots(entity)) return;
   try {
     if (entity.getEffect("fire_resistance")) return;
   } catch {
     // Not an effect holder
   }
+  let damaged = false;
   try {
-    entity.applyDamage(1, { cause: "magma" });
+    damaged = entity.applyDamage(1, { cause: "magma" }) !== false;
   } catch {
     // Not damageable
   }
+  if (!damaged) return;
+  const prevTick = lastMagmaSmokeTick.get(entity.id) ?? -100;
+  if (system.currentTick - prevTick < 10) return;
+  lastMagmaSmokeTick.set(entity.id, system.currentTick);
   try {
     const l = block.location;
     dimension.spawnParticle("minecraft:basic_smoke_particle", { x: l.x + 0.5, y: l.y + 0.6, z: l.z + 0.5 });
@@ -531,13 +644,20 @@ const REPLACEABLE_BLOCKS = new Set([
   "minecraft:air",
   "minecraft:water",
   "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava",
   "minecraft:short_grass",
   "minecraft:tall_grass",
   "minecraft:fern",
   "minecraft:large_fern",
+  "minecraft:seagrass",
+  "minecraft:tall_seagrass",
   "minecraft:snow_layer",
   "minecraft:vine",
   "minecraft:deadbush",
+  "minecraft:fire",
+  "minecraft:soul_fire",
+  "minecraft:leaf_litter",
 ]);
 
 const INTERACTIVE_BLOCK_PATTERNS = [
@@ -546,6 +666,9 @@ const INTERACTIVE_BLOCK_PATTERNS = [
   "cartography_table", "smithing_table", "enchanting_table", "brewing_stand",
   "beacon", "bed", "door", "trapdoor", "fence_gate", "button", "lever",
   "repeater", "comparator", "noteblock", "jukebox", "lectern", "bell", "crafter",
+  "sign", "decorated_pot", "chiseled_bookshelf", "campfire", "composter",
+  "cauldron", "candle", "cake", "flower_pot", "respawn_anchor",
+  "daylight_detector", "copper_bulb",
 ];
 
 const FACE_OFFSET = {
@@ -1151,6 +1274,16 @@ function settleToBottomHalf(perm) {
   }
 }
 
+// Non-solid fragile blocks that break falling sand/gravel/concrete powder into item drops (vanilla parity).
+const FALLING_CRUSH_PATTERN =
+  /(torch|flower|tulip|orchid|allium|bluets|daisy|poppy|dandelion|cornflower|lily|sunflower|rose_bush|peony|lilac|carpet|pressure_plate|button|rail|redstone_wire|lever|repeater|comparator|flower_pot|candle|sapling|mushroom|_sign|banner|skull|head|lantern|amethyst_bud|amethyst_cluster|tripwire|web|scaffolding)$/;
+
+function isFallingCrushSupport(block) {
+  if (!block || block.isAir || block.isLiquid) return false;
+  if (MINI_BLOCK_IDS.has(block.typeId) || WALL_SLAB_IDS.has(block.typeId)) return false;
+  return FALLING_CRUSH_PATTERN.test(block.typeId);
+}
+
 function canSandFallInto(block) {
   if (!block) return false;
   return block.isAir || block.isLiquid || SAND_FALL_THROUGH.has(block.typeId);
@@ -1307,6 +1440,24 @@ function scheduleMiniSandFall(dimension, startLoc) {
           stop(runId);
           return;
         }
+        // Vanilla falling block physics: landing on a torch, flower, carpet, rail, etc. pops into item drops!
+        if (steps >= 1 && isFallingCrushSupport(next)) {
+          try {
+            const shape = cur.permutation.getState("addon:shape") || "octant";
+            const dropCount = SHAPE_COUNT[shape] || 1;
+            cur.setType(curLeaves || "minecraft:air");
+            dimension.spawnItem(new ItemStack(fallingType, dropCount), {
+              x: curLoc.x + 0.5,
+              y: curLoc.y + 0.35,
+              z: curLoc.z + 0.5,
+            });
+            playSound(dimension, curLoc, fallingType, 1.0, true);
+          } catch {
+            // Ignore
+          }
+          stop(runId);
+          return;
+        }
         // Landed: sound + dust puff on tall falls.
         dimension.playSound(fallSoundFor(fallingType), {
           x: curLoc.x + 0.5,
@@ -1406,12 +1557,18 @@ function handleRandomTickPhysics(dimension, block) {
     // Ignore
   }
 
-  // 1. Natural Copper Oxidation on Cut Copper Wall Slabs & Mini Cut Copper (2x faster when wet/waterlogged!)
+  // 1. Natural Copper Oxidation on Copper Wall Slabs & Mini Copper (2x faster when wet/waterlogged!)
   const nextCopper = COPPER_OXIDIZE_NEXT[typeId];
   if (nextCopper) {
-    // Waxed copper never oxidizes. Otherwise ~5% per random tick (close to vanilla's rate).
+    // Waxed copper never oxidizes. Otherwise ~5% per random tick (~10% when waterlogged).
     if (isWaxed(block.permutation)) return;
-    if (Math.random() > 0.05) return;
+    let wet = false;
+    try {
+      wet = Boolean(block.isWaterlogged);
+    } catch {
+      // Ignore
+    }
+    if (Math.random() > (wet ? 0.10 : 0.05)) return;
     try {
       const states = block.permutation.getAllStates();
       const nextPerm = BlockPermutation.resolve(nextCopper, states);
@@ -1969,10 +2126,6 @@ function tryMergeToFullBlock(player, targetBlock, blockTypeId, itemTypeId = bloc
     STAIR_TO_FULL_BLOCK[blockTypeId] ||
     VANILLA_SLAB_TO_FULL_BLOCK[blockTypeId];
   if (!fullBlockId || !canBuild(player)) return false;
-  if (dropsNothingWithoutSilk(fullBlockId) && (WALL_SLAB_IDS.has(blockTypeId) || MINI_BLOCK_IDS.has(itemTypeId))) {
-    showHint(player, "§eCan't complete this block §7(a full block of this material wouldn't drop itself)");
-    return false;
-  }
 
   const location = targetBlock.location;
   const dimension = targetBlock.dimension;
@@ -2380,49 +2533,158 @@ function resolveMiniTransition(currentShape, blockFace, faceLocation, player, mi
   }
   if (currentShape === "six") return { nextShape: "seven" };
   if (currentShape === "seven") {
-    // Don't finish into a vanilla block that wouldn't drop itself (glass, glowstone, bookshelf, ...):
-    // the 7 pieces would be lost the next time it's mined without Silk Touch.
-    if (dropsNothingWithoutSilk(SLAB_TO_FULL_BLOCK[miniTypeId])) {
-      showHint(player, "§eThis material stays at 7/8 §7(a full block wouldn't drop itself)");
-      return null;
-    }
     return { nextShape: "full" };
   }
 
   return null;
 }
 
-// Octant (1/8) growth toward the corner the player aimed at (from a neighbouring block's face).
-// Octant codes: north = NW, east = NE, south = SE, west = SW. Returns a transition, or null when the aimed
-// cube can't join the existing one in a single supported shape (diagonal), or undefined if aim doesn't apply.
-const OCTANT_X_NEIGHBOR = { north: "east", east: "north", west: "south", south: "west" }; // across x: NW<->NE, SW<->SE
-const OCTANT_Z_NEIGHBOR = { north: "west", west: "north", east: "south", south: "east" }; // across z: NW<->SW, NE<->SE
+// Default Minecraft / Lego face rule:
+// - Clicking an OUTER boundary face (flush with the 1x1 cell edge) extends into the neighboring block cell.
+// - Clicking an INNER open face (facing into empty space inside the same cell) combines/snaps inside this cell.
+const OCTANT_OUTER_HORIZ = {
+  north: new Set([Direction.North, Direction.West]),
+  east:  new Set([Direction.North, Direction.East]),
+  south: new Set([Direction.South, Direction.East]),
+  west:  new Set([Direction.South, Direction.West]),
+};
+const BEAM_EDGE_OUTER_HORIZ = {
+  north: new Set([Direction.North, Direction.West, Direction.East]),
+  south: new Set([Direction.South, Direction.West, Direction.East]),
+  west:  new Set([Direction.West, Direction.North, Direction.South]),
+  east:  new Set([Direction.East, Direction.North, Direction.South]),
+};
+const DIRECTION_TO_SEAL_NAME = {
+  [Direction.Down]: "down",
+  [Direction.Up]: "up",
+  [Direction.North]: "north",
+  [Direction.South]: "south",
+  [Direction.West]: "west",
+  [Direction.East]: "east",
+};
 
-function aimedOctantTransition(perm, aim) {
-  if (!aim?.octantDir || (perm.getState("addon:shape") || "single") !== "octant") return undefined;
-  const dir = perm.getState("minecraft:cardinal_direction") || "north";
+function getMiniVerticalHalf(perm) {
   const bf = perm.getState("minecraft:block_face");
   const vh = perm.getState("minecraft:vertical_half");
-  const half = bf === "down" || (bf !== "up" && vh === "top") ? "top" : "bottom";
-  const sameHalf = aim.verticalHalf === half;
-  if (aim.octantDir === dir) {
-    return sameHalf ? undefined : { nextShape: "corner_pillar", nextDir: dir };
-  }
-  if (!sameHalf) return null;
-  if (OCTANT_X_NEIGHBOR[dir] === aim.octantDir) {
-    return { nextShape: "beam_edge", nextDir: dir === "north" || dir === "east" ? "north" : "south" };
-  }
-  if (OCTANT_Z_NEIGHBOR[dir] === aim.octantDir) {
-    return { nextShape: "beam_edge", nextDir: dir === "north" || dir === "west" ? "west" : "east" };
-  }
-  return null;
+  return bf === "down" || (bf !== "up" && vh === "top") ? "top" : "bottom";
 }
+
+function isMiniBlockOuterFace(perm, blockFace) {
+  if (!perm || !blockFace) return false;
+  const shape = perm.getState("addon:shape") || "single";
+  const dir = perm.getState("minecraft:cardinal_direction") || "north";
+  const half = getMiniVerticalHalf(perm);
+  const outerVert = half === "bottom" ? Direction.Down : Direction.Up;
+
+  if (shape === "octant") {
+    return blockFace === outerVert || Boolean(OCTANT_OUTER_HORIZ[dir]?.has(blockFace));
+  }
+  if (shape === "corner_pillar") {
+    return blockFace === Direction.Up || blockFace === Direction.Down || Boolean(OCTANT_OUTER_HORIZ[dir]?.has(blockFace));
+  }
+  if (shape === "beam_edge") {
+    return blockFace === outerVert || Boolean(BEAM_EDGE_OUTER_HORIZ[dir]?.has(blockFace));
+  }
+  if (shape === "step_edge") {
+    return blockFace === outerVert || blockFace === DIR_TO_DIRECTION[dir];
+  }
+  if (shape === "corner") {
+    return blockFace === outerVert;
+  }
+  if (shape === "slab_half") {
+    // Matches vanilla horizontal slabs: only the open inner face (Up on bottom / Down on top) combines!
+    return blockFace !== (half === "bottom" ? Direction.Up : Direction.Down);
+  }
+  if (shape === "five" || shape === "six" || shape === "seven") {
+    // Fully covered 16x16 faces (from LIQUID_SEALS) are outer faces; open stepped/notched faces combine!
+    const sealName = DIRECTION_TO_SEAL_NAME[blockFace];
+    const seals = LIQUID_SEALS.mini[`${shape}|${dir}|${half}`];
+    return Boolean(sealName && seals?.includes(sealName));
+  }
+  // Legacy centered shapes: only outer vertical boundary extends outward.
+  if (shape === "pillar") return blockFace === Direction.Up || blockFace === Direction.Down;
+  return blockFace === outerVert;
+}
+
+// Aim-aware Lego growth toward the exact sub-cube the player aimed at (from a neighbouring block's face).
+// Octant codes: north = NW, east = NE, south = SE, west = SW.
+// Returns a transition, null when the aimed cube can't join (diagonal), or undefined when aim doesn't apply.
+const OCTANT_X_NEIGHBOR = { north: "east", east: "north", west: "south", south: "west" }; // across x: NW<->NE, SW<->SE
+const OCTANT_Z_NEIGHBOR = { north: "west", west: "north", east: "south", south: "east" }; // across z: NW<->SW, NE<->SE
+const EDGE_OCTANTS = {
+  north: new Set(["north", "east"]),
+  south: new Set(["west", "south"]),
+  west:  new Set(["north", "west"]),
+  east:  new Set(["east", "south"]),
+};
+
+function aimedMiniTransition(perm, aim, miniTypeId = null) {
+  if (!aim?.octantDir || !perm) return undefined;
+  const shape = perm.getState("addon:shape") || "single";
+  const dir = perm.getState("minecraft:cardinal_direction") || "north";
+  const half = getMiniVerticalHalf(perm);
+  const sameHalf = aim.verticalHalf === half;
+
+  if (shape === "octant") {
+    if (aim.octantDir === dir) {
+      return sameHalf ? undefined : { nextShape: "corner_pillar", nextDir: dir };
+    }
+    if (!sameHalf) return null;
+    if (OCTANT_X_NEIGHBOR[dir] === aim.octantDir) {
+      return { nextShape: "beam_edge", nextDir: dir === "north" || dir === "east" ? "north" : "south" };
+    }
+    if (OCTANT_Z_NEIGHBOR[dir] === aim.octantDir) {
+      return { nextShape: "beam_edge", nextDir: dir === "north" || dir === "west" ? "west" : "east" };
+    }
+    return null;
+  }
+
+  if (shape === "corner_pillar") {
+    if (aim.octantDir === dir) return undefined;
+    if (OCTANT_X_NEIGHBOR[dir] === aim.octantDir) {
+      return { nextShape: "step_edge", nextDir: dir === "north" || dir === "east" ? "north" : "south" };
+    }
+    if (OCTANT_Z_NEIGHBOR[dir] === aim.octantDir) {
+      return { nextShape: "step_edge", nextDir: dir === "north" || dir === "west" ? "west" : "east" };
+    }
+    return null;
+  }
+
+  if (shape === "beam_edge") {
+    const onEdge = Boolean(EDGE_OCTANTS[dir]?.has(aim.octantDir));
+    if (onEdge) {
+      return sameHalf ? undefined : { nextShape: "step_edge", nextDir: dir };
+    }
+    return sameHalf ? { nextShape: "corner", nextDir: dir } : null;
+  }
+
+  if (shape === "corner") {
+    return sameHalf ? { nextShape: "slab_half" } : undefined;
+  }
+
+  if (shape === "step_edge") {
+    const onEdge = Boolean(EDGE_OCTANTS[dir]?.has(aim.octantDir));
+    if (onEdge) {
+      const hasWall = miniTypeId && MINI_BLOCK_TO_WALL_SLAB[miniTypeId];
+      return { nextShape: hasWall ? "wall_slab" : "slab_half", nextDir: dir };
+    }
+    return undefined;
+  }
+
+  if (shape === "slab_half") {
+    return !sameHalf ? { nextShape: "five", nextDir: aim.octantDir } : undefined;
+  }
+
+  return undefined;
+}
+
+const aimedOctantTransition = aimedMiniTransition;
 
 function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTypeId, aim = null) {
   if (!canBuild(player)) return false;
 
   const currentShape = targetBlock.permutation.getState("addon:shape") || "single";
-  const aimedPre = aimedOctantTransition(targetBlock.permutation, aim);
+  const aimedPre = aimedMiniTransition(targetBlock.permutation, aim, miniTypeId);
   if (aimedPre === null) {
     showHint(player, "§7Mini Blocks can only join side by side or stacked §8(not diagonally)");
     return false;
@@ -2459,7 +2721,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
 
     const liveShape = current.permutation.getState("addon:shape") || "single";
     const liveTrans =
-      aimedOctantTransition(current.permutation, aim) ||
+      aimedMiniTransition(current.permutation, aim, miniTypeId) ||
       resolveMiniTransition(liveShape, blockFace, faceLocation, player, miniTypeId, current.permutation);
     if (!liveTrans?.nextShape) return;
     const liveNext = liveTrans.nextShape;
@@ -2611,8 +2873,9 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   // ── 1. Holding a MINI BLOCK ───────────────────────────────────────────────
   if (MINI_BLOCK_IDS.has(itemTypeId)) {
     if (!player.isSneaking) {
-      // 1A. Tapping a matching Mini Block directly -> tap-aware directional stacking!
-      if (block.typeId === itemTypeId) {
+      // 1A. Tapping an INNER open face of a matching Mini Block -> Lego-style directional stacking!
+      //     Tapping an OUTER cell-boundary face falls through to place a new Mini Block in the adjacent cell!
+      if (block.typeId === itemTypeId && !isMiniBlockOuterFace(block.permutation, blockFace)) {
         if (tryStackMiniBlock(player, block, blockFace, faceLocation, itemTypeId)) {
           event.cancel = true;
           return;
@@ -2623,17 +2886,22 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       if (WALL_SLAB_IDS.has(block.typeId)) {
         const slabDir = block.permutation.getState("minecraft:cardinal_direction");
         const slabShape = block.permutation.getState("addon:shape") || "straight";
-        const basis = SLAB_BASIS[slabDir];
 
-        // Matching Mini Block tapped onto the Wall Slab's open inner face -> adds 1 Mini Block (4/8 -> 5/8)!
-        // (Tapping 1 more builds into 6/8 Stairs -> 7/8 -> 8/8 Full Block!)
-        // (Top/Bottom/Left/Right flush placement is handled synchronously in `addon:mini_block_place.beforeOnPlayerPlace`!)
+        // Matching Mini Block tapped onto the Wall Slab's open inner face -> adds 1 Mini Block (4/8 -> 5/8)
+        // on the left/right & top/bottom corner where you tapped!
         if (
           MINI_BLOCK_TO_WALL_SLAB[itemTypeId] === block.typeId &&
           isWallSlabCombineFace(slabDir, slabShape, blockFace)
         ) {
           const upsideDown = (faceLocation?.y ?? 0.4) >= 0.5;
-          if (tryAddMiniToSlab(player, block, itemTypeId, upsideDown, "Wall Slab", slabDir)) {
+          let cornerDir = slabDir;
+          if (faceLocation) {
+            if (slabDir === "north") cornerDir = faceLocation.x < 0.5 ? "north" : "east";
+            else if (slabDir === "south") cornerDir = faceLocation.x < 0.5 ? "west" : "south";
+            else if (slabDir === "west") cornerDir = faceLocation.z < 0.5 ? "north" : "west";
+            else if (slabDir === "east") cornerDir = faceLocation.z < 0.5 ? "east" : "south";
+          }
+          if (tryAddMiniToSlab(player, block, itemTypeId, upsideDown, "Wall Slab", cornerDir)) {
             event.cancel = true;
             return;
           }

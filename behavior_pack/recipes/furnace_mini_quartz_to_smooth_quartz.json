@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "addon:furnace_mini_quartz_to_smooth_quartz"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": {
+      "item": "addon:mini_quartz_block"
+    },
+    "output": "addon:mini_smooth_quartz",
+    "unlock": [
+      {
+        "item": "addon:mini_quartz_block"
+      }
+    ]
+  }
+}

@@ -201,6 +201,15 @@
   "addon:mini_copper_block": {
     "sound": "copper"
   },
+  "addon:mini_exposed_copper": {
+    "sound": "copper"
+  },
+  "addon:mini_weathered_copper": {
+    "sound": "copper"
+  },
+  "addon:mini_oxidized_copper": {
+    "sound": "copper"
+  },
   "addon:mini_amethyst_block": {
     "sound": "amethyst_block"
   },

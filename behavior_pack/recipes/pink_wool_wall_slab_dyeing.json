@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "addon:pink_wool_wall_slab_dyeing"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "priority": 0,
+    "ingredients": [
+      {
+        "item": "addon:white_wool_wall_slab"
+      },
+      {
+        "item": "minecraft:pink_dye"
+      }
+    ],
+    "unlock": [
+      {
+        "item": "addon:white_wool_wall_slab"
+      }
+    ],
+    "result": {
+      "item": "addon:pink_wool_wall_slab",
+      "count": 1
+    }
+  }
+}

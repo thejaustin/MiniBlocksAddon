@@ -201,11 +201,10 @@ Looking at the original `miniblocks_v1.9.bin` script reflects an authentic snaps
 Detailed forum archive notes and historical context can be viewed in [CHANGELOG.md](CHANGELOG.md).
 
 ```text
-=== v2.9.0 (Bedrock 26.70 — Corner-Only Mini Blocks, Water Flow Through Pieces, Nature & Gravity, Copper Waxing — 2026) ===
-* [Feature] Water flows through Wall Slabs and Mini Blocks, stopped only by fully covered sides; waterlogged pieces cool lava; Mini Sand falls; vanilla grass/dirt rules; copper oxidation + Honeycomb waxing; snow on solid tops.
-* [Feature] 127 new pieces: Concrete, Wool, Stained Glass (16 colors each), Calcite family, Packed Ice/Snow Bricks, Bamboo Mosaic, Tinted Glass, plus falling Mini Gravel & Concrete Powder.
-* [Change] Mini Blocks snap to corners and grow toward your aim; Wall Slabs on floors go to the edge you aim at; 11 material drawers in the Creative menu.
-* [Fix] Clear glass underside, no lost materials when finishing Glass/Glowstone/etc., Deepslate break sound, quieter welcome & tips.
+=== v2.9.0 (Bedrock 26.70 — Lego-Style Corner Building, Water Flow Into Gaps, Oxidized Copper, Smelting/Dyeing & 130+ New Pieces — 2026) ===
+* [Change] Default Minecraft / Lego-style placement: Mini Blocks snap to 8 corners, extend outward from outer faces and combine on inner faces, grow toward your aim through 4/8, and complete cleanly to 8/8; Wall Slabs edge-aim on floors/ceilings; 11 Creative material drawers; true-size item icons.
+* [Feature] Water flows into open gaps & notches on Mini Blocks and Wall Slabs (convex-only `use_liquid_clipping` + per-shape face sealing); waterlogged pieces cool lava; falling Mini Sand/Gravel/Concrete Powder pop on torches & harden in water; copper oxidizes 2x faster when wet, waxes with Honeycomb, and cleans from lightning; size-scaled lighting, slippery ice, and Frost-Walker-aware Mini Magma.
+* [Feature] 266 total blocks & 1,647 recipes: Concrete, Wool, Stained Glass (16 colors each), Calcite/Ice/Snow Bricks, Bamboo Mosaic, Tinted Glass, Light/Ice/Magma minis, Exposed/Weathered/Oxidized Copper Blocks, plus Survival furnace smelting & dyeing recipes.
 
 === v2.8.0 (Bedrock 26.70 — Copper Axe Scraping, Full Underwater Waterlogging, Tap-Corner 5/8 & Stair/Trapdoor Wall Alignment — 2026) ===
 * [Feature] Copper Axe Scraping & Full Underwater Waterlogging: Right-click Oxidized/Weathered/Exposed Cut Copper Wall Slabs or Mini Cut Copper with any Axe to scrape oxidation (preserving shape, rotation & waterlogging with `scrape` audio + sparkle particles); all submerged conversions (stacking, corners, Wall Slab ↔ Stair, Sneak-Pop, Silk Touch) preserve waterlogging cleanly.

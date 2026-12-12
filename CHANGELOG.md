@@ -167,9 +167,11 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 
 ```text
 === v2.9.0 (Bedrock 26.70 — Corner-Only Mini Blocks, Smaller Item Icons, Clear Glass & Liquid/Nature Physics — 2026) ===
-* [Change] Mini Blocks Always Snap to a Corner:
+* [Change] Default Minecraft / Lego-Style Corner Building:
   - Removed the centered "middle" Mini Block placement. Every Mini Block now snaps into the nearest of the 8 corners (floor, ceiling, walls, and on top of Wall Slabs and edge shapes). Centered Mini Blocks already in your worlds are kept.
-  - Adding a Mini Block next to a single corner Mini Block (by tapping the floor or wall beside it) now grows it toward the corner you aimed at, instead of always growing the same way. Diagonal corners can't join and show a tip.
+  - Clicking an **outer** cell-boundary face of a Mini Block extends outward into the neighboring block (just like vanilla slabs and Lego bricks), while clicking an **inner** open face snaps and combines inside the same cell.
+  - Aim-aware growth works across 1/8 through 4/8 (`octant`, `corner_pillar`, `beam_edge`, `corner`, `step_edge`, `slab_half`, plus left/right Wall Slab inner faces) so tapping an adjacent block pointing into an open slot grows right where you aimed.
+  - All materials complete cleanly to 8/8 full vanilla blocks (matching default Minecraft & Lego volume rules).
   - Growing a piece that's blocked by a player or mob now tells you why instead of silently placing the Mini Block elsewhere.
 * [Change] Wall Slabs Go Where You Aim on Floors & Ceilings:
   - Placing a Wall Slab on top of a floor or under a ceiling now lines it up with the edge you're pointing at. Aim near the middle to use the direction you're facing, like before.
@@ -184,26 +186,27 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 * [Feature] Water & Lava Physics:
   - Waterlogged Wall Slabs and Mini Blocks cool lava beside or above them into Obsidian (source) or Cobblestone (flowing) with a fizz. Like vanilla water, they don't affect lava resting underneath them.
   - Wooden pieces catch fire from lava like vanilla wood; lava scorches Mini Grass into Mini Dirt.
-  - Water now flows *through* Wall Slabs and Mini Blocks: it fills the open part of the block space and is only stopped by the sides a piece fully covers. A corner Mini Block lets water pour around it, a Wall Slab holds water against its solid back, a 4/8 half-block acts as a floor or ceiling, and 6/8 and 7/8 pieces seal like stairs.
+  - Water now flows *through* Wall Slabs and Mini Blocks into open gaps and notches: per-shape liquid sealing blocks only fully covered faces, and `use_liquid_clipping` is enabled on convex shapes and disabled on concave multi-box shapes (`inner` Wall Slabs, `corner`, `step_edge`, `5/8`–`7/8`) so water visibly fills every open notch instead of getting clipped away.
   - Water that has flowed into a piece spills back out through its open sides, so you can build channels, gutters and spouts out of Mini Blocks and Wall Slabs.
   - Water and lava only react through open sides: water held behind a solid side no longer turns lava on the other side into stone.
   - Waterlogged pieces with a solid bottom occasionally drip into open air below.
   - Breaking a waterlogged Wall Slab with Silk Touch gives the water back without ever creating extra water sources.
   - Rain no longer falls through Wall Slabs and Mini Blocks, and snow builds up on pieces with a solid top.
 * [Feature] Nature & Gravity:
-  - Mini Sand falls like real sand, keeping its corner and shape. It sinks through water and lava without destroying them, and a piece hanging in the top half of a block drops to the bottom half first.
-  - Copper Wall Slabs and Mini Copper oxidize over time like vanilla copper. Use Honeycomb to wax a piece and stop it changing; use an Axe to remove the wax.
+  - Mini Sand, Mini Gravel, and Mini Concrete Powder fall like vanilla gravity blocks (keeping their corner and shape, sinking through liquids without destroying them, settling top-half pieces first, and breaking into exact item drops when landing on torches, flowers, carpets, rails, or other fragile supports).
+  - Copper Wall Slabs, Mini Cut Copper, and Mini Copper Blocks (including new Mini Exposed, Weathered, and Oxidized Copper) oxidize over time (2x faster when waterlogged), can be waxed with Honeycomb, scraped with an Axe, and cleaned by nearby lightning bolts.
   - Mini Dirt turns into Mini Grass next to grass when it's bright and open above. Mini Grass turns back into Mini Dirt under water or under a solid block, but not under torches, flowers, carpets or other see-through blocks.
   - Mini Amethyst chimes when walked on or landed on; Mini Moss and Mini Sand make soft landing sounds.
-* [Fix] No More Lost Materials When Finishing a Block:
-  - Glass, Glowstone, Sea Lantern, Bookshelf, Grass and Stone pieces no longer turn into the full vanilla block at 8/8, because that block wouldn't drop itself when mined. Those pieces stop at 7/8 (or as Wall Slabs) so you always get your Mini Blocks back.
+* [Feature] Survival Smelting & Dyeing Parity:
+  - Added furnace smelting recipes for Mini Blocks and Wall Slabs (Sand -> Glass, Cobblestone -> Stone -> Smooth Stone, Sandstone/Red Sandstone -> Smooth, Quartz -> Smooth Quartz).
+  - Added Survival dyeing recipes for all 16 colors of Stained Glass (8 around 1 dye), Wool (1 white + 1 dye), and Mini Concrete Powder (4 Mini Sand + 4 Mini Gravel + 1 dye -> 8 Mini Concrete Powder).
 * [Fix] Sounds & Messages:
   - Deepslate pieces now play their break sound.
   - The welcome message now shows once per player for each new version instead of on every join, and the "Wall Slab Locked" tip shows once per session.
 * [Feature] Concrete, Wool & Stained Glass:
   - 48 new Wall Slabs and 48 new Mini Blocks: all 16 colors of Concrete, Wool and Stained Glass.
   - Concrete and Wool work with the new vanilla Concrete and Wool slabs and stairs: a Mini Block stack becomes a real vanilla stair at 6/8, Wall Slabs convert to and from vanilla slabs, and there are Stonecutter recipes for Concrete.
-  - Wool pieces are mined fastest with Shears and burn like vanilla wool. Stained Glass pieces are see-through and tinted like vanilla stained glass, and stop at 7/8 so they never turn into a block that drops nothing.
+  - Wool pieces are mined fastest with Shears and burn like vanilla wool. Stained Glass pieces are see-through and tinted like vanilla stained glass.
   - Each has its own Creative menu drawer.
 * [Feature] Calcite, Ice & Snow Bricks, Bamboo Mosaic & Tinted Glass:
   - New Wall Slabs and Mini Blocks for Calcite, Polished Calcite, Polished Calcite Bricks, Packed Ice Bricks, Snow Bricks, Bamboo Mosaic and Tinted Glass. All except Tinted Glass work with their vanilla slabs and stairs.
@@ -219,9 +222,9 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
   - New light Mini Blocks: Shroomlight, Ochre, Verdant and Pearlescent Froglight, and Magma Block (dim glow).
 * [Feature] Ice & Magma:
   - Mini Packed Ice and Mini Blue Ice are slippery like the real blocks (Blue Ice is slipperiest) — build ice paths and bobsled tracks out of pieces.
-  - Mini Magma Block stings anything that steps on it, unless it's sneaking, has Fire Resistance, or is a fire-proof mob.
+  - Mini Magma Block stings anything that steps on it, unless it's sneaking, in Creative/Spectator, wearing Frost Walker boots, has Fire Resistance, or is a fire-immune mob.
 * [Polish] Placement Preview & Break Effects:
-  - While holding a Mini Block, a small green sparkle shows exactly which corner it will snap into. Only you can see your own preview.
+  - While holding a Mini Block (or aiming a Wall Slab at a floor/ceiling), a subtle client-only sparkle marks the exact corner or edge it will snap into (including underwater raycasting and inner-face growth).
   - Breaking a Mini Block bursts into particles in proportion to its size.
 * [Balance] Vanilla Blast Resistance:
   - Glass, Glowstone and Sea Lantern pieces break easily in explosions; End Stone Brick, Deepslate, Blackstone, Copper and metal-block pieces resist explosions like their vanilla blocks.

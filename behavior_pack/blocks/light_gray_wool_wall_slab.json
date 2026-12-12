@@ -383,7 +383,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "north",
                   "west"
@@ -402,7 +402,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "north",
                   "east"
@@ -439,7 +439,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "south",
                   "east"
@@ -458,7 +458,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "south",
                   "west"

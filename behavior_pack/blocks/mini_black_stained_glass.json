@@ -1920,7 +1920,22 @@
         }
       },
       {
-        "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top'))) || (q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "condition": "(q.block_state('addon:shape') == 'corner') || (q.block_state('addon:shape') == 'step_edge') || (q.block_state('addon:shape') == 'step_x') || (q.block_state('addon:shape') == 'step_z')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": false
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
         "components": {
           "minecraft:liquid_detection": {
             "detection_rules": [
@@ -1941,6 +1956,27 @@
         }
       },
       {
+        "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": false,
+                "stops_liquid_flowing_from_direction": [
+                  "up"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      },
+      {
         "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'down' || (q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:vertical_half') == 'top')))",
         "components": {
           "minecraft:liquid_detection": {
@@ -1949,7 +1985,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "north"
@@ -1971,7 +2007,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "north",
@@ -1986,7 +2022,7 @@
         }
       },
       {
-        "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom'))) || (q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "condition": "(q.block_state('addon:shape') == 'slab_half' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
         "components": {
           "minecraft:liquid_detection": {
             "detection_rules": [
@@ -2004,6 +2040,24 @@
         }
       },
       {
+        "condition": "(q.block_state('addon:shape') == 'five' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": false,
+                "stops_liquid_flowing_from_direction": [
+                  "down"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
         "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('addon:shape') == 'six' && (q.block_state('minecraft:block_face') == 'up' || (q.block_state('minecraft:block_face') != 'down' && q.block_state('minecraft:vertical_half') == 'bottom')))",
         "components": {
           "minecraft:liquid_detection": {
@@ -2012,7 +2066,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "north"
@@ -2031,7 +2085,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "north",
@@ -2051,7 +2105,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "south"
@@ -2073,7 +2127,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "south",
@@ -2096,7 +2150,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "south"
@@ -2115,7 +2169,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "south",
@@ -2135,7 +2189,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "east"
@@ -2157,7 +2211,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "north",
@@ -2180,7 +2234,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "east"
@@ -2199,7 +2253,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "north",
@@ -2219,7 +2273,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "west"
@@ -2241,7 +2295,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "up",
                   "south",
@@ -2264,7 +2318,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "west"
@@ -2283,7 +2337,7 @@
                 "liquid_type": "water",
                 "can_contain_liquid": true,
                 "on_liquid_touches": "no_reaction",
-                "use_liquid_clipping": true,
+                "use_liquid_clipping": false,
                 "stops_liquid_flowing_from_direction": [
                   "down",
                   "south",
