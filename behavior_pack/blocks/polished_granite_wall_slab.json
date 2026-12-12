@@ -4,7 +4,8 @@
     "description": {
       "identifier": "addon:polished_granite_wall_slab",
       "menu_category": {
-        "category": "none"
+        "category": "construction",
+        "group": "addon:itemGroup.name.wall_slab"
       },
       "states": {
         "addon:shape": [

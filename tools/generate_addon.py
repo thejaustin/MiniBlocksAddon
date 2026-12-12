@@ -844,7 +844,10 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
             "description": {
                 "identifier": identifier,
                 # Managed cleanly inside expandable "Wall Slabs (+)" group in crafting_item_catalog.json
-                "menu_category": {"category": "none"},
+                "menu_category": {
+                    "category": "construction",
+                    "group": "addon:itemGroup.name.wall_slab",
+                },
                 "states": {
                     # 'locked' renders straight and never auto-connects (placed while crouching!)
                     "addon:shape": ["straight", "locked", "inner_left", "inner_right", "outer_left", "outer_right"],
@@ -1285,7 +1288,10 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
             "description": {
                 "identifier": identifier,
                 # Managed cleanly inside expandable "Mini Blocks (+)" group in crafting_item_catalog.json
-                "menu_category": {"category": "none"},
+                "menu_category": {
+                    "category": "construction",
+                    "group": "addon:itemGroup.name.mini_block",
+                },
                 "states": {
                     "addon:shape": [
                         "single", "pillar", "beam_x", "beam_z", "corner",

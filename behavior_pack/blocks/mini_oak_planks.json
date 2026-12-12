@@ -4,7 +4,8 @@
     "description": {
       "identifier": "addon:mini_oak_planks",
       "menu_category": {
-        "category": "none"
+        "category": "construction",
+        "group": "addon:itemGroup.name.mini_block"
       },
       "states": {
         "addon:shape": [
