@@ -1502,6 +1502,7 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
         components["minecraft:flammable"] = {
             "catch_chance_modifier": 5,
             "destroy_chance_modifier": 20,
+            "lava_flammable": "always",
         }
     if tool_type == "axe":
         components["minecraft:tags"] = ["minecraft:is_axe_item_destructible"]
@@ -1514,8 +1515,16 @@ def make_wall_slab_block(slug, hardness, sound, tool_type, flammable):
     elif tool_type == "shears":
         components["minecraft:tags"] = ["minecraft:is_shears_item_destructible"]
     if slug in WOOL_SLUGS:
-        # Same as vanilla wool slabs (burns, but isn't furnace fuel here).
-        components["minecraft:flammable"] = {"catch_chance_modifier": 30, "destroy_chance_modifier": 60}
+        # Same as vanilla wool slabs (burns + catches from lava, dampens/occludes Sculk vibrations, not furnace fuel).
+        components["minecraft:flammable"] = {
+            "catch_chance_modifier": 30,
+            "destroy_chance_modifier": 60,
+            "lava_flammable": "always",
+        }
+        components["minecraft:vibration_properties"] = {
+            "dampen_vibrations": True,
+            "occlude_vibrations": True,
+        }
 
     desc = {
         "identifier": identifier,
@@ -2078,6 +2087,7 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
         components["minecraft:flammable"] = {
             "catch_chance_modifier": 5,
             "destroy_chance_modifier": 20,
+            "lava_flammable": "always",
         }
     if tool_type == "axe":
         components["minecraft:tags"] = ["minecraft:is_axe_item_destructible"]
@@ -2090,8 +2100,16 @@ def make_mini_block(slug, hardness, sound, tool_type, flammable, light_emission)
     elif tool_type == "shears":
         components["minecraft:tags"] = ["minecraft:is_shears_item_destructible"]
     if slug in WOOL_SLUGS:
-        # Same as vanilla wool slabs (burns, but isn't furnace fuel here).
-        components["minecraft:flammable"] = {"catch_chance_modifier": 30, "destroy_chance_modifier": 60}
+        # Same as vanilla wool slabs (burns + catches from lava, dampens/occludes Sculk vibrations, not furnace fuel).
+        components["minecraft:flammable"] = {
+            "catch_chance_modifier": 30,
+            "destroy_chance_modifier": 60,
+            "lava_flammable": "always",
+        }
+        components["minecraft:vibration_properties"] = {
+            "dampen_vibrations": True,
+            "occlude_vibrations": True,
+        }
 
     desc = {
         "identifier": identifier,
@@ -2986,34 +3004,72 @@ print("  wrote resource_pack/texts/en_US.lang & behavior_pack/texts/en_US.lang")
 
 # ── 10. Packaging Helper ────────────────────────────────────────────────────
 
-def package_addon(dist_dir=None, download_dir="/storage/emulated/0/Download"):
+def package_addon(dist_dir=None, download_dir="/storage/emulated/0/Download", channel="stable", beta_label=None):
     import shutil
     import subprocess
+    import uuid
     import zipfile
 
     if not dist_dir:
         dist_dir = os.path.join(REPO, "dist")
     os.makedirs(dist_dir, exist_ok=True)
 
-    bp_pack = os.path.join(dist_dir, "MiniBlocks_Behavior.mcpack")
-    rp_pack = os.path.join(dist_dir, "MiniBlocks_Resource.mcpack")
-    addon_file = os.path.join(dist_dir, "MiniBlocksAddon.mcaddon")
+    is_beta = channel == "beta"
+    if is_beta:
+        with open(os.path.join(BP, "manifest.json"), encoding="utf-8") as fh:
+            base_ver = ".".join(str(x) for x in json.load(fh)["header"]["version"])
+        label = beta_label or f"{base_ver}-beta.1"
+        suffix = f"-beta"
+        bp_name = f"MiniBlocks_Behavior{suffix}.mcpack"
+        rp_name = f"MiniBlocks_Resource{suffix}.mcpack"
+        addon_name = f"MiniBlocksAddon-{label}.mcaddon"
+    else:
+        label = None
+        bp_name = "MiniBlocks_Behavior.mcpack"
+        rp_name = "MiniBlocks_Resource.mcpack"
+        addon_name = "MiniBlocksAddon.mcaddon"
 
-    def zip_folder(folder_path, output_path):
+    bp_pack = os.path.join(dist_dir, bp_name)
+    rp_pack = os.path.join(dist_dir, rp_name)
+    addon_file = os.path.join(dist_dir, addon_name)
+
+    def beta_uuid(orig):
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"miniblocks-beta:{orig}"))
+
+    def transform_manifest(path, is_bp):
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["header"]["uuid"] = beta_uuid(doc["header"]["uuid"])
+        doc["header"]["name"] = f"{doc['header']['name']} [Beta {label}]"
+        doc["header"]["description"] = (
+            f"[BETA {label} - use a separate test world] {doc['header']['description']}"
+        )
+        for mod in doc.get("modules", []):
+            mod["uuid"] = beta_uuid(mod["uuid"])
+        if is_bp:
+            for dep in doc.get("dependencies", []):
+                if "uuid" in dep:
+                    dep["uuid"] = beta_uuid(dep["uuid"])
+        return json.dumps(doc, indent=4, ensure_ascii=False).encode("utf-8")
+
+    def zip_folder(folder_path, output_path, is_bp=False):
         with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as z:
             for root, dirs, files in os.walk(folder_path):
                 dirs.sort()
                 for file in sorted(files):
                     full_path = os.path.join(root, file)
                     rel_path = os.path.relpath(full_path, folder_path)
-                    z.write(full_path, rel_path)
+                    if is_beta and rel_path == "manifest.json":
+                        z.writestr(rel_path, transform_manifest(full_path, is_bp))
+                    else:
+                        z.write(full_path, rel_path)
 
-    print("Packaging behavior pack (.mcpack)...")
-    zip_folder(BP, bp_pack)
-    print("Packaging resource pack (.mcpack)...")
-    zip_folder(RP, rp_pack)
+    print(f"Packaging behavior pack ({bp_name})...")
+    zip_folder(BP, bp_pack, is_bp=True)
+    print(f"Packaging resource pack ({rp_name})...")
+    zip_folder(RP, rp_pack, is_bp=False)
 
-    print("Packaging combined .mcaddon bundle...")
+    print(f"Packaging combined .mcaddon bundle ({addon_name})...")
     with zipfile.ZipFile(addon_file, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(bp_pack, os.path.basename(bp_pack))
         z.write(rp_pack, os.path.basename(rp_pack))
@@ -3030,7 +3086,7 @@ def package_addon(dist_dir=None, download_dir="/storage/emulated/0/Download"):
         try:
             subprocess.run([
                 "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
-                "-d", f"file://{os.path.join(download_dir, 'MiniBlocksAddon.mcaddon')}",
+                "-d", f"file://{os.path.join(download_dir, addon_name)}",
             ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             print("  [OK] Triggered Android media scanner broadcast")
         except Exception:
@@ -3039,5 +3095,7 @@ def package_addon(dist_dir=None, download_dir="/storage/emulated/0/Download"):
 
 if __name__ == "__main__":
     import sys
-    if "--package" in sys.argv or "-p" in sys.argv:
+    if "--beta" in sys.argv:
+        package_addon(channel="beta")
+    elif "--package" in sys.argv or "-p" in sys.argv:
         package_addon()

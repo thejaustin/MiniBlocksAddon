@@ -170,7 +170,12 @@
       ],
       "minecraft:flammable": {
         "catch_chance_modifier": 30,
-        "destroy_chance_modifier": 60
+        "destroy_chance_modifier": 60,
+        "lava_flammable": "always"
+      },
+      "minecraft:vibration_properties": {
+        "dampen_vibrations": true,
+        "occlude_vibrations": true
       },
       "minecraft:connection_rule": {
         "accepts_connections_from": "none"

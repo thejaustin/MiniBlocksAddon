@@ -165,6 +165,13 @@ def main():
             for face_k, snd_v in inst.items():
                 if face_k not in ("up", "down") or snd_v not in valid_inst:
                     errors.append(f"{fname}: invalid instrument_sound {inst}")
+        if fname.endswith("_wool_wall_slab.json") or fname.endswith("_wool.json"):
+            vp = comps.get("minecraft:vibration_properties", {})
+            if not (vp.get("dampen_vibrations") and vp.get("occlude_vibrations")):
+                errors.append(f"{fname}: wool block missing vibration_properties dampen/occlude")
+        flam = comps.get("minecraft:flammable")
+        if flam is not None and flam.get("lava_flammable") not in ("always", "never"):
+            errors.append(f"{fname}: invalid flammable.lava_flammable {flam}")
         if fname.endswith("_wall_slab.json"):
             if "minecraft:neighbor_change" not in comps or "addon:wall_slab_connect" not in comps:
                 errors.append(f"{fname}: missing neighbor_change / addon:wall_slab_connect")
@@ -303,6 +310,15 @@ def main():
     for dep in bp_m.get("dependencies", []):
         if dep.get("uuid") == rp_uuid and dep.get("version") != rp_m["header"]["version"]:
             errors.append(f"BP dependency RP version {dep.get('version')} != RP header {rp_m['header']['version']}")
+
+    manifest_ver = ".".join(str(x) for x in bp_m["header"]["version"])
+    m_av = re.search(r'const ADDON_VERSION\s*=\s*"([^"]+)"', main_src)
+    if not m_av:
+        errors.append("main.js missing ADDON_VERSION constant")
+    elif m_av.group(1) != manifest_ver:
+        errors.append(f"main.js ADDON_VERSION ({m_av.group(1)}) != manifest version ({manifest_ver})")
+    if "Mini Blocks Add-on v${ADDON_VERSION}" not in main_src:
+        errors.append("main.js welcome message should interpolate v${ADDON_VERSION}")
 
     # 9. Packaged archive integrity (if dist/ exists)
     dist_dir = os.path.join(REPO, "dist")

@@ -27,6 +27,7 @@ const console = { warn: (...a) => __log.push("WARN " + a.join(" ")), log: () => 
 const Direction = { Up: "Up", Down: "Down", North: "North", South: "South", East: "East", West: "West" };
 const GameMode = { Survival: "Survival", Creative: "Creative", Adventure: "Adventure", Spectator: "Spectator" };
 const EquipmentSlot = { Mainhand: "Mainhand", Feet: "Feet" };
+const PlayerPermissionLevel = { Visitor: 0, Member: 1, Operator: 2 };
 
 const __subs = {};
 function __signal(name) { return { subscribe(fn) { (__subs[name] = __subs[name] || []).push(fn); return fn; }, unsubscribe() {} }; }
@@ -244,6 +245,42 @@ for (const fn of (__subs["before.explosion"] || [])) {
 }
 __tick(15);
 check("explosion triggers sand fall above crater", __get({ x: 90, y: 1, z: 90 }).perm.type === "addon:mini_sand", __get({ x: 90, y: 1, z: 90 }).perm.type);
+
+// 6d8. Interactive block guard (chests, furnaces, signs) + corner_pillar/beam_edge obstruction + 6/8 stair wall-slab connect.
+check("chest is interactive", isInteractiveBlock({ typeId: "minecraft:chest" }) === true);
+check("oak_sign is interactive", isInteractiveBlock({ typeId: "minecraft:oak_sign" }) === true);
+check("bed is interactive", isInteractiveBlock({ typeId: "minecraft:bed" }) === true);
+check("bedrock is not interactive", isInteractiveBlock({ typeId: "minecraft:bedrock" }) === false);
+check("stone is not interactive", isInteractiveBlock({ typeId: "minecraft:stone" }) === false);
+__entities.length = 0;
+__entities.push({ isValid: true, typeId: "minecraft:player", getAABB: () => ({ center: { x: 85.25, y: 10.75, z: 85.25 }, extent: { x: 0.2, y: 0.2, z: 0.2 } }) });
+check("corner_pillar NW obstructed by head", isUpgradingShapeObstructed(__dim, { x: 85, y: 10, z: 85 }, "corner_pillar", "north", false) === true);
+check("corner_pillar SE clear", isUpgradingShapeObstructed(__dim, { x: 85, y: 10, z: 85 }, "corner_pillar", "south", false) === false);
+__entities.length = 0;
+__set({ x: 95, y: 0, z: 95 }, "addon:mini_glass", { "addon:shape": "six", "minecraft:cardinal_direction": "north", "minecraft:block_face": "up", "minecraft:vertical_half": "bottom" });
+check("6/8 mini stair connects with wall slabs", getConnectableSlabDir(__dim, 95, 0, 95) === "north", getConnectableSlabDir(__dim, 95, 0, 95));
+
+// 6d9. Sneak + Break on Vanilla Stair (6/8 -> 5/8) and Vanilla Slab (4/8 -> 3/8) while holding matching Mini Block.
+__drops.length = 0;
+__set({ x: 98, y: 0, z: 95 }, "minecraft:oak_stairs", { weirdo_direction: 3, upside_down_bit: false }, true);
+const __brkPlayer = {
+  id: "bp", isValid: true, isSneaking: true, selectedSlotIndex: 0,
+  getGameMode: () => GameMode.Survival,
+  playerPermissionLevel: 2,
+  getViewDirection: () => ({ x: 0, y: 0, z: -1 }),
+  onScreenDisplay: { setActionBar() {} },
+};
+let __ev = { block: __dim.getBlock({ x: 98, y: 0, z: 95 }), player: __brkPlayer, dimension: __dim, itemStack: new ItemStack("addon:mini_oak_planks", 1), cancel: false };
+for (const fn of (__subs["before.playerBreakBlock"] || [])) fn(__ev);
+__tick(2);
+check("sneak-pop vanilla stair -> 5/8 mini", __ev.cancel && __get({ x: 98, y: 0, z: 95 }).perm.type === "addon:mini_oak_planks" && __get({ x: 98, y: 0, z: 95 }).perm.states["addon:shape"] === "five", JSON.stringify(__get({ x: 98, y: 0, z: 95 })));
+check("sneak-pop vanilla stair preserves water", __get({ x: 98, y: 0, z: 95 }).wl === true);
+check("sneak-pop vanilla stair drops 1 mini", __drops.some((d) => d.typeId === "addon:mini_oak_planks" && d.amount === 1));
+__set({ x: 99, y: 0, z: 95 }, "minecraft:oak_slab", { "minecraft:vertical_half": "top" });
+__ev = { block: __dim.getBlock({ x: 99, y: 0, z: 95 }), player: __brkPlayer, dimension: __dim, itemStack: new ItemStack("addon:mini_oak_planks", 1), cancel: false };
+for (const fn of (__subs["before.playerBreakBlock"] || [])) fn(__ev);
+__tick(2);
+check("sneak-pop vanilla top slab -> 3/8 top corner", __ev.cancel && __get({ x: 99, y: 0, z: 95 }).perm.type === "addon:mini_oak_planks" && __get({ x: 99, y: 0, z: 95 }).perm.states["addon:shape"] === "corner" && __get({ x: 99, y: 0, z: 95 }).perm.states["minecraft:vertical_half"] === "top", JSON.stringify(__get({ x: 99, y: 0, z: 95 })));
 
 // 6e. Mini Gravel falls; Mini Concrete Powder falling into water hardens there; powder beside water hardens.
 const __g0 = { x: 40, y: 0, z: 40 };

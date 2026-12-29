@@ -29,7 +29,7 @@ import {
   POWDER_TO_CONCRETE,
 } from "./slab_map.js";
 
-// Mini Blocks Add-on v2.9.0 — Bedrock 26.70 (@minecraft/server 2.12.0)
+// Mini Blocks Add-on v2.9.2 — Bedrock 26.70 (@minecraft/server 2.12.0)
 // Successor to the classic 2015 MCPE Mini Blocks Mod by thejaustin.
 //
 // Mechanics:
@@ -46,7 +46,7 @@ import {
 //    - Stacking 1 -> 2 -> 3 -> 4 (Wall Slab / Half Block) -> 5 -> 6 (Vanilla Stair!) -> 7 -> 8 (Full Block).
 //    - Preserves cardinal orientation across all Mini Block / Wall Slab / Stair conversions.
 
-const ADDON_VERSION = "2.9.1";
+const ADDON_VERSION = "2.9.2";
 const welcomedPlayers = new Set();
 const lockHintShown = new Set();
 
@@ -85,7 +85,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
   system.runTimeout(() => {
     if (!player?.isValid) return;
     player.sendMessage(
-      "§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v2.9.1§e (Bedrock 26.70)! Originally created by §bthejaustin§e."
+      `§eWelcome back to Minecraft! You are using the §aMini Blocks Add-on v${ADDON_VERSION}§e (Bedrock 26.70)! Originally created by §bthejaustin§e.`
     );
   }, 20);
 });
@@ -203,7 +203,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
 
       const offset = FACE_OFFSET[face];
       const clickedBlock = offset
-        ? dimension.getBlock({
+        ? safeGetBlock(dimension, {
             x: block.location.x - offset.x,
             y: block.location.y - offset.y,
             z: block.location.z - offset.z,
@@ -1662,6 +1662,7 @@ function isInteractiveBlock(block) {
   const id = block?.typeId || "";
   if (!id.startsWith("minecraft:")) return false;
   const shortId = id.slice(10);
+  if (shortId === "bedrock") return false;
   return INTERACTIVE_BLOCK_PATTERNS.some((p) => shortId.includes(p));
 }
 
@@ -1887,10 +1888,26 @@ function isOctantObstructed(dimension, loc, octantDir, verticalHalf) {
 }
 
 function isUpgradingShapeObstructed(dimension, loc, nextShape, slabDir = null, isTop = false) {
-  if (nextShape === "wall_slab") {
+  if (nextShape === "wall_slab" || nextShape === "step_edge") {
     return isWallSlabHalfObstructed(dimension, loc, slabDir);
   }
-  if (nextShape === "slab_half") {
+  if (nextShape === "corner_pillar" && slabDir) {
+    const x0 = slabDir === "east" || slabDir === "south" ? loc.x + 0.5 : loc.x;
+    const z0 = slabDir === "south" || slabDir === "west" ? loc.z + 0.5 : loc.z;
+    return isBoxObstructed(dimension, x0, loc.y, z0, x0 + 0.5, loc.y + 1, z0 + 0.5);
+  }
+  if (nextShape === "beam_edge" && slabDir) {
+    const y0 = isTop ? loc.y + 0.5 : loc.y;
+    const y1 = y0 + 0.5;
+    switch (slabDir) {
+      case "north": return isBoxObstructed(dimension, loc.x,       y0, loc.z,       loc.x + 1,   y1, loc.z + 0.5);
+      case "south": return isBoxObstructed(dimension, loc.x,       y0, loc.z + 0.5, loc.x + 1,   y1, loc.z + 1);
+      case "west":  return isBoxObstructed(dimension, loc.x,       y0, loc.z,       loc.x + 0.5, y1, loc.z + 1);
+      case "east":  return isBoxObstructed(dimension, loc.x + 0.5, y0, loc.z,       loc.x + 1,   y1, loc.z + 1);
+      default: break;
+    }
+  }
+  if (nextShape === "slab_half" || nextShape === "corner") {
     return isHorizontalHalfObstructed(dimension, loc, isTop);
   }
   if (
@@ -1957,7 +1974,7 @@ function getConnectableSlabDir(dimension, x, y, z, approachingFromDir = null) {
     return null;
   }
 
-  // 4. Any Wall-Mounted Mini Block Pillar or Flush Wall Step (exact 8px flush depth match!)
+  // 4. Any Wall-Mounted Mini Block Pillar, Flush Wall Step, or 6/8 Mini Stair (exact 8px flush depth match!)
   if (MINI_BLOCK_IDS.has(b.typeId)) {
     const mShape = b.permutation.getState("addon:shape");
     if (mShape === "pillar") {
@@ -1966,7 +1983,7 @@ function getConnectableSlabDir(dimension, x, y, z, approachingFromDir = null) {
         return MINI_FACE_TO_SLAB_DIR[mf];
       }
     }
-    if (mShape === "step_edge") {
+    if (mShape === "step_edge" || mShape === "six") {
       return b.permutation.getState("minecraft:cardinal_direction") || null;
     }
   }
@@ -2814,7 +2831,7 @@ function tryStackMiniBlock(player, targetBlock, blockFace, faceLocation, miniTyp
         }
       }
       setPermPreservingWater(current, nextPerm);
-      if (liveNext === "pillar" || liveShape === "pillar" || liveNext === "step_edge" || liveShape === "step_edge") {
+      if (liveNext === "pillar" || liveShape === "pillar" || liveNext === "step_edge" || liveShape === "step_edge" || liveNext === "six" || liveShape === "six") {
         refreshAdjacentWallSlabs(dimension, location);
       }
     }
@@ -2867,6 +2884,9 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
 
   const itemTypeId = itemStack.typeId;
   if (!SLAB_TO_FULL_BLOCK[itemTypeId]) return;
+  // Never steal right-clicks from interactive vanilla blocks (chests, furnaces, doors, buttons, signs...)
+  // unless the player is crouching to place against them like default Minecraft!
+  if (!player.isSneaking && isInteractiveBlock(block)) return;
   maybeShowFirstUseTips(player, MINI_BLOCK_IDS.has(itemTypeId) ? "mini" : WALL_SLAB_IDS.has(itemTypeId) ? "wall" : null);
 
   // Wall Slab onto a floor/ceiling: remember which edge the crosshair is nearest (outside a center deadzone).
@@ -2952,7 +2972,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
       // 1E. Tapping an adjacent block face pointing into a matching Mini Block, Wall Slab, Vanilla Slab or Stair -> snap in!
       const offset = FACE_OFFSET[blockFace];
       if (offset) {
-        const adjBlock = block.dimension.getBlock({
+        const adjBlock = safeGetBlock(block.dimension, {
           x: block.location.x + offset.x,
           y: block.location.y + offset.y,
           z: block.location.z + offset.z,
@@ -3071,7 +3091,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     // 2C. Tapping an adjacent block face pointing INTO the open half/cavity of a matching Wall Slab -> combine!
     // (Prevents classic 2015 accidental combining when tapping from behind a Wall Slab's solid back!)
     if (!player.isSneaking && offset) {
-      const adjBlock = dim.getBlock({
+      const adjBlock = safeGetBlock(dim, {
         x: block.location.x + offset.x,
         y: block.location.y + offset.y,
         z: block.location.z + offset.z,
@@ -3110,7 +3130,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   } else if (!player.isSneaking) {
     const offset = FACE_OFFSET[blockFace];
     if (offset) {
-      const adjBlock = block.dimension.getBlock({
+      const adjBlock = safeGetBlock(block.dimension, {
         x: block.location.x + offset.x,
         y: block.location.y + offset.y,
         z: block.location.z + offset.z,
@@ -3239,7 +3259,78 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
     return;
   }
 
-  // ── B. Mini Blocks (1/8..7/8): Sneak + Break ("Pop 1 Off") undo ───────────
+  // ── B. Vanilla Stairs (6/8) & Vanilla Horizontal Slabs (4/8): Lego Sneak + Break undo ──
+  // Strictly gated to holding the matching Mini Block so normal crouched mining with tools is untouched.
+  if (isSneaking && canBuild(player) && itemStack?.typeId) {
+    const stairMiniId = STAIR_TO_MINI_BLOCK[typeId];
+    if (stairMiniId && itemStack.typeId === stairMiniId) {
+      const upsideDown = Boolean(block.permutation.getState("upside_down_bit"));
+      const weirdo = block.permutation.getState("weirdo_direction");
+      const stairDir = STAIR_WEIRDO_TO_DIR[weirdo] || "north";
+      event.cancel = true;
+      system.run(() => {
+        const current = dimension.getBlock(loc);
+        if (current?.typeId !== typeId) return;
+        try {
+          const perm = BlockPermutation.resolve(stairMiniId, {
+            "minecraft:block_face": upsideDown ? "down" : "up",
+            "minecraft:vertical_half": upsideDown ? "top" : "bottom",
+            "minecraft:cardinal_direction": stairDir,
+            "addon:shape": "five",
+          });
+          setPermPreservingWater(current, perm);
+        } catch {
+          return;
+        }
+        if (isSurvival) {
+          try {
+            dimension.spawnItem(new ItemStack(stairMiniId, 1), dropLoc);
+          } catch {
+            // Fail-safe
+          }
+        }
+        refreshAdjacentWallSlabs(dimension, loc);
+        playSound(dimension, loc, stairMiniId, SHAPE_PITCH.five || 1.0, true);
+        showHint(player, "§ePopped 1 Mini Block §7(5/8 remaining)");
+      });
+      return;
+    }
+
+    const slabMiniId = VANILLA_SLAB_TO_MINI_BLOCK[typeId];
+    if (slabMiniId && itemStack.typeId === slabMiniId) {
+      const half = block.permutation.getState("minecraft:vertical_half") || "bottom";
+      const isTop = half === "top";
+      const facing = getPlayerCardinalDir(player);
+      event.cancel = true;
+      system.run(() => {
+        const current = dimension.getBlock(loc);
+        if (current?.typeId !== typeId) return;
+        try {
+          const perm = BlockPermutation.resolve(slabMiniId, {
+            "minecraft:block_face": isTop ? "down" : "up",
+            "minecraft:vertical_half": isTop ? "top" : "bottom",
+            "minecraft:cardinal_direction": facing,
+            "addon:shape": "corner",
+          });
+          setPermPreservingWater(current, perm);
+        } catch {
+          return;
+        }
+        if (isSurvival) {
+          try {
+            dimension.spawnItem(new ItemStack(slabMiniId, 1), dropLoc);
+          } catch {
+            // Fail-safe
+          }
+        }
+        playSound(dimension, loc, slabMiniId, SHAPE_PITCH.corner || 0.94, true);
+        showHint(player, "§ePopped 1 Mini Block §7(3/8 remaining)");
+      });
+      return;
+    }
+  }
+
+  // ── C. Mini Blocks (1/8..7/8): Sneak + Break ("Pop 1 Off") undo ───────────
   if (!MINI_BLOCK_IDS.has(typeId)) return;
 
   const shape = block.permutation.getState("addon:shape") || "single";
@@ -3266,7 +3357,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
         }
         damageHeldTool(player, selectedSlot);
       }
-      if (shape === "pillar" || shape === "step_edge") {
+      if (shape === "pillar" || shape === "step_edge" || shape === "six") {
         refreshAdjacentWallSlabs(dimension, loc);
       }
       if (FALLING_MINI_IDS.has(typeId)) {
@@ -3301,7 +3392,7 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
   if (!MINI_BLOCK_IDS.has(typeId)) return;
 
   const shape = brokenBlockPermutation.getState("addon:shape") || "single";
-  if (shape === "pillar" || shape === "step_edge") {
+  if (shape === "pillar" || shape === "step_edge" || shape === "six") {
     refreshAdjacentWallSlabs(dimension, loc);
   }
 

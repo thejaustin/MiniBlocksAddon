@@ -166,6 +166,18 @@ Tracing through the repository commit history reveals how the modern Bedrock rev
 ## Historical Version Archive
 
 ```text
+=== v2.9.2 (Bedrock 26.70 — Chests Open Normally, Undo on Stairs & Slabs, Wool Quiets Sculk — 2026) ===
+* [Feature] Undo on Vanilla Stairs & Slabs:
+  - Sneak + Break with the matching Mini Block in hand now takes one cube off a Vanilla Stair (`6/8 -> 5/8`) or Vanilla Slab (`4/8 -> 3/8`). Mining with tools or an empty hand works as before.
+* [Feature] Wool Behaves Like Wool:
+  - Wool Wall Slabs and Mini Blocks quiet vibrations for Sculk Sensors and Wardens.
+  - Wool and wood pieces that burn can also be set alight by lava.
+* [Polish] Wall Slabs now line up with the back of a 6/8 Mini Stair.
+* [Fix] Tapping a chest, furnace, door, sign or anything else you can use now uses it while you hold a Wall Slab or Mini Block. Crouch to build against it.
+* [Fix] Pieces can now be placed normally against Bedrock.
+* [Fix] Corner Pillars, Edge Beams and Wall Steps no longer grow into a player or mob, and are no longer blocked by one standing in the empty part of the block.
+* [Fix] Building at the very top or bottom of the world no longer causes script errors.
+
 === v2.9.1 (Bedrock 26.70 — Solid-Face Fence/Wall Connections, Note Block Instruments & Lego Placement Parity — 2026) ===
 * [Feature] Solid-Face Fence, Wall, Pane & Iron Bar Connections (`minecraft:connection_rule`):
   - Partial Mini Blocks and open Wall Slab sides no longer make fences, cobblestone walls, glass panes, or iron bars stretch into empty air (matching vanilla slabs).
