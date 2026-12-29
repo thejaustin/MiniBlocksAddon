@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:gray_stained_glass_wall_slab_dyeing"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "###",
+      "#X#",
+      "###"
+    ],
+    "key": {
+      "#": {
+        "item": "addon:glass_wall_slab"
+      },
+      "X": {
+        "item": "minecraft:gray_dye"
+      }
+    },
+    "unlock": [
+      {
+        "item": "addon:glass_wall_slab"
+      }
+    ],
+    "result": {
+      "item": "addon:gray_stained_glass_wall_slab",
+      "count": 8
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "addon:furnace_mini_stone_to_smooth_stone"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": {
+      "item": "addon:mini_stone"
+    },
+    "output": "addon:mini_smooth_stone",
+    "unlock": [
+      {
+        "item": "addon:mini_stone"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:blue_wool_wall_slab_to_full_crafting"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "##"
+    ],
+    "key": {
+      "#": {
+        "item": "addon:blue_wool_wall_slab"
+      }
+    },
+    "unlock": [
+      {
+        "item": "addon:blue_wool_wall_slab"
+      }
+    ],
+    "result": {
+      "item": "minecraft:blue_wool",
+      "count": 1
+    }
+  }
+}

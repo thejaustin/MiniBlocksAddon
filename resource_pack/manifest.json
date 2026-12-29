@@ -1,18 +1,30 @@
 {
     "format_version": 2,
     "header": {
-        "description": "MiniBlocks Addon Resources",
-        "name": "MiniBlocksAddon Resources",
-        "uuid": "dcb30d8d-9ac8-4c34-bf67-49f3419aceb3",
-        "version": [1, 0, 0],
-        "min_engine_version": [ 1, 21, 111 ]
+        "description": "Textures, models, and audio for wall slabs and mini blocks! Bedrock 26.70 successor to the classic MCPE Mini Blocks Mod.",
+        "name": "Mini Blocks Add-on (Resources)",
+        "uuid": "c49a3c6c-3a06-47db-a634-889eae28b5d6",
+        "version": [
+            2,
+            9,
+            2
+        ],
+        "min_engine_version": [
+            1,
+            26,
+            70
+        ]
     },
     "modules": [
         {
             "description": "MiniBlocks Addon Resources",
             "type": "resources",
-            "uuid": "ae0492e9-b3f2-47db-b611-0cec4be4f801",
-            "version": [1, 0, 0]
+            "uuid": "744b9e15-c33b-4069-9394-f904cb6913c2",
+            "version": [
+                2,
+                9,
+                2
+            ]
         }
     ]
 }

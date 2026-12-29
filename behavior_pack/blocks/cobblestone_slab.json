@@ -1,40 +1,90 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.70",
   "minecraft:block": {
     "description": {
       "identifier": "addon:cobblestone_slab",
       "menu_category": {
-        "category": "construction",
-        "group": "itemGroup.name.construction"
+        "category": "none"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:vertical_half"
+          ]
+        }
       }
     },
     "components": {
       "minecraft:material_instances": {
         "*": {
-          "texture": "cobblestone",
-          "render_method": "opaque"
+          "texture": "miniblocks_cobblestone",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        },
+        "side": {
+          "texture": "miniblocks_cobblestone",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        },
+        "up": {
+          "texture": "miniblocks_cobblestone",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
+        },
+        "down": {
+          "texture": "miniblocks_cobblestone",
+          "render_method": "opaque",
+          "ambient_occlusion": 1.0,
+          "face_dimming": true
         }
       },
       "minecraft:geometry": "geometry.slab",
-      "minecraft:loot": "self",
-      "minecraft:destructible_by_mining": {
-        "seconds_to_destroy": 2.0
+      "minecraft:item_visual": {
+        "geometry": "geometry.slab",
+        "material_instances": {
+          "*": {
+            "texture": "miniblocks_cobblestone",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          },
+          "side": {
+            "texture": "miniblocks_cobblestone",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          },
+          "up": {
+            "texture": "miniblocks_cobblestone",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          },
+          "down": {
+            "texture": "miniblocks_cobblestone",
+            "render_method": "opaque",
+            "ambient_occlusion": 1.0,
+            "face_dimming": true
+          }
+        }
       },
-      "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 6.0
-      },
-      "minecraft:collision_box": {
-        "origin": [
-          -8,
-          0,
-          -8
-        ],
-        "size": [
-          16,
-          8,
-          16
-        ]
-      },
+      "minecraft:collision_box": [
+        {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            16,
+            8,
+            16
+          ]
+        }
+      ],
       "minecraft:selection_box": {
         "origin": [
           -8,
@@ -46,7 +96,116 @@
           8,
           16
         ]
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 2.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6.0
+      },
+      "minecraft:loot": "loot_tables/blocks/cobblestone_slab.json",
+      "minecraft:light_dampening": 0,
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "no_reaction",
+            "use_liquid_clipping": true
+          }
+        ]
+      },
+      "minecraft:chest_obstruction": {
+        "obstruction_rule": "never"
+      },
+      "minecraft:redstone_conductivity": {
+        "redstone_conductor": false
+      },
+      "minecraft:destruction_particles": {
+        "particle_count": 48
+      },
+      "minecraft:instrument_sound": {
+        "up": "note.bd"
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
       }
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:vertical_half') == 'top'",
+        "components": {
+          "minecraft:geometry": "geometry.slab_top",
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:vertical_half') == 'bottom')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "down"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:vertical_half') == 'top')",
+        "components": {
+          "minecraft:liquid_detection": {
+            "detection_rules": [
+              {
+                "liquid_type": "water",
+                "can_contain_liquid": true,
+                "on_liquid_touches": "no_reaction",
+                "use_liquid_clipping": true,
+                "stops_liquid_flowing_from_direction": [
+                  "up"
+                ]
+              }
+            ]
+          },
+          "minecraft:precipitation_interactions": {
+            "precipitation_behavior": "obstruct_rain_accumulate_snow"
+          }
+        }
+      }
+    ]
   }
 }

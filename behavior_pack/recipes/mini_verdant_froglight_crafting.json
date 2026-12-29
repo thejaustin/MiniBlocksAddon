@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:mini_verdant_froglight_crafting"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "# ",
+      " #"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:verdant_froglight"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:verdant_froglight"
+      }
+    ],
+    "result": {
+      "item": "addon:mini_verdant_froglight",
+      "count": 16
+    }
+  }
+}

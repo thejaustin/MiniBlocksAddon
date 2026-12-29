@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "addon:furnace_cobblestone_wall_slab_to_stone"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": {
+      "item": "addon:cobblestone_wall_slab"
+    },
+    "output": "addon:stone_wall_slab",
+    "unlock": [
+      {
+        "item": "addon:cobblestone_wall_slab"
+      }
+    ]
+  }
+}

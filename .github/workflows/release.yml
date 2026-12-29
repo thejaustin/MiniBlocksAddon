@@ -1,0 +1,103 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v2.7.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate & package add-on
+        run: python3 tools/generate_addon.py --package
+
+      # Beta tags ship packs with their own IDs and names, so they install beside the stable add-on.
+      - name: Package beta add-on
+        if: contains(inputs.tag || github.ref_name, '-')
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: python3 tools/package.py --beta --label "${TAG#v}"
+
+      - name: Validate Bedrock 1.26.70 schemas, geometry & economy
+        run: python3 tools/validate_addon.py
+
+      - name: Run script logic harness
+        run: python3 tools/script_harness.py
+
+      - name: Extract release notes for tag
+        id: notes
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          tag = os.environ["TAG"]
+          is_pre = "-" in tag
+          sfx = "-beta" if is_pre else ""
+          addon = f"MiniBlocksAddon-{tag[1:]}.mcaddon" if is_pre else "MiniBlocksAddon.mcaddon"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"is_prerelease={'true' if is_pre else 'false'}\n")
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          def notes(name):
+              return re.search(rf"(=== {re.escape(name)} .*?)(?=\n=== v|\n```|\Z)", text, re.S)
+          m = notes(tag) or notes(tag.split("-")[0])
+          section = m.group(1).strip() if m else f"Release {tag} of Mini Blocks Add-on for Minecraft: Bedrock Edition."
+          channel_note = "\n> **Beta / Pre-release:** Installs next to the stable add-on. Use it in a separate test world, and do not turn on both in the same world.\n" if is_pre else ""
+          lines = [
+              f"# Mini Blocks Add-on {tag} (Bedrock Edition)",
+              channel_note,
+              "**Requirements:** Minecraft: Bedrock Edition **1.26.70+** / **26.70+** (uses stable `@minecraft/server` `2.12.0` — **no Experimental toggles required**).",
+              "",
+              "## Downloads",
+              f"- **`{addon}`** *(Recommended)* — Double-click or open with Minecraft to import both Behavior and Resource packs together.",
+              f"- **`MiniBlocks_Behavior{sfx}.mcpack`** & **`MiniBlocks_Resource{sfx}.mcpack`** — Individual packs for manual/server installation.",
+              "",
+              f"## What's New in {tag}",
+              "```text",
+              section,
+              "```",
+              "",
+              "See [CHANGELOG.md](https://github.com/thejaustin/MiniBlocksAddon/blob/main/CHANGELOG.md) and [RELEASE_NOTES.md](https://github.com/thejaustin/MiniBlocksAddon/blob/main/RELEASE_NOTES.md) for the full history back to the 2015 MCPE ModPE edition.",
+          ]
+          with open("release_body.md", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          IS_PRE: ${{ steps.notes.outputs.is_prerelease }}
+        run: |
+          TITLE="Mini Blocks Add-on $TAG (Bedrock 26.70)"
+          if [ "$IS_PRE" = "true" ]; then
+            FILES=("dist/MiniBlocksAddon-${TAG#v}.mcaddon" dist/MiniBlocks_Behavior-beta.mcpack dist/MiniBlocks_Resource-beta.mcpack)
+            KIND=--prerelease
+          else
+            FILES=(dist/MiniBlocksAddon.mcaddon dist/MiniBlocks_Behavior.mcpack dist/MiniBlocks_Resource.mcpack)
+            KIND=--latest
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file release_body.md
+            gh release upload "$TAG" --clobber "${FILES[@]}"
+          else
+            gh release create "$TAG" --title "$TITLE" --notes-file release_body.md "$KIND" "${FILES[@]}"
+          fi

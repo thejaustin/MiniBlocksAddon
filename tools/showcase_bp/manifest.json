@@ -1,0 +1,37 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Mini Blocks Showcase Builder",
+    "description": "Auto-builds the Mini Blocks & Wall Slabs Showcase Gallery (rebuilds itself when the layout changes; /scriptevent miniblocks:rebuild to reset).",
+    "uuid": "a1b2c3d4-9e8f-4a7b-8c6d-5e4f3a2b1c01",
+    "version": [
+      1,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "a1b2c3d4-9e8f-4a7b-8c6d-5e4f3a2b1c02",
+      "version": [
+        1,
+        1,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    }
+  ]
+}

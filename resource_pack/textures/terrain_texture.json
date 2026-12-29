@@ -4,116 +4,506 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
-    "andesite": {
-      "textures": "textures/blocks/stone_andesite"
+    "miniblocks_oak": {
+      "textures": "textures/blocks/planks_oak"
     },
-    "birch": {
-      "textures": "textures/blocks/planks_birch"
-    },
-    "blackstone": {
-      "textures": "textures/blocks/blackstone"
-    },
-    "brick": {
-      "textures": "textures/blocks/brick"
-    },
-    "cobblestone": {
-      "textures": "textures/blocks/cobblestone"
-    },
-    "crimson": {
-      "textures": "textures/blocks/crimson_planks"
-    },
-    "cut_copper": {
-      "textures": "textures/blocks/cut_copper"
-    },
-    "cut_red_sandstone": {
-      "textures": "textures/blocks/red_sandstone_smooth"
-    },
-    "cut_sandstone": {
-      "textures": "textures/blocks/sandstone_smooth"
-    },
-    "dark_oak": {
-      "textures": "textures/blocks/planks_big_oak"
-    },
-    "deepslate": {
-      "textures": "textures/blocks/cobbled_deepslate"
-    },
-    "diorite": {
-      "textures": "textures/blocks/stone_diorite"
-    },
-    "end_stone_brick": {
-      "textures": "textures/blocks/end_bricks"
-    },
-    "granite": {
-      "textures": "textures/blocks/stone_granite"
-    },
-    "jungle": {
-      "textures": "textures/blocks/planks_jungle"
-    },
-    "mossy_cobblestone": {
-      "textures": "textures/blocks/cobblestone_mossy"
-    },
-    "mossy_stone_brick": {
-      "textures": "textures/blocks/stonebrick_mossy"
-    },
-    "nether_brick": {
-      "textures": "textures/blocks/nether_brick"
-    },
-    "oak": {
-      "textures": "textures/blocks/planks"
-    },
-    "polished_andesite": {
-      "textures": "textures/blocks/stone_andesite_smooth"
-    },
-    "polished_blackstone": {
-      "textures": "textures/blocks/polished_blackstone"
-    },
-    "polished_diorite": {
-      "textures": "textures/blocks/stone_diorite_smooth"
-    },
-    "polished_granite": {
-      "textures": "textures/blocks/stone_granite_smooth"
-    },
-    "purpur": {
-      "textures": "textures/blocks/purpur_block_side"
-    },
-    "quartz": {
-      "textures": "textures/blocks/quartz_block_side"
-    },
-    "red_nether_brick": {
-      "textures": "textures/blocks/red_nether_brick"
-    },
-    "red_sandstone": {
-      "textures": "textures/blocks/red_sandstone_normal"
-    },
-    "sandstone": {
-      "textures": "textures/blocks/sandstone_normal"
-    },
-    "smooth_quartz": {
-      "textures": "textures/blocks/quartz_block_bottom"
-    },
-    "smooth_red_sandstone": {
-      "textures": "textures/blocks/red_sandstone_smooth"
-    },
-    "smooth_sandstone": {
-      "textures": "textures/blocks/sandstone_smooth"
-    },
-    "smooth_stone": {
-      "textures": "textures/blocks/stone_slab_top"
-    },
-    "spruce": {
+    "miniblocks_spruce": {
       "textures": "textures/blocks/planks_spruce"
     },
-    "stone_brick": {
-      "textures": "textures/blocks/stonebrick"
+    "miniblocks_birch": {
+      "textures": "textures/blocks/planks_birch"
     },
-    "stone": {
+    "miniblocks_jungle": {
+      "textures": "textures/blocks/planks_jungle"
+    },
+    "miniblocks_acacia": {
+      "textures": "textures/blocks/planks_acacia"
+    },
+    "miniblocks_dark_oak": {
+      "textures": "textures/blocks/planks_big_oak"
+    },
+    "miniblocks_mangrove": {
+      "textures": "textures/blocks/mangrove_planks"
+    },
+    "miniblocks_cherry": {
+      "textures": "textures/blocks/cherry_planks"
+    },
+    "miniblocks_bamboo": {
+      "textures": "textures/blocks/bamboo_planks"
+    },
+    "miniblocks_pale_oak": {
+      "textures": "textures/blocks/pale_oak_planks"
+    },
+    "miniblocks_crimson": {
+      "textures": "textures/blocks/huge_fungus/crimson_planks"
+    },
+    "miniblocks_warped": {
+      "textures": "textures/blocks/huge_fungus/warped_planks"
+    },
+    "miniblocks_stone": {
       "textures": "textures/blocks/stone"
     },
-    "warped": {
-      "textures": "textures/blocks/warped_planks"
+    "miniblocks_smooth_stone_top": {
+      "textures": "textures/blocks/stone_slab_top"
     },
-    "mini_dirt": {
-      "textures": "textures/blocks/mini_dirt"
+    "miniblocks_smooth_stone_side": {
+      "textures": "textures/blocks/stone_slab_side"
+    },
+    "miniblocks_cobblestone": {
+      "textures": "textures/blocks/cobblestone"
+    },
+    "miniblocks_mossy_cobblestone": {
+      "textures": "textures/blocks/cobblestone_mossy"
+    },
+    "miniblocks_stone_brick": {
+      "textures": "textures/blocks/stonebrick"
+    },
+    "miniblocks_mossy_stone_brick": {
+      "textures": "textures/blocks/stonebrick_mossy"
+    },
+    "miniblocks_granite": {
+      "textures": "textures/blocks/stone_granite"
+    },
+    "miniblocks_polished_granite": {
+      "textures": "textures/blocks/stone_granite_smooth"
+    },
+    "miniblocks_diorite": {
+      "textures": "textures/blocks/stone_diorite"
+    },
+    "miniblocks_polished_diorite": {
+      "textures": "textures/blocks/stone_diorite_smooth"
+    },
+    "miniblocks_andesite": {
+      "textures": "textures/blocks/stone_andesite"
+    },
+    "miniblocks_polished_andesite": {
+      "textures": "textures/blocks/stone_andesite_smooth"
+    },
+    "miniblocks_deepslate": {
+      "textures": "textures/blocks/deepslate/cobbled_deepslate"
+    },
+    "miniblocks_polished_deepslate": {
+      "textures": "textures/blocks/deepslate/polished_deepslate"
+    },
+    "miniblocks_deepslate_brick": {
+      "textures": "textures/blocks/deepslate/deepslate_bricks"
+    },
+    "miniblocks_deepslate_tile": {
+      "textures": "textures/blocks/deepslate/deepslate_tiles"
+    },
+    "miniblocks_tuff": {
+      "textures": "textures/blocks/tuff"
+    },
+    "miniblocks_polished_tuff": {
+      "textures": "textures/blocks/polished_tuff"
+    },
+    "miniblocks_tuff_brick": {
+      "textures": "textures/blocks/tuff_bricks"
+    },
+    "miniblocks_brick": {
+      "textures": "textures/blocks/brick"
+    },
+    "miniblocks_mud_brick": {
+      "textures": "textures/blocks/mud_bricks"
+    },
+    "miniblocks_resin_brick": {
+      "textures": "textures/blocks/resin_bricks"
+    },
+    "miniblocks_obsidian": {
+      "textures": "textures/blocks/obsidian"
+    },
+    "miniblocks_sandstone_top": {
+      "textures": "textures/blocks/sandstone_top"
+    },
+    "miniblocks_sandstone_side": {
+      "textures": "textures/blocks/sandstone_normal"
+    },
+    "miniblocks_sandstone_bottom": {
+      "textures": "textures/blocks/sandstone_bottom"
+    },
+    "miniblocks_cut_sandstone": {
+      "textures": "textures/blocks/sandstone_smooth"
+    },
+    "miniblocks_red_sandstone_top": {
+      "textures": "textures/blocks/red_sandstone_top"
+    },
+    "miniblocks_red_sandstone_side": {
+      "textures": "textures/blocks/red_sandstone_normal"
+    },
+    "miniblocks_red_sandstone_bottom": {
+      "textures": "textures/blocks/red_sandstone_bottom"
+    },
+    "miniblocks_cut_red_sandstone": {
+      "textures": "textures/blocks/red_sandstone_smooth"
+    },
+    "miniblocks_quartz_top": {
+      "textures": "textures/blocks/quartz_block_top"
+    },
+    "miniblocks_quartz_side": {
+      "textures": "textures/blocks/quartz_block_side"
+    },
+    "miniblocks_quartz_bottom": {
+      "textures": "textures/blocks/quartz_block_bottom"
+    },
+    "miniblocks_prismarine": {
+      "textures": "textures/blocks/prismarine_rough"
+    },
+    "miniblocks_prismarine_brick": {
+      "textures": "textures/blocks/prismarine_bricks"
+    },
+    "miniblocks_dark_prismarine": {
+      "textures": "textures/blocks/prismarine_dark"
+    },
+    "miniblocks_nether_brick": {
+      "textures": "textures/blocks/nether_brick"
+    },
+    "miniblocks_red_nether_brick": {
+      "textures": "textures/blocks/red_nether_brick"
+    },
+    "miniblocks_blackstone": {
+      "textures": "textures/blocks/blackstone"
+    },
+    "miniblocks_polished_blackstone": {
+      "textures": "textures/blocks/polished_blackstone"
+    },
+    "miniblocks_polished_blackstone_brick": {
+      "textures": "textures/blocks/polished_blackstone_bricks"
+    },
+    "miniblocks_end_stone_brick": {
+      "textures": "textures/blocks/end_bricks"
+    },
+    "miniblocks_purpur": {
+      "textures": "textures/blocks/purpur_block"
+    },
+    "miniblocks_cut_copper": {
+      "textures": "textures/blocks/cut_copper"
+    },
+    "miniblocks_exposed_cut_copper": {
+      "textures": "textures/blocks/exposed_cut_copper"
+    },
+    "miniblocks_weathered_cut_copper": {
+      "textures": "textures/blocks/weathered_cut_copper"
+    },
+    "miniblocks_oxidized_cut_copper": {
+      "textures": "textures/blocks/oxidized_cut_copper"
+    },
+    "miniblocks_glass": {
+      "textures": "textures/blocks/glass"
+    },
+    "miniblocks_dirt": {
+      "textures": "textures/blocks/dirt"
+    },
+    "miniblocks_grass_top": {
+      "textures": "textures/blocks/grass_top"
+    },
+    "miniblocks_grass_side": {
+      "textures": "textures/blocks/grass_side"
+    },
+    "miniblocks_grass_carried_top": {
+      "textures": "textures/blocks/grass_carried"
+    },
+    "miniblocks_grass_carried_side": {
+      "textures": {
+        "path": "textures/blocks/grass_side",
+        "overlay_color": "#79c05a"
+      }
+    },
+    "miniblocks_moss_block": {
+      "textures": "textures/blocks/moss_block"
+    },
+    "miniblocks_sand": {
+      "textures": "textures/blocks/sand"
+    },
+    "miniblocks_glowstone": {
+      "textures": "textures/blocks/glowstone"
+    },
+    "miniblocks_sea_lantern": {
+      "textures": "textures/blocks/sea_lantern"
+    },
+    "miniblocks_bookshelf": {
+      "textures": "textures/blocks/bookshelf"
+    },
+    "miniblocks_iron_block": {
+      "textures": "textures/blocks/iron_block"
+    },
+    "miniblocks_gold_block": {
+      "textures": "textures/blocks/gold_block"
+    },
+    "miniblocks_diamond_block": {
+      "textures": "textures/blocks/diamond_block"
+    },
+    "miniblocks_emerald_block": {
+      "textures": "textures/blocks/emerald_block"
+    },
+    "miniblocks_copper_block": {
+      "textures": "textures/blocks/copper_block"
+    },
+    "miniblocks_exposed_copper": {
+      "textures": "textures/blocks/exposed_copper"
+    },
+    "miniblocks_weathered_copper": {
+      "textures": "textures/blocks/weathered_copper"
+    },
+    "miniblocks_oxidized_copper": {
+      "textures": "textures/blocks/oxidized_copper"
+    },
+    "miniblocks_amethyst_block": {
+      "textures": "textures/blocks/amethyst_block"
+    },
+    "miniblocks_calcite": {
+      "textures": "textures/blocks/calcite"
+    },
+    "miniblocks_polished_calcite": {
+      "textures": "textures/blocks/polished_calcite"
+    },
+    "miniblocks_polished_calcite_brick": {
+      "textures": "textures/blocks/polished_calcite_bricks"
+    },
+    "miniblocks_polished_calcite_bricks": {
+      "textures": "textures/blocks/polished_calcite_bricks"
+    },
+    "miniblocks_packed_ice_brick": {
+      "textures": "textures/blocks/packed_ice_bricks"
+    },
+    "miniblocks_packed_ice_bricks": {
+      "textures": "textures/blocks/packed_ice_bricks"
+    },
+    "miniblocks_snow_brick": {
+      "textures": "textures/blocks/snow_bricks"
+    },
+    "miniblocks_snow_bricks": {
+      "textures": "textures/blocks/snow_bricks"
+    },
+    "miniblocks_bamboo_mosaic": {
+      "textures": "textures/blocks/bamboo_mosaic"
+    },
+    "miniblocks_tinted_glass": {
+      "textures": "textures/blocks/tinted_glass"
+    },
+    "miniblocks_gravel": {
+      "textures": "textures/blocks/gravel"
+    },
+    "miniblocks_white_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_white"
+    },
+    "miniblocks_orange_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_orange"
+    },
+    "miniblocks_magenta_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_magenta"
+    },
+    "miniblocks_light_blue_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_light_blue"
+    },
+    "miniblocks_yellow_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_yellow"
+    },
+    "miniblocks_lime_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_lime"
+    },
+    "miniblocks_pink_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_pink"
+    },
+    "miniblocks_gray_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_gray"
+    },
+    "miniblocks_light_gray_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_silver"
+    },
+    "miniblocks_cyan_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_cyan"
+    },
+    "miniblocks_purple_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_purple"
+    },
+    "miniblocks_blue_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_blue"
+    },
+    "miniblocks_brown_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_brown"
+    },
+    "miniblocks_green_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_green"
+    },
+    "miniblocks_red_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_red"
+    },
+    "miniblocks_black_concrete_powder": {
+      "textures": "textures/blocks/concrete_powder_black"
+    },
+    "miniblocks_shroomlight": {
+      "textures": "textures/blocks/shroomlight"
+    },
+    "miniblocks_magma_block": {
+      "textures": "textures/blocks/magma"
+    },
+    "miniblocks_packed_ice": {
+      "textures": "textures/blocks/ice_packed"
+    },
+    "miniblocks_blue_ice": {
+      "textures": "textures/blocks/blue_ice"
+    },
+    "miniblocks_ochre_froglight_side": {
+      "textures": "textures/blocks/ochre_froglight_side"
+    },
+    "miniblocks_ochre_froglight_top": {
+      "textures": "textures/blocks/ochre_froglight_top"
+    },
+    "miniblocks_pearlescent_froglight_side": {
+      "textures": "textures/blocks/pearlescent_froglight_side"
+    },
+    "miniblocks_pearlescent_froglight_top": {
+      "textures": "textures/blocks/pearlescent_froglight_top"
+    },
+    "miniblocks_verdant_froglight_side": {
+      "textures": "textures/blocks/verdant_froglight_side"
+    },
+    "miniblocks_verdant_froglight_top": {
+      "textures": "textures/blocks/verdant_froglight_top"
+    },
+    "miniblocks_white_concrete": {
+      "textures": "textures/blocks/concrete_white"
+    },
+    "miniblocks_white_wool": {
+      "textures": "textures/blocks/wool_colored_white"
+    },
+    "miniblocks_white_stained_glass": {
+      "textures": "textures/blocks/glass_white"
+    },
+    "miniblocks_orange_concrete": {
+      "textures": "textures/blocks/concrete_orange"
+    },
+    "miniblocks_orange_wool": {
+      "textures": "textures/blocks/wool_colored_orange"
+    },
+    "miniblocks_orange_stained_glass": {
+      "textures": "textures/blocks/glass_orange"
+    },
+    "miniblocks_magenta_concrete": {
+      "textures": "textures/blocks/concrete_magenta"
+    },
+    "miniblocks_magenta_wool": {
+      "textures": "textures/blocks/wool_colored_magenta"
+    },
+    "miniblocks_magenta_stained_glass": {
+      "textures": "textures/blocks/glass_magenta"
+    },
+    "miniblocks_light_blue_concrete": {
+      "textures": "textures/blocks/concrete_light_blue"
+    },
+    "miniblocks_light_blue_wool": {
+      "textures": "textures/blocks/wool_colored_light_blue"
+    },
+    "miniblocks_light_blue_stained_glass": {
+      "textures": "textures/blocks/glass_light_blue"
+    },
+    "miniblocks_yellow_concrete": {
+      "textures": "textures/blocks/concrete_yellow"
+    },
+    "miniblocks_yellow_wool": {
+      "textures": "textures/blocks/wool_colored_yellow"
+    },
+    "miniblocks_yellow_stained_glass": {
+      "textures": "textures/blocks/glass_yellow"
+    },
+    "miniblocks_lime_concrete": {
+      "textures": "textures/blocks/concrete_lime"
+    },
+    "miniblocks_lime_wool": {
+      "textures": "textures/blocks/wool_colored_lime"
+    },
+    "miniblocks_lime_stained_glass": {
+      "textures": "textures/blocks/glass_lime"
+    },
+    "miniblocks_pink_concrete": {
+      "textures": "textures/blocks/concrete_pink"
+    },
+    "miniblocks_pink_wool": {
+      "textures": "textures/blocks/wool_colored_pink"
+    },
+    "miniblocks_pink_stained_glass": {
+      "textures": "textures/blocks/glass_pink"
+    },
+    "miniblocks_gray_concrete": {
+      "textures": "textures/blocks/concrete_gray"
+    },
+    "miniblocks_gray_wool": {
+      "textures": "textures/blocks/wool_colored_gray"
+    },
+    "miniblocks_gray_stained_glass": {
+      "textures": "textures/blocks/glass_gray"
+    },
+    "miniblocks_light_gray_concrete": {
+      "textures": "textures/blocks/concrete_silver"
+    },
+    "miniblocks_light_gray_wool": {
+      "textures": "textures/blocks/wool_colored_silver"
+    },
+    "miniblocks_light_gray_stained_glass": {
+      "textures": "textures/blocks/glass_silver"
+    },
+    "miniblocks_cyan_concrete": {
+      "textures": "textures/blocks/concrete_cyan"
+    },
+    "miniblocks_cyan_wool": {
+      "textures": "textures/blocks/wool_colored_cyan"
+    },
+    "miniblocks_cyan_stained_glass": {
+      "textures": "textures/blocks/glass_cyan"
+    },
+    "miniblocks_purple_concrete": {
+      "textures": "textures/blocks/concrete_purple"
+    },
+    "miniblocks_purple_wool": {
+      "textures": "textures/blocks/wool_colored_purple"
+    },
+    "miniblocks_purple_stained_glass": {
+      "textures": "textures/blocks/glass_purple"
+    },
+    "miniblocks_blue_concrete": {
+      "textures": "textures/blocks/concrete_blue"
+    },
+    "miniblocks_blue_wool": {
+      "textures": "textures/blocks/wool_colored_blue"
+    },
+    "miniblocks_blue_stained_glass": {
+      "textures": "textures/blocks/glass_blue"
+    },
+    "miniblocks_brown_concrete": {
+      "textures": "textures/blocks/concrete_brown"
+    },
+    "miniblocks_brown_wool": {
+      "textures": "textures/blocks/wool_colored_brown"
+    },
+    "miniblocks_brown_stained_glass": {
+      "textures": "textures/blocks/glass_brown"
+    },
+    "miniblocks_green_concrete": {
+      "textures": "textures/blocks/concrete_green"
+    },
+    "miniblocks_green_wool": {
+      "textures": "textures/blocks/wool_colored_green"
+    },
+    "miniblocks_green_stained_glass": {
+      "textures": "textures/blocks/glass_green"
+    },
+    "miniblocks_red_concrete": {
+      "textures": "textures/blocks/concrete_red"
+    },
+    "miniblocks_red_wool": {
+      "textures": "textures/blocks/wool_colored_red"
+    },
+    "miniblocks_red_stained_glass": {
+      "textures": "textures/blocks/glass_red"
+    },
+    "miniblocks_black_concrete": {
+      "textures": "textures/blocks/concrete_black"
+    },
+    "miniblocks_black_wool": {
+      "textures": "textures/blocks/wool_colored_black"
+    },
+    "miniblocks_black_stained_glass": {
+      "textures": "textures/blocks/glass_black"
     }
   }
 }

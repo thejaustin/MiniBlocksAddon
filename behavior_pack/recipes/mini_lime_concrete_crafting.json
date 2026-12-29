@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "addon:mini_lime_concrete_crafting"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "# ",
+      " #"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:lime_concrete"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:lime_concrete"
+      }
+    ],
+    "result": {
+      "item": "addon:mini_lime_concrete",
+      "count": 16
+    }
+  }
+}

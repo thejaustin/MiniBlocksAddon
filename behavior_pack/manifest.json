@@ -1,36 +1,56 @@
 {
     "format_version": 2,
     "header": {
-        "description": "MiniBlocks Addon Behaviors",
-        "name": "MiniBlocksAddon Behaviors",
-        "uuid": "bc0185a8-9c3b-49c6-ae39-bb00c30be6c6",
-        "version": [1, 0, 0],
-        "min_engine_version": [ 1, 21, 111 ]
+        "description": "Survival-ready auto-connecting wall slabs (drop 4 mini blocks; Silk Touch keeps slab), exact 8-to-1 mini blocks (4 = wall slab, 6 = stairs, 8 = full block), vanilla slab combining, and sneak-break undo! Bedrock 26.70 successor to the classic MCPE Mini Blocks Mod.",
+        "name": "Mini Blocks Add-on (Behaviors)",
+        "uuid": "e88219f5-7dd5-4c29-a1fe-0874574d35a5",
+        "version": [
+            2,
+            9,
+            2
+        ],
+        "min_engine_version": [
+            1,
+            26,
+            70
+        ]
     },
     "modules": [
         {
             "description": "MiniBlocks Addon Behaviors",
             "type": "data",
-            "uuid": "cfac9ab0-4a76-420e-93e1-6f6cb44222d4",
-            "version": [1, 0, 0]
+            "uuid": "9cb8aef9-36cb-491c-940b-f94cb6b5368a",
+            "version": [
+                2,
+                9,
+                2
+            ]
         },
         {
             "description": "MiniBlocks Addon Scripts",
             "language": "javascript",
             "type": "script",
-            "uuid": "2d8a82fa-ce56-4e0b-acdf-5eacbd9528fb",
-            "version": [1, 0, 0],
+            "uuid": "2abc6517-7ef1-46f3-bf8a-f0b39f15e862",
+            "version": [
+                2,
+                9,
+                2
+            ],
             "entry": "scripts/main.js"
         }
     ],
     "dependencies": [
         {
-            "uuid": "dcb30d8d-9ac8-4c34-bf67-49f3419aceb3",
-            "version": [1, 0, 0]
+            "uuid": "c49a3c6c-3a06-47db-a634-889eae28b5d6",
+            "version": [
+                2,
+                9,
+                2
+            ]
         },
         {
             "module_name": "@minecraft/server",
-            "version": "1.11.0"
+            "version": "2.12.0"
         }
     ]
 }
